@@ -1,5 +1,5 @@
 {
-  "run_date": "2026-11-28",
+  "run_date": "2026-11-29",
   "basis": "Wholesale, NGN per tonne (Eggs: NGN per crate of 30)",
   "thresholds": {
     "check_above_pct": 15.0,
@@ -9,9 +9,9 @@
   },
   "summary": {
     "no web price": 7,
-    "check": 2,
+    "check": 3,
     "disagree": 1,
-    "agree": 6,
+    "agree": 5,
     "our price is old": 2
   },
   "commodities": {
@@ -291,6 +291,17 @@
       "our_coverage": "WFP markets in Borno, Yobe (provisional month)",
       "web_prices": [
         {
+          "price": 617577,
+          "site": "nairametrics.com",
+          "url": "https://nairametrics.com/2026/11/22/food-prices-across-five-lagos-markets-in-november-2026-where-staples-are-cheaper-and-where-shoppers-pay-more/",
+          "source_date": "2026-11-22",
+          "level": "wholesale",
+          "location": "Mile 12, Lagos",
+          "confidence": "medium",
+          "price_as_found": 780000,
+          "conversion": "Lagos price N780,000 / 1.263 (measured Lagos gap, measured_wfp_2019_2023) = N617,577 national"
+        },
+        {
           "price": 796813,
           "site": "leadership.ng",
           "url": "https://leadership.ng/grain-prices-vary-across-katsina-markets-as-new-season-beans-drop/",
@@ -311,23 +322,12 @@
           "confidence": "medium",
           "price_as_found": 1100000,
           "conversion": "Katsina price N1,100,000 / 1.004 (measured Katsina gap, measured_wfp_2019_2023) = N1,095,618 national"
-        },
-        {
-          "price": 1235154,
-          "site": "nairametrics.com",
-          "url": "https://nairametrics.com/2026/11/22/ahead-of-xmas-beans-rice-pepper-cheapest-in-daleko-mile-12-costliest-in-mushin/",
-          "source_date": "2026-11-22",
-          "level": "wholesale",
-          "location": "Mile 12, Lagos",
-          "confidence": "medium",
-          "price_as_found": 1560000,
-          "conversion": "Lagos price N1,560,000 / 1.263 (measured Lagos gap, measured_wfp_2019_2023) = N1,235,154 national"
         }
       ],
       "other_web_prices": [],
-      "status": "agree",
-      "web_median": 1095618,
-      "gap_pct": 12.4,
+      "status": "check",
+      "web_median": 796813,
+      "gap_pct": -18.3,
       "compared_with": "web prices from 3 site(s)",
       "notes": [
         "State prices are compared as national prices, converted with that state's measured price gap."
@@ -341,15 +341,15 @@
       "our_coverage": "WFP markets in Borno, Yobe (provisional month)",
       "web_prices": [
         {
-          "price": 1275761,
+          "price": 1250000,
           "site": "parrotnigeria.com",
           "url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
           "source_date": "2026-11-21",
           "level": "wholesale",
-          "location": "Kaduna State grain markets (article covers Markarfi and other agricultural-produce hubs in Kaduna State; exact market for the red beans quote not separately labeled in the excerpt)",
+          "location": "Dandume/Katsina central market, Katsina State",
           "confidence": "medium",
           "price_as_found": 1300000,
-          "conversion": "Kaduna price N1,300,000 / 1.019 (measured Kaduna gap, measured_wfp_2019_2023) = N1,275,761 national"
+          "conversion": "Katsina price N1,300,000 / 1.04 (measured Katsina gap, measured_wfp_2019_2023) = N1,250,000 national"
         },
         {
           "price": 1375494,
@@ -365,8 +365,8 @@
       ],
       "other_web_prices": [],
       "status": "check",
-      "web_median": 1325627,
-      "gap_pct": 21.5,
+      "web_median": 1312747,
+      "gap_pct": 20.4,
       "compared_with": "web prices from 2 site(s)",
       "notes": [
         "State prices are compared as national prices, converted with that state's measured price gap."
@@ -435,7 +435,7 @@
       "web_median": 883602,
       "gap_pct": null,
       "notes": [
-        "Our latest real price is 1419 days old - nothing current to compare against.",
+        "Our latest real price is 1420 days old - nothing current to compare against.",
         "State prices are compared as national prices, converted with that state's measured price gap.",
         "Only one website - treat the comparison as a hint, not proof."
       ]
@@ -464,7 +464,7 @@
           "url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
           "source_date": "2026-11-21",
           "level": "wholesale",
-          "location": "Dandume/Katsina central market, Katsina State",
+          "location": "Dandume market, Katsina State",
           "confidence": "medium",
           "not_compared": "one state's price, no measured gap to the national price"
         }
@@ -473,10 +473,10 @@
       "web_median": 850000,
       "gap_pct": null,
       "notes": [
-        "Our latest real price is 229 days old - nothing current to compare against.",
+        "Our latest real price is 230 days old - nothing current to compare against.",
         "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared.",
         "Only one website - treat the comparison as a hint, not proof.",
-        "11 web price(s) withdrawn after review are left out (web_prices_withdrawn.csv)."
+        "8 web price(s) withdrawn after review are left out (web_prices_withdrawn.csv)."
       ]
     },
     "Rice (local)": {
@@ -659,7 +659,7 @@
           "site": "rolglobaltrade.com",
           "url": "https://www.rolglobaltrade.com/commodity-prices.php",
           "source_date": "2026-11-12",
-          "level": "wholesale",
+          "level": "retail",
           "location": "Ogbogonogo Market, Delta",
           "confidence": "medium",
           "not_compared": "one state's price, no measured gap to the national price"
