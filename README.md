@@ -76,6 +76,7 @@ The list of sources that count as real lives in one place: `PARTNER_SOURCES` and
 | 08 | `08_intelligence.py` | Food price index, movers, early warnings, arbitrage, confidence |
 | 08a | `20_export_prices.py` | Prices abroad vs today's prices, and each zone state's cost to get a commodity to the port or border, served at `/export-prices` |
 | 08b | `price_drivers.py` | Price-driver cards per commodity (weather, season, climate, fuel, exchange rate, inflation, world price), served at `/drivers` |
+| 08c | `21_daily_content.py` | Daily ~60-second video script, Instagram caption and article on what moved prices and what the price factors are doing (`outputs/content/`). Claude writes from a fact sheet of the day's data; any number not in the fact sheet rejects the draft and a fixed template is used instead |
 | 09 | `09_staleness_check.py` | Flags commodities without a recent real price |
 | 09b | `16_cross_check.py` | Our prices vs AFEX and web wholesale prices (agree / check / disagree) |
 | 09c | `17_price_alerts.py` | Opens a GitHub issue (label `price-alert`) for each commodity whose sources disagree; closes it when they agree again |
