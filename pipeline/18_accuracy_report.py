@@ -101,6 +101,9 @@ def build_report(month, log, audit, selection, master):
         f4 = ((fair.get(c) or {}).get("horizons") or {}).get("4w") or {}
         per[c] = {"live": {name: live_stats(d[d["horizon"] == h]) for h, name in HORIZON_NAMES.items()},
                   "fair_test_1_month": f4.get("accuracy_pct"),
+                  # the audit leaves out commodities with no recent real price (scored on old data only)
+                  "fair_test_counted": (fair.get(c) or {}).get("in_summary", True),
+                  "fair_test_last_real_price": (fair.get(c) or {}).get("last_real_price"),
                   "site_shows_1_month": (selection.get(c) or {}).get("accuracy_4w"),
                   "method": (selection.get(c) or {}).get("method"),
                   "real_prices": sorted(real.loc[real["commodity"] == c, "data_source"].unique().tolist())}
@@ -139,15 +142,26 @@ def to_markdown(r, start):
     def scored(s):
         return f"{pct(s['accuracy_pct'])} ({s['n']})" if s else "-"
 
+    def fair(v):
+        f = pct(v["fair_test_1_month"])
+        return f if v.get("fair_test_counted", True) or v["fair_test_1_month"] is None else f"{f} (old data, not counted)"
+
+    old = [(c, v.get("fair_test_last_real_price")) for c, v in r["commodities"].items()
+           if not v.get("fair_test_counted", True) and v["fair_test_1_month"] is not None]
     for c, v in r["commodities"].items():
         lm, lw = v["live"]["1 month"], v["live"]["1 week"]
         L.append(f"| {c} | {scored(lm)} | {scored(lw)} | {pct(lw['in_range_pct']) if lw else '-'} | "
-                 f"{pct(v['fair_test_1_month'])} | {pct(v['site_shows_1_month'])} | "
+                 f"{fair(v)} | {pct(v['site_shows_1_month'])} | "
                  f"{', '.join(v['real_prices']) or 'none'} |")
     L += ["", "Live = forecasts as published, scored against the real price that arrived for their date "
               "(number scored in brackets). Site shows = the backtest figure on the platform; the fair test "
               "is the honest one to quote. Partner prices = Agricome, WFP, AFEX, FEWS NET and Agrolinking's "
               "own - the prices forecasts are scored on (accepted web prices are used, not scored)."]
+    if old:
+        L += ["", "**Old data, not counted:** " + "; ".join(f"{c} (last real price {d or 'unknown'})" for c, d in old)
+              + ". Their fair-test figure replays only those old prices, so it says nothing about today's "
+                "forecasts and is left out of the fair-test average and the count at "
+              + f"{GOAL_PCT}%. Do not quote it."]
     if r["no_real_price"]:
         L += ["", f"**No partner price this month:** {', '.join(r['no_real_price'])} - these can't be scored "
                   "and their forecasts rest on older or web data."]

@@ -18,8 +18,8 @@ Fair test (history replayed as forecasts are really made, 2026-11-30): **88.8%**
 | Beans (white) | - | - | - | 85.1% | 85.6% | none |
 | Beans (red) | - | - | - | 86.4% | 87.0% | none |
 | Maize (white) | 91.0% (20) | 94.7% (28) | 82.1% | 82.8% | 62.0% | AFEX |
-| Maize (yellow) | - | - | - | 88.5% | - | none |
-| Wheat | - | - | - | 95.0% | - | none |
+| Maize (yellow) | - | - | - | 88.5% (old data, not counted) | - | none |
+| Wheat | - | - | - | 95.0% (old data, not counted) | - | none |
 | Rice (local) | - | - | - | 92.8% | 92.4% | none |
 | Rice (foreign) | - | - | - | 92.4% | 95.2% | none |
 | Meat (beef) | - | - | - | 94.9% | 93.3% | none |
@@ -28,6 +28,8 @@ Fair test (history replayed as forecasts are really made, 2026-11-30): **88.8%**
 | Eggs | - | - | - | 95.4% | 95.9% | none |
 
 Live = forecasts as published, scored against the real price that arrived for their date (number scored in brackets). Site shows = the backtest figure on the platform; the fair test is the honest one to quote. Partner prices = Agricome, WFP, AFEX, FEWS NET and Agrolinking's own - the prices forecasts are scored on (accepted web prices are used, not scored).
+
+**Old data, not counted:** Maize (yellow) (last real price 2023-01-09); Wheat (last real price 2026-04-13). Their fair-test figure replays only those old prices, so it says nothing about today's forecasts and is left out of the fair-test average and the count at 95%. Do not quote it.
 
 **No partner price this month:** Beans (white), Beans (red), Maize (yellow), Wheat, Rice (local), Rice (foreign), Meat (beef), Meat (goat), Fish (dried), Eggs - these can't be scored and their forecasts rest on older or web data.
 
