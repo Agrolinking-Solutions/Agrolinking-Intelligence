@@ -1,5 +1,5 @@
 {
-  "run_date": "2026-12-01",
+  "run_date": "2026-12-02",
   "basis": "Wholesale, NGN per tonne (Eggs: NGN per crate of 30)",
   "thresholds": {
     "check_above_pct": 15.0,
@@ -9,9 +9,8 @@
   },
   "summary": {
     "no web price": 7,
-    "check": 2,
-    "disagree": 1,
-    "agree": 6,
+    "check": 4,
+    "agree": 5,
     "our price is old": 2
   },
   "commodities": {
@@ -60,7 +59,7 @@
           "price": 2300000,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/sesame",
-          "source_date": "2026-11-27",
+          "source_date": "2026-11-30",
           "level": "exchange, unchanged",
           "location": "national (AFEX exchange)",
           "confidence": "high"
@@ -71,7 +70,7 @@
       "gap_pct": -16.7,
       "compared_with": "web prices from 1 site(s)",
       "notes": [
-        "AFEX's sesame price has not changed in 32 trading days (since 2026-10-14), although the page says it updates daily - likely a standing listing, so it is listed but not compared.",
+        "AFEX's sesame price has not changed in 33 trading days (since 2026-10-14), although the page says it updates daily - likely a standing listing, so it is listed but not compared.",
         "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status.",
         "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared.",
         "Only one website - treat the comparison as a hint, not proof."
@@ -86,10 +85,10 @@
       "web_prices": [],
       "other_web_prices": [
         {
-          "price": 18633390,
+          "price": 21428400,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/ginger",
-          "source_date": "2026-11-27",
+          "source_date": "2026-11-30",
           "level": "exchange, different grade",
           "location": "national (AFEX exchange)",
           "confidence": "high"
@@ -111,19 +110,29 @@
       "our_coverage": "Agricome",
       "web_prices": [
         {
-          "price": 7500000,
+          "price": 6375000,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/cocoa",
-          "source_date": "2026-11-27",
+          "source_date": "2026-11-30",
           "level": "exchange",
           "location": "national (AFEX exchange)",
           "confidence": "high"
         }
       ],
-      "other_web_prices": [],
-      "status": "disagree",
-      "web_median": 7500000,
-      "gap_pct": 36.4,
+      "other_web_prices": [
+        {
+          "price": 7500000,
+          "site": "businessday.ng",
+          "url": "https://businessday.ng/agriculture/article/nigerias-cocoa-farmers-see-maincrop-output-holding-amid-favourable-weather/",
+          "source_date": "2026-11-05",
+          "level": "farm-gate",
+          "location": "national",
+          "confidence": "medium"
+        }
+      ],
+      "status": "check",
+      "web_median": 6375000,
+      "gap_pct": 15.9,
       "compared_with": "AFEX exchange",
       "notes": [
         "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status.",
@@ -147,10 +156,10 @@
           "confidence": "medium"
         },
         {
-          "price": 666330,
+          "price": 688740,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/soybean",
-          "source_date": "2026-11-27",
+          "source_date": "2026-11-30",
           "level": "exchange",
           "location": "national (AFEX exchange)",
           "confidence": "high"
@@ -178,8 +187,8 @@
         }
       ],
       "status": "agree",
-      "web_median": 666330,
-      "gap_pct": 11.1,
+      "web_median": 688740,
+      "gap_pct": 14.8,
       "compared_with": "AFEX exchange",
       "notes": [
         "Status uses the AFEX price; 2 other web price(s) listed for reference.",
@@ -199,7 +208,7 @@
           "price": 1719500,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/cashew",
-          "source_date": "2026-11-27",
+          "source_date": "2026-11-30",
           "level": "exchange, unchanged",
           "location": "national (AFEX exchange)",
           "confidence": "high"
@@ -209,7 +218,7 @@
       "web_median": null,
       "gap_pct": null,
       "notes": [
-        "AFEX's cashew price has not changed in 32 trading days (since 2026-10-14), although the page says it updates daily - likely a standing listing, so it is listed but not compared.",
+        "AFEX's cashew price has not changed in 33 trading days (since 2026-10-14), although the page says it updates daily - likely a standing listing, so it is listed but not compared.",
         "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status."
       ]
     },
@@ -224,7 +233,7 @@
           "price": 365210,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/sorghum",
-          "source_date": "2026-11-27",
+          "source_date": "2026-11-30",
           "level": "exchange",
           "location": "national (AFEX exchange)",
           "confidence": "high"
@@ -302,15 +311,15 @@
           "conversion": "Lagos price N780,000 / 1.263 (measured Lagos gap, measured_wfp_2019_2023) = N617,577 national"
         },
         {
-          "price": 921315,
+          "price": 796813,
           "site": "leadership.ng",
           "url": "https://leadership.ng/grain-prices-vary-across-katsina-markets-as-new-season-beans-drop/",
           "source_date": "2026-11-01",
           "level": "wholesale",
-          "location": "Danja Grain Market, Katsina State",
+          "location": "Bakori Grain Market, Katsina State",
           "confidence": "medium",
-          "price_as_found": 925000,
-          "conversion": "Katsina price N925,000 / 1.004 (measured Katsina gap, measured_wfp_2019_2023) = N921,315 national"
+          "price_as_found": 800000,
+          "conversion": "Katsina price N800,000 / 1.004 (measured Katsina gap, measured_wfp_2019_2023) = N796,813 national"
         },
         {
           "price": 1095618,
@@ -325,9 +334,9 @@
         }
       ],
       "other_web_prices": [],
-      "status": "agree",
-      "web_median": 921315,
-      "gap_pct": -5.5,
+      "status": "check",
+      "web_median": 796813,
+      "gap_pct": -18.3,
       "compared_with": "web prices from 3 site(s)",
       "notes": [
         "State prices are compared as national prices, converted with that state's measured price gap."
@@ -373,8 +382,8 @@
       ]
     },
     "Maize (white)": {
-      "our_price": 482460,
-      "our_date": "2026-11-23",
+      "our_price": 484460,
+      "our_date": "2026-11-30",
       "our_source": "AFEX",
       "our_level": "wholesale",
       "our_coverage": "AFEX exchange",
@@ -405,7 +414,7 @@
       "other_web_prices": [],
       "status": "agree",
       "web_median": 470588,
-      "gap_pct": -2.5,
+      "gap_pct": -2.9,
       "compared_with": "web prices from 2 site(s)",
       "notes": [
         "State prices are compared as national prices, converted with that state's measured price gap."
@@ -435,7 +444,7 @@
       "web_median": 883602,
       "gap_pct": null,
       "notes": [
-        "Our latest real price is 1422 days old - nothing current to compare against.",
+        "Our latest real price is 1423 days old - nothing current to compare against.",
         "State prices are compared as national prices, converted with that state's measured price gap.",
         "Only one website - treat the comparison as a hint, not proof."
       ]
@@ -473,10 +482,10 @@
       "web_median": 850000,
       "gap_pct": null,
       "notes": [
-        "Our latest real price is 232 days old - nothing current to compare against.",
+        "Our latest real price is 233 days old - nothing current to compare against.",
         "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared.",
         "Only one website - treat the comparison as a hint, not proof.",
-        "7 web price(s) withdrawn after review are left out (web_prices_withdrawn.csv)."
+        "5 web price(s) withdrawn after review are left out (web_prices_withdrawn.csv)."
       ]
     },
     "Rice (local)": {
@@ -504,27 +513,16 @@
           "source_date": "2026-11-21",
           "level": "wholesale",
           "location": "Singer Market, Kano",
-          "confidence": "medium",
+          "confidence": "high",
           "price_as_found": 1220000,
           "conversion": "Kano price N1,220,000 / 1.101 (measured Kano gap, measured_wfp_2019_2023) = N1,108,084 national"
-        },
-        {
-          "price": 1216090,
-          "site": "leadership.ng",
-          "url": "https://leadership.ng/2027-voters-demand-improved-standard-of-living-reduction-in-prices-of-food-petrol/",
-          "source_date": "2026-11-15",
-          "level": "wholesale",
-          "location": "Central Market, Kaduna (Kaduna State)",
-          "confidence": "medium",
-          "price_as_found": 1300000,
-          "conversion": "Kaduna price N1,300,000 / 1.069 (measured Kaduna gap, measured_wfp_2019_2023) = N1,216,090 national"
         }
       ],
       "other_web_prices": [],
       "status": "agree",
-      "web_median": 1108084,
-      "gap_pct": -1.7,
-      "compared_with": "web prices from 3 site(s)",
+      "web_median": 1099001,
+      "gap_pct": -2.5,
+      "compared_with": "web prices from 2 site(s)",
       "notes": [
         "State prices are compared as national prices, converted with that state's measured price gap.",
         "1 web price(s) withdrawn after review are left out (web_prices_withdrawn.csv)."
@@ -686,7 +684,7 @@
           "url": "https://nairametrics.com/2026/11/22/food-prices-across-five-lagos-markets-in-november-2026-where-staples-are-cheaper-and-where-shoppers-pay-more/",
           "source_date": "2026-11-22",
           "level": "retail",
-          "location": "Mushin Market, Lagos",
+          "location": "Mushin, Lagos",
           "confidence": "medium",
           "not_compared": "one state's price, no measured gap to the national price"
         }
