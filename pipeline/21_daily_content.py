@@ -1,49 +1,45 @@
 """
 AGROLINKING COMMODITY INTELLIGENCE SYSTEM
-Daily content: six ~60-second video scripts a day, one per geopolitical zone,
-telling in simple English WHY prices and forecasts are moving - the story of
-the factors behind each move, and what is different in each of the zone's
-two forecast states.
+Daily content: one ~60-second video script a day on ONE commodity, picked at
+random, telling in simple English why its price is rising or falling - the
+story of the factors behind the move, for Nigeria as a whole.
 
 Asked for by management (1 Dec 2026): the daily Instagram forecast video
-only gives numbers; these scripts give the reasons. Script only (John, 3 Dec
-2026): the content team writes articles themselves. One script per zone,
-story wording without "due to", state food inflation from NBS (John, 3 Dec).
+only gives numbers; this script gives the reasons. John (3 Dec 2026): script
+only (the content team writes articles), one random commodity a day, national
+not per zone, one API call a day to keep the cost down, story wording
+without "due to".
 
 How it works:
-  1. National facts from today's run: each commodity's latest real price and
-     the one before (source, week), the 1-week and 1-month forecast, and the
-     price-factor cards from price_drivers.py. Plus fuel, the exchange rate
-     and national food inflation as "from X to Y" (WFP petrol, CBN, NBS).
-  2. For each zone and its 2 states (07_zonal_forecast.py): the state's price
-     and its gap to the national price (measured or estimate), whether it is
-     a main growing state, its food inflation this month and last (NBS state
-     CPI, fetch_nbs_state_cpi.py), and its 7-day weather (MET Norway).
-  3. Two commodities per zone: the biggest moves among crops the zone grows,
-     then the biggest moves overall; on a quiet day, a rotation.
-  4. Claude writes each zone's script from that zone's fact sheet. Every
-     number must be in the fact sheet (within rounding) or the draft is
-     rejected; one retry names the bad numbers, then the template is used.
+  1. The commodity of the day: the 18 commodities are shuffled at random,
+     a new shuffle every 18 days, so the pick looks random but each one comes
+     up once before any repeats (and a re-run on the same day picks the same).
+  2. Its fact sheet, from today's run only: the latest real price and the
+     one before (source, week), the 1-week and 1-month forecast, its
+     price-factor cards from price_drivers.py (season, weather, rainy season,
+     world price, fuel, exchange rate, inflation - why each matters for this
+     crop), and fuel, the naira and food inflation as "from X to Y".
+  3. Claude writes the script from it (one call). Every number must be in the
+     fact sheet (within rounding) or the draft is rejected; one retry names
+     the bad numbers, then the fixed template is used instead.
      Without ANTHROPIC_API_KEY (or if the API fails) the template is used.
 
 Honesty rules (as price_drivers.py, agreed with John 16 Oct 2026, kept 3 Dec):
-  - A factor "is pushing costs up" / "usually raises prices" is general
-    knowledge; "because of" / "due to" is only said where the effect is
-    MEASURED on our real prices (today: the seasonal pattern).
-  - The state forecasts move by the same % as the national forecast (state
-    price = national x a fixed state gap), so no script says one state is
-    forecast to move differently. What differs by state is its price level,
-    its food inflation, its weather and whether it grows the crop.
+  - A factor "adds to costs" / "usually lifts prices" is general knowledge;
+    "because of" / "due to" is only said where the effect is MEASURED on our
+    real prices (today: the seasonal pattern, price_effect on the card).
+  - A factor that points the other way from the move is said honestly.
   - Estimates and provisional prices are named as such.
 
-Writes outputs/content/script_<date>.md (all six zones) and content_<date>.json
-(fact sheets, picks, writer, number check). Never fails the run.
-Run: python pipeline/21_daily_content.py [--date YYYY-MM-DD] [--template]
+Writes outputs/content/script_<date>.md and content_<date>.json (fact sheet,
+writer, number check, tokens). Never fails the run.
+Run: python pipeline/21_daily_content.py [--date YYYY-MM-DD] [--commodity NAME] [--template]
 """
 
 import argparse
 import json
 import os
+import random
 import re
 import sys
 from datetime import datetime
@@ -61,12 +57,7 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FORECAST_DIR = os.path.join(BASE, "outputs", "forecasts", "validated")
 INTEL_DIR = os.path.join(BASE, "outputs", "intelligence")
 OUT_DIR = os.path.join(BASE, "outputs", "content")
-ZONAL_DIR = os.path.join(BASE, "outputs", "forecasts", "zonal")
 EXT = os.path.join(BASE, "data", "external")
-STATE_CPI_PATH = os.path.join(EXT, "nbs_state_cpi.csv")
-ZONE_ORDER = ["North West", "North Central", "North East", "South West", "South East", "South South"]
-N_PER_ZONE = 2
-CPI_PUBLISH_LAG_DAYS = 45      # NBS publishes a month's CPI about the 15th of the next month
 
 MODEL = "claude-opus-5-5"
 STALE_DAYS = 45                # as data_status: older than this is not a recent real price
@@ -152,18 +143,17 @@ def commodity_facts(name, fc, master, drivers, run_date):
     return f
 
 
-def move_size(f):
-    vals = [abs(f.get("real_change_pct") or 0)]
-    if f.get("latest_real_price", {}).get("days_old", 999) > 21:
-        vals = [0]                                  # an old change isn't news today
-    for k in ("forecast_1_week", "forecast_1_month"):
-        if f.get(k, {}).get("change_pct") is not None:
-            vals.append(abs(f[k]["change_pct"]) * (1 if k == "forecast_1_week" else 0.5))
-    return max(vals)
+def commodity_of_the_day(run_date):
+    """Random, but fair: a fresh shuffle of all commodities every len(COMMODITIES) days."""
+    n = len(COMMODITIES)
+    day = run_date.toordinal()
+    order = list(COMMODITIES)
+    random.Random(day // n).shuffle(order)
+    return order[day % n]
 
 
 def national_factors(run_date):
-    """Fuel, the naira and national food inflation as 'from X to Y', so a script can tell the story."""
+    """Fuel, the naira and food inflation as 'from X to Y', so the script can tell the story."""
     out = {}
     try:
         pet = pd.read_csv(os.path.join(EXT, "wfp_petrol_monthly.csv"), parse_dates=["date"]).sort_values("date")
@@ -175,9 +165,7 @@ def national_factors(run_date):
                        "petrol_ngn_per_litre_3_months_before": round(float(before["petrol_ngn_litre"])),
                        "month_before": before["date"].strftime("%B %Y"),
                        "change_pct": pct(float(before["petrol_ngn_litre"]), float(cur["petrol_ngn_litre"])),
-                       "source": f"WFP market prices ({int(cur['markets'])} North-East markets)",
-                       "why_it_matters": "Most food reaches market by road, so the price of fuel feeds into "
-                                         "transport costs and then into market prices."}
+                       "source": f"WFP market prices ({int(cur['markets'])} North-East markets)"}
     except Exception as e:
         logger.warning(f"  Fuel facts not available: {e!r}")
     try:
@@ -190,153 +178,44 @@ def national_factors(run_date):
                                 "naira_per_us_dollar_30_days_before": round(float(before["ngn_per_usd"])),
                                 "date_before": before["date"].strftime("%d %b %Y"),
                                 "change_pct": pct(float(before["ngn_per_usd"]), float(cur["ngn_per_usd"])),
-                                "source": "Central Bank of Nigeria (official rate)",
-                                "why_it_matters": "A weaker naira (more naira per dollar) makes imported fuel, "
-                                                  "fertiliser and food dearer, and pays exporters more in naira."}
+                                "source": "Central Bank of Nigeria (official rate)"}
     except Exception as e:
         logger.warning(f"  Exchange-rate facts not available: {e!r}")
     try:
         inf = pd.read_csv(os.path.join(EXT, "cbn_inflation_monthly.csv"), parse_dates=["period", "published"])
         inf = inf[inf["published"] <= run_date].sort_values("period")
         cur, prev = inf.iloc[-1], inf.iloc[-2]
-        out["national_food_inflation"] = {"food_inflation_now_pct": round(float(cur["food_yoy"]), 2),
-                                          "month_now": cur["period"].strftime("%B %Y"),
-                                          "food_inflation_month_before_pct": round(float(prev["food_yoy"]), 2),
-                                          "month_before": prev["period"].strftime("%B %Y"),
-                                          "source": "NBS (via the Central Bank of Nigeria)",
-                                          "meaning": "how much more food costs than a year before"}
+        out["food_inflation"] = {"food_inflation_now_pct": round(float(cur["food_yoy"]), 2),
+                                 "month_now": cur["period"].strftime("%B %Y"),
+                                 "food_inflation_month_before_pct": round(float(prev["food_yoy"]), 2),
+                                 "month_before": prev["period"].strftime("%B %Y"),
+                                 "source": "NBS (via the Central Bank of Nigeria)",
+                                 "meaning": "how much more food costs than a year before"}
     except Exception as e:
-        logger.warning(f"  National inflation facts not available: {e!r}")
+        logger.warning(f"  Food inflation facts not available: {e!r}")
     return out
 
 
-def state_food_inflation(cpi, state, run_date):
-    if cpi is None:
-        return None
-    rows = cpi[(cpi["state"] == state)
-               & (cpi["period"] + pd.Timedelta(days=CPI_PUBLISH_LAG_DAYS) <= run_date)].sort_values("period")
-    if rows.empty:
-        return None
-    cur = rows.iloc[-1]
-    out = {"food_inflation_pct": round(float(cur["food_yoy"]), 2),
-           "food_prices_change_in_the_month_pct": round(float(cur["food_mom"]), 2),
-           "month": cur["period"].strftime("%B %Y"),
-           "source": f"NBS state CPI, {cur['period']:%B %Y}",
-           "meaning": "food_inflation_pct: how much more food costs in this state than a year before; "
-                      "food_prices_change_in_the_month_pct: the change from the month before"}
-    if len(rows) > 1:
-        prev = rows.iloc[-2]
-        out["food_inflation_month_before_pct"] = round(float(prev["food_yoy"]), 2)
-        out["month_before"] = prev["period"].strftime("%B %Y")
-    return out
-
-
-def state_weather(weather, state, run_date):
-    rep = next((r for r in (weather or {}).get("report", []) if r.get("state") == state), None)
-    if not rep:
-        return None
-    end = run_date + pd.Timedelta(days=6)
-    days = [d for d in rep.get("days", []) if run_date <= pd.Timestamp(d["date"]) <= end]
-    if not days:
-        return None
-    conds = pd.Series([d.get("condition") for d in days]).mode()
-    return {"market_city": rep.get("city"),
-            "rain_mm_next_7_days": round(sum(d.get("rain_mm") or 0 for d in days)),
-            "rainy_days_next_7_days": sum(1 for d in days if (d.get("rain_mm") or 0) >= 1),
-            "highest_temperature_c": round(max(d.get("high_c") or 0 for d in days)),
-            "mostly": conds.iloc[0] if len(conds) else None,
-            "source": "MET Norway forecast"}
-
-
-def state_commodity(sc):
-    measured = str(sc.get("factor_source", "")).startswith("measured")
-    return {"state_price_now_ngn_per_tonne": round(float(sc["state_price"])),
-            "gap_vs_national_price_pct": round((float(sc["price_factor"]) - 1) * 100, 1),
-            "gap_basis": "measured from WFP market prices 2019-2023" if measured
-                         else "estimate: no measured state price gap yet"}
-    # not "main growing state": zones_config's state_primary lists big markets too (Lagos: hibiscus, cocoa),
-    # so it only steers which commodities a zone features and is never said as a fact
-
-
-def pick_for_zone(facts, grown, zone_idx, run_date):
-    """Biggest moves among the zone's listed commodities, then the biggest moves overall, then a rotation."""
-    ranked = [f["commodity"] for f in sorted(facts, key=move_size, reverse=True) if move_size(f) >= 0.5]
-    chosen = []
-    for c in [c for c in ranked if c in grown] + [c for c in ranked if c not in grown]:
-        if len(chosen) < N_PER_ZONE and c not in chosen:
-            chosen.append(c)
-    order = [c for c in COMMODITIES if c not in chosen]
-    start = (run_date.toordinal() + zone_idx * 3) % len(order)  # quiet day: zones don't all pick the same
-    queue = order[start:] + order[:start]
-    queue = [c for c in queue if c in grown] + [c for c in queue if c not in grown]
-    while len(chosen) < N_PER_ZONE and queue:
-        chosen.append(queue.pop(0))
-    return chosen
-
-
-CARD_KEEP = ["factor", "reading", "change", "why_it_matters", "measured", "price_effect", "price_effect_text"]
-
-
-def zone_facts(zone, zone_idx, facts_by, zonal, weather, cpi, national, run_date):
-    states = list(((zonal.get("zones") or {}).get(zone) or {}).get("states") or {})
-    zs = zonal["zones"][zone]["states"]
-    grown = {c for st in states for c, v in zs[st].items() if isinstance(v, dict) and v.get("is_primary")}
-    picks = pick_for_zone(list(facts_by.values()), grown, zone_idx, run_date)
-    commodities = []
-    for c in picks:
-        f = facts_by[c]
-        block = {k: f[k] for k in ("commodity", "latest_real_price", "real_change_pct", "forecast_1_week",
-                                   "forecast_1_month", "labels") if f.get(k) is not None}
-        block["why_featured"] = ("one of this zone's main commodities, and one of today's biggest moves" if c in grown
-                                 and move_size(f) >= 0.5 else "one of today's biggest moves" if move_size(f) >= 0.5
-                                 else "in today's rotation (prices are quiet)")
-        block["price_factors"] = [{k: card[k] for k in CARD_KEEP if card.get(k) not in (None, "")}
-                                  for card in f.get("price_factors", [])]
-        block["in_each_state"] = {st: state_commodity(zs[st][c]) for st in states if c in zs[st]}
-        commodities.append(block)
-    return {"date": run_date.strftime("%d %B %Y"), "zone": zone, "states": states,
-            "zone_description": zonal["zones"][zone].get("description"),
-            "forecast_note": "State forecasts move by the same percentage as the national forecast.",
-            "national_factors": national,
-            "commodities": commodities,
-            "state_background": {st: {k: v for k, v in (("food_inflation", state_food_inflation(cpi, st, run_date)),
-                                                         ("weather", state_weather(weather, st, run_date))) if v}
-                                 for st in states}}
-
-
-def load_json(path):
-    if not os.path.exists(path):
-        return None
-    with open(path, encoding="utf-8") as fh:
-        return json.load(fh)
-
-
-def build_facts(run_date):
+def build_facts(run_date, commodity=None):
     day = run_date.strftime("%Y-%m-%d")
-    forecasts = load_json(os.path.join(FORECAST_DIR, f"forecast_validated_{day}.json"))
-    if forecasts is None:
-        raise FileNotFoundError(f"no validated forecast for {day}")
-    zonal = load_json(os.path.join(ZONAL_DIR, f"zonal_forecast_{day}.json"))
-    if zonal is None:
-        raise FileNotFoundError(f"no zonal forecast for {day}")
-    drivers = load_json(os.path.join(INTEL_DIR, f"drivers_{day}.json"))
-    if drivers is None:
-        logger.warning(f"  No price-factor file for {day}: scripts will have fewer reasons")
-    weather = load_json(os.path.join(INTEL_DIR, f"weather_{day}.json"))
-    cpi = None
-    if os.path.exists(STATE_CPI_PATH):
-        cpi = pd.read_csv(STATE_CPI_PATH, parse_dates=["period"])
+    with open(os.path.join(FORECAST_DIR, f"forecast_validated_{day}.json"), encoding="utf-8") as fh:
+        forecasts = json.load(fh)
+    dr_path = os.path.join(INTEL_DIR, f"drivers_{day}.json")
+    drivers = None
+    if os.path.exists(dr_path):
+        with open(dr_path, encoding="utf-8") as fh:
+            drivers = json.load(fh)
     else:
-        logger.warning("  No NBS state CPI file: scripts will not have state food inflation")
+        logger.warning(f"  No price-factor file for {day}: the script will have fewer reasons")
     master = pd.read_csv(PATHS["master"], usecols=["commodity", "date", "price_ngn_mt", "data_source", "record_type"],
                          low_memory=False)
     master["date"] = pd.to_datetime(master["date"], errors="coerce")
     master["price_ngn_mt"] = pd.to_numeric(master["price_ngn_mt"], errors="coerce")
     master = master.dropna(subset=["date", "price_ngn_mt"])
-    facts_by = {c: commodity_facts(c, forecasts.get(c), master, drivers, run_date) for c in COMMODITIES}
-    national = national_factors(run_date)
-    zones = [z for z in ZONE_ORDER if z in (zonal.get("zones") or {})]
-    return [zone_facts(z, i, facts_by, zonal, weather, cpi, national, run_date) for i, z in enumerate(zones)]
+    name = commodity or commodity_of_the_day(run_date)
+    return {"date": run_date.strftime("%d %B %Y"),
+            "commodity": commodity_facts(name, forecasts.get(name), master, drivers, run_date),
+            "national_factors": national_factors(run_date)}
 
 
 # ── 2. Number check ──────────────────────────────────────────────────────────
@@ -401,25 +280,23 @@ def check_numbers(texts, facts):
 
 # ── 3. Writers ───────────────────────────────────────────────────────────────
 
-SYSTEM = """You write the daily "why prices are moving" video script for one geopolitical zone of Nigeria, for
-Agrolinking, a Nigerian agricultural price-intelligence service. The audience is farmers, traders, buyers and
-agribusiness staff on Instagram. Agrolinking already posts the forecast numbers; this script explains the REASONS.
+SYSTEM = """You write the daily "why the price is moving" video script for Agrolinking, a Nigerian agricultural
+price-intelligence service. The audience is farmers, traders, buyers and agribusiness staff on Instagram.
+Agrolinking already posts the forecast numbers; this script explains the REASONS behind one commodity's move.
 
-You receive a JSON fact sheet for one zone and its 2 states. Write one thing, script: a voiceover of about 60
-seconds, around 150 spoken words, that tells the story like you are explaining it to a friend at the market.
-- Very simple English. Short sentences. No jargon: say "food now costs 7% more than a year ago", not
+You receive a JSON fact sheet for today's commodity, for Nigeria as a whole. Write one thing, script: a voiceover
+of about 60 seconds, around 150 spoken words, that tells the story like you are explaining it to a friend at the
+market.
+- Very simple English. Short sentences. No jargon: say "food now costs 19% more than a year ago", not
   "year-on-year food CPI".
-- Open with the zone and the biggest move, e.g. "Beans are forecast to rise 3% next week. So what is going on?"
-- For each commodity in "commodities": say the move (from forecast_1_week or forecast_1_month, or the real price
-  change with its source and week), then tell the story of the reasons, one after another, e.g.:
-  "First, transport. Petrol now sells for N1,452 a litre, up from N1,370 in August. Beans travel a long way by
-  road, so that adds to what traders pay." Use national_factors (fuel, exchange rate, national food inflation,
-  with their from-to figures), the commodity's price_factors (season, weather and rainy season in its growing
-  areas, world price, and why_it_matters for this crop), and state_background.
-- Then what is different in each of the zone's 2 states: its food inflation and how it changed
-  (state_background.food_inflation), its weather this week (state_background.weather), and how its price
-  compares with the national price (in_each_state). Do not say a state grows a crop - the sheet does not say.
-- Close with "Follow Agrolinking for tomorrow's prices."
+- Open with the move: the forecast change (forecast_1_week, else forecast_1_month) or the real price change with
+  its source and week. Then ask the question, e.g. "So why is this happening?"
+- Then give the reasons one after another, e.g. "First, transport. Petrol now sells for N1,452 a litre, up from
+  N1,370 in August. Beans travel a long way by road, so that adds to what traders pay." Use national_factors
+  (fuel, the naira, food inflation, with their from-to figures) and the commodity's price_factors (season,
+  weather and rainy season in its growing areas, world price, and why_it_matters for this crop). Pick the 3 or 4
+  that matter most for this commodity.
+- End with one line that sums it up, then "Follow Agrolinking for tomorrow's prices."
 - No headings, no emoji, no stage directions, no hashtags.
 
 Rules, all strict:
@@ -432,11 +309,8 @@ Rules, all strict:
   pushing costs up", "usually lifts prices", "eases the pressure", "is one to watch".
 - If a factor points the other way from the move, say so honestly ("fuel is still pushing costs up, but...").
   Never pretend a factor explains a move it goes against.
-- The forecast moves by the same percentage in every state. Never say one state is forecast to rise or fall
-  more than another. A state price gap is a price LEVEL difference; if its gap_basis says estimate, say
-  "about" and that it is an estimate.
-- If a commodity has labels (estimate, provisional, shop price, no recent real price), say so briefly.
-- If nothing moved, say prices are steady and what the factors are doing; do not invent drama.
+- If the commodity has labels (estimate, provisional, shop price, no recent real price), say so briefly.
+- If nothing moved, say the price is steady and what the factors are doing; do not invent drama.
 - No investment, buying or selling advice."""
 
 SCHEMA = {"type": "object", "additionalProperties": False,
@@ -499,10 +373,6 @@ def move_sentence(f):
     return f"{f['commodity']} prices are steady."
 
 
-def card(f, factor):
-    return next((c for c in f.get("price_factors", []) if c.get("factor") == factor), {})
-
-
 def move_dir(f):
     """+1 rising, -1 falling, 0 steady - the same move move_sentence() describes."""
     for key in ("forecast_1_week", "forecast_1_month"):
@@ -515,120 +385,92 @@ def move_dir(f):
     return 0
 
 
-def fuel_story(nat, f):
-    fu = nat.get("fuel")
-    if not fu or fu.get("change_pct") is None:
-        return []
-    up = fu["change_pct"] > 0
-    s = [f"First, transport. Petrol now sells for N{fu['petrol_ngn_per_litre_now']:,} a litre, "
-         f"{'up' if up else 'down'} from N{fu['petrol_ngn_per_litre_3_months_before']:,} in "
-         f"{fu['month_before'].split()[0]}."]
-    effect = "adds to transport costs" if up else "eases transport costs"
-    if move_dir(f) and (move_dir(f) > 0) != up:
-        s.append(f"That still {effect}, so it is not what moved the price this time.")
-    else:
-        s.append(f"Most food reaches market by road, so that {effect}.")
-    return s
+def card(f, factor):
+    return next((c for c in f.get("price_factors", []) if c.get("factor") == factor), {})
 
 
-def naira_story(nat, f):
-    fx = nat.get("exchange_rate")
-    if not fx or abs(fx.get("change_pct") or 0) < 0.5:
-        return []
-    weaker = fx["change_pct"] > 0
-    s = [f"Next, the naira. A dollar now costs N{fx['naira_per_us_dollar_now']:,}, against "
-         f"N{fx['naira_per_us_dollar_30_days_before']:,} a month ago, so the naira is "
-         f"{'weaker' if weaker else 'stronger'}."]
-    why = card(f, "exchange_rate").get("why_it_matters")
-    if why:
-        s.append(why.rstrip(".") + ".")
-    return s
-
-
-def season_story(f):
-    c = card(f, "season")
-    if c.get("measured") and c.get("price_effect_text"):
-        return [c["price_effect_text"].rstrip(".") + "."]
-    w = card(f, "weather")
-    return [f"In its growing areas: {w['reading'][0].lower() + w['reading'][1:]}."] if w.get("reading") else []
-
-
-def state_story(st, bg, comm):
-    """Short on purpose (the template has to fit ~60 s): food prices, one price-level line, rain if any."""
-    out = []
-    fi = bg.get("food_inflation")
-    if fi:
-        mom = fi["food_prices_change_in_the_month_pct"]
-        out.append(f"In {st}, food prices {'rose' if mom > 0 else 'fell'} {abs(mom):.1f}% in "
-                   f"{fi['month'].split()[0]}, NBS says.")
-    sc = (comm[0].get("in_each_state", {}).get(st) if comm else None)
-    if sc and abs(sc["gap_vs_national_price_pct"]) >= 0.5:
-        gap = sc["gap_vs_national_price_pct"]
-        out.append(f"{comm[0]['commodity']} there usually sells about {abs(gap):.0f}% "
-                   f"{'above' if gap > 0 else 'below'} the national price"
-                   f"{', an estimate' if sc['gap_basis'].startswith('estimate') else ''}.")
-    w = bg.get("weather")
-    if w and w.get("rain_mm_next_7_days", 0) >= 5:
-        out.append(f"Expect about {w['rain_mm_next_7_days']} mm of rain in {w['market_city']} this week.")
-    return out
+def against(f, pushes_up):
+    """True when a factor pushes the other way from the move."""
+    return move_dir(f) != 0 and (move_dir(f) > 0) != pushes_up
 
 
 def write_with_template(facts):
-    nat, comm = facts.get("national_factors", {}), facts.get("commodities", [])
-    script = [f"What is moving food prices in the {facts['zone']} today, {facts['date']}."]
-    for i, f in enumerate(comm):
-        script.append(move_sentence(f))
-        script.append("So what is behind it?")
-        script += fuel_story(nat, f) if i == 0 else (naira_story(nat, f) or season_story(f))
-        if f.get("labels"):
-            script.append(f"Note: {f['labels'][0]}.")
-    for st in facts.get("states", []):
-        script += state_story(st, facts.get("state_background", {}).get(st, {}), comm)
-    script.append("Follow Agrolinking for tomorrow's prices.")
-    return {"script": " ".join(script)}
+    f, nat = facts["commodity"], facts.get("national_factors", {})
+    s = [f"{move_sentence(f)} So why is this happening?"]
+    fu = nat.get("fuel")
+    if fu and fu.get("change_pct") is not None:
+        up = fu["change_pct"] > 0
+        s.append(f"First, transport. Petrol now sells for N{fu['petrol_ngn_per_litre_now']:,} a litre, "
+                 f"{'up' if up else 'down'} from N{fu['petrol_ngn_per_litre_3_months_before']:,} in "
+                 f"{fu['month_before'].split()[0]}.")
+        why = card(f, "fuel").get("why_it_matters")
+        effect = "adds to transport costs" if up else "eases transport costs"
+        s.append(f"That still {effect}, but it is not what moved the price this time." if against(f, up)
+                 else (why.rstrip(".") + f", so that {effect}." if why else f"Most food goes to market by road, so that {effect}."))
+    fx = nat.get("exchange_rate")
+    if fx and abs(fx.get("change_pct") or 0) >= 0.5:
+        weaker = fx["change_pct"] > 0
+        s.append(f"Next, the naira. A dollar now costs N{fx['naira_per_us_dollar_now']:,}, against "
+                 f"N{fx['naira_per_us_dollar_30_days_before']:,} a month ago, so the naira is "
+                 f"{'weaker' if weaker else 'stronger'}.")
+        why = card(f, "exchange_rate").get("why_it_matters")
+        if why:
+            s.append(why.rstrip(".") + ".")
+    fi = nat.get("food_inflation")
+    if fi:
+        up = fi["food_inflation_now_pct"] > fi["food_inflation_month_before_pct"]
+        s.append(f"Then food inflation. Food costs {fi['food_inflation_now_pct']:.1f}% more than a year ago, "
+                 f"{'up' if up else 'down'} from {fi['food_inflation_month_before_pct']:.1f}% the month before, "
+                 f"so the pressure on prices is {'growing' if up else 'easing'}.")
+    season = card(f, "season")
+    if season.get("measured") and season.get("price_effect_text"):
+        s.append(season["price_effect_text"].rstrip(".") + ".")
+    else:
+        w = card(f, "weather")
+        if w.get("reading"):
+            s.append(f"In the growing areas: {w['reading'][0].lower() + w['reading'][1:]}.")
+    if f.get("labels"):
+        s.append(f"Note: {f['labels'][0]}.")
+    s.append("Follow Agrolinking for tomorrow's prices.")
+    return {"script": " ".join(s)}
 
 
 # ── 4. Run ───────────────────────────────────────────────────────────────────
 
-def run(run_date, template_only=False):
+def run(run_date, template_only=False, commodity=None):
     day = run_date.strftime("%Y-%m-%d")
-    zones = build_facts(run_date)
-    results, md = [], [f"# Why prices are moving: video scripts by zone, {run_date:%d %B %Y}", ""]
-    for facts in zones:
-        picks = [c["commodity"] for c in facts["commodities"]]
-        logger.info(f"  {facts['zone']} ({', '.join(facts['states'])}): {', '.join(picks)}")
-        out, why = (None, "--template") if template_only else write_with_claude(facts)
-        writer = f"Claude ({MODEL})" if out else "template"
-        if not out:
-            if not template_only:
-                logger.warning(f"  {facts['zone']}: Claude draft not used ({why}): using the template")
-            out = write_with_template(facts)
-        remaining = check_numbers([out["script"]], facts)
-        words = len(out["script"].split())
-        md += [f"## {facts['zone']} ({' and '.join(facts['states'])})", "",
-               f"*About {round(words / 2.5)} seconds ({words} words). Commodities: {', '.join(picks)}. "
-               f"Written by: {writer}.*", "", out["script"], ""]
-        results.append({"zone": facts["zone"], "states": facts["states"], "commodities": picks, "writer": writer,
-                        "claude_not_used_because": None if writer != "template" else why,
-                        "words": words, "numbers_not_in_fact_sheet": remaining, "usage": out.get("usage"),
-                        "attempts": out.get("attempts"), "script": out["script"], "facts": facts})
+    facts = build_facts(run_date, commodity)
+    name = facts["commodity"]["commodity"]
+    logger.info(f"  Commodity of the day: {name}")
+    out, why = (None, "--template") if template_only else write_with_claude(facts)
+    writer = f"Claude ({MODEL})" if out else "template"
+    if not out:
+        if not template_only:
+            logger.warning(f"  Claude draft not used ({why}): using the template")
+        out = write_with_template(facts)
+    remaining = check_numbers([out["script"]], facts)
     os.makedirs(OUT_DIR, exist_ok=True)
+    words = len(out["script"].split())
     with open(os.path.join(OUT_DIR, f"script_{day}.md"), "w", encoding="utf-8") as fh:
-        fh.write("\n".join(md))
+        fh.write(f"# Why {name} prices are moving: video script, {facts['date']}\n\n*About {round(words / 2.5)} "
+                 f"seconds ({words} words). Written by: {writer}.*\n\n{out['script']}\n")
     with open(os.path.join(OUT_DIR, f"content_{day}.json"), "w", encoding="utf-8") as fh:
-        json.dump({"date": day, "zones": results}, fh, ensure_ascii=False, indent=1)
-    writers = sorted({r["writer"] for r in results})
-    logger.success(f"Daily content written: {len(results)} zone scripts ({', '.join(writers)}) "
-                   f"-> outputs/content/script_{day}.md")
-    return results
+        json.dump({"date": day, "commodity": name, "writer": writer,
+                   "claude_not_used_because": None if writer != "template" else why,
+                   "numbers_not_in_fact_sheet": remaining, "usage": out.get("usage"),
+                   "attempts": out.get("attempts"), "script": out["script"], "facts": facts},
+                  fh, ensure_ascii=False, indent=1)
+    logger.success(f"Daily content written ({name}, {writer}, {words} words) -> outputs/content/script_{day}.md")
+    return writer, remaining
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", default=datetime.now().strftime("%Y-%m-%d"))
+    ap.add_argument("--commodity", help="write about this commodity instead of the commodity of the day")
     ap.add_argument("--template", action="store_true", help="skip Claude and use the fixed template")
     a = ap.parse_args()
     try:
-        run(pd.Timestamp(a.date), a.template)
+        run(pd.Timestamp(a.date), a.template, a.commodity)
     except Exception as e:                  # content must never stop the daily run
         logger.error(f"Daily content not written: {e!r}")
