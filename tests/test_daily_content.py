@@ -58,9 +58,16 @@ def test_template_writes_without_an_api_key(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     out, why = c.write_with_claude(FACTS)
     assert out is None and "not set" in why
-    facts = {"date": "01 December 2026", "featured": FACTS["featured"],
-             "all_commodities": [{"commodity": "Wheat", "labels": ["no real price in the last 45 days: "
-                                                                   "today's starting price is an estimate"]}]}
+    feat = [dict(FACTS["featured"][0], forecast_1_week={"change_pct": 3.2},
+                 labels=["no real price in the last 45 days: today's starting price is an estimate"],
+                 price_factors=[{"factor": "fuel", "reading": "Petrol N1,452/litre", "change": "Up 6% in 3 months",
+                                 "why_it_matters": "Bulky and moved long distances by road, so transport is a "
+                                                   "big share of its price"}])]
+    facts = {"date": "01 December 2026", "featured": feat, "all_commodities": feat}
     t = c.write_with_template(facts)
-    assert "Ginger" in t["script"] and "estimate" in t["article"]
-    assert c.check_numbers([t["script"], t["article"]], facts) == []
+    assert set(t) == {"script"}                                     # script only, no article or caption
+    s = t["script"]
+    assert "Ginger is forecast to rise 3.2% next week" in s
+    assert "Petrol N1,452/litre, up 6% in 3 months" in s and "transport" in s   # the reason, not just the number
+    assert "estimate" in s and "because" not in s
+    assert c.check_numbers([s], facts) == []

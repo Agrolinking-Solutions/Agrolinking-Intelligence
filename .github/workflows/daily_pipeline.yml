@@ -306,11 +306,11 @@ jobs:
         continue-on-error: true
         run: python pipeline/price_drivers.py
 
-      # Daily video script (~60 s) and article on what moved prices and what
-      # the factors are doing, from today's forecasts and the 08b cards.
+      # Daily video script (~60 s) on why prices and forecasts are moving: the
+      # factors behind each move, from today's forecasts and the 08b cards.
       # Claude writes it; every number must be in the fact sheet or the fixed
       # template is used. outputs/content/. Never blocks publishing.
-      - name: 08c - Daily content (script + article)
+      - name: 08c - Daily content (why-prices-moved script)
         id: content
         continue-on-error: true
         env:

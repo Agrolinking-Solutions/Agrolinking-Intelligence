@@ -1,11 +1,12 @@
 """
 AGROLINKING COMMODITY INTELLIGENCE SYSTEM
-Daily content: a ~60-second video script and a short article on what moved
-prices and what is happening to the factors behind them.
+Daily content: a ~60-second video script on WHY prices and forecasts are
+moving - the factors behind each move (fuel and transport, inflation, the
+exchange rate, season, weather, the rainy season, world prices).
 
 Asked for by management (1 Dec 2026): the daily Instagram forecast video
-only gives numbers; this adds the reasons and factors, as a script and as a
-separate article.
+only gives numbers; this script gives the reasons. Script only (John, 3 Dec
+2026): the content team writes articles themselves from it.
 
 How it works:
   1. A fact sheet is built from today's run only: each commodity's latest
@@ -16,8 +17,7 @@ How it works:
   2. Four commodities are picked: the 3 biggest moves (real price change, or
      the forecast's 1-week / 1-month change) plus one in rotation, so every
      commodity gets airtime.
-  3. Claude writes the script, an Instagram caption and the article from the
-     fact sheet. Every number in what it writes must be in the fact sheet
+  3. Claude writes the reasons script from the fact sheet. Every number in what it writes must be in the fact sheet
      (within rounding) or the draft is rejected; one retry names the bad
      numbers, then the fixed template is used instead.
   4. Without ANTHROPIC_API_KEY (or if the API fails) the template is used.
@@ -30,8 +30,7 @@ Honesty rules (the same as price_drivers.py, agreed with John 16 Oct 2026):
   - The forecasts do not use weather, fuel or the exchange rate, so the text
     never says the forecast moved because of one.
 
-Writes outputs/content/script_<date>.md, article_<date>.md and
-content_<date>.json (fact sheet, picks, writer, number check). Never fails
+Writes outputs/content/script_<date>.md and content_<date>.json (fact sheet, picks, writer, number check). Never fails
 the run.
 Run: python pipeline/21_daily_content.py [--date YYYY-MM-DD] [--template]
 """
@@ -255,37 +254,36 @@ def check_numbers(texts, facts):
 
 # ── 3. Writers ───────────────────────────────────────────────────────────────
 
-SYSTEM = """You write daily market content for Agrolinking, a Nigerian agricultural price-intelligence service.
-The audience is Nigerian farmers, traders, buyers and agribusiness staff on Instagram and the Agrolinking website.
+SYSTEM = """You write the daily "why prices are moving" video script for Agrolinking, a Nigerian agricultural
+price-intelligence service. The audience is Nigerian farmers, traders, buyers and agribusiness staff on Instagram.
+Agrolinking already posts a daily video of the forecast numbers. This script is different: its job is to explain
+the REASONS - the factors behind each move - not to read out a list of prices.
 
-You receive a JSON fact sheet built from today's data run. Write three things:
-1. script: a voiceover for a video of about 60 seconds, around 150 spoken words. Open with a one-line hook on
-   the biggest move, cover each featured commodity in 2-3 sentences (price, direction, the factors), and close
-   with "Follow Agrolinking for tomorrow's prices." Plain spoken English, short sentences, no headings, no
-   emoji, no stage directions. Say prices per tonne, and per kg where it helps a listener.
-2. caption: an Instagram caption of at most 60 words, with up to 5 hashtags at the end.
-3. article_title and article: a 400-600 word article in Markdown for the website. One short intro paragraph,
-   then a "## <commodity>" section for each featured commodity (price and its source and date, forecast,
-   factors), then "## The other commodities" with one or two sentences on the rest, and a final line in
-   italics saying where the figures come from.
+You receive a JSON fact sheet built from today's data run. Write one thing, script: a voiceover of about 60
+seconds, around 150 spoken words.
+- Open with a one-line hook on the biggest move.
+- For each featured commodity: one short sentence on the move (the forecast change in forecast_1_week or
+  forecast_1_month, or the real price change with its source and week). Then 1-3 sentences on the reasons, from
+  its price_factors: what each factor is doing (reading and change) and how it touches this commodity
+  (why_it_matters) - for example fuel and transport costs, food inflation, the naira exchange rate, the season,
+  the weather and rainy season in its growing areas, the world price. Pick the factors that matter most for
+  that commodity; do not list all of them.
+- Close with "Follow Agrolinking for tomorrow's prices."
+- Plain spoken English, short sentences, no headings, no emoji, no stage directions, no hashtags.
 
 Rules, all strict:
 - Use only facts and numbers in the fact sheet. Write numbers in digits, never in words. Do not compute new
-  numbers (no new averages, totals or differences); you may round a figure the sheet gives.
-- Name the source and week of each real price you quote (for example "Agricome, week of 23 Nov").
+  numbers (no new averages, totals or differences); you may round a figure the sheet gives. Keep numbers few.
 - Say "forecast" for anything from forecast_1_week / forecast_1_month, and never present it as certain.
-- Factors: describe what the factor is doing (its reading and change). Only say a factor caused or explains a
-  price move when that factor has measured: true and a price_effect. For every other factor use wording such
-  as "usually pushes prices up", "can raise transport costs" or "is worth watching", never "because of".
-- Never say the forecast moved because of weather, fuel, the exchange rate or any other factor.
-- If a commodity has labels (estimate, provisional, shop price, no recent real price), say so plainly.
-- If nothing moved, say prices held steady; do not invent drama.
+- Cause and effect: only say a factor caused or explains a price move when that factor has measured: true and a
+  price_effect. For every other factor use wording such as "is pushing up costs", "usually pushes prices up",
+  "raises transport costs" or "is one to watch" - never "because of" or "caused by".
+- If a commodity has labels (estimate, provisional, shop price, no recent real price), say so briefly.
+- If nothing moved, say prices held steady and what the factors are doing; do not invent drama.
 - No investment, buying or selling advice."""
 
 SCHEMA = {"type": "object", "additionalProperties": False,
-          "required": ["script", "caption", "article_title", "article"],
-          "properties": {"script": {"type": "string"}, "caption": {"type": "string"},
-                         "article_title": {"type": "string"}, "article": {"type": "string"}}}
+          "required": ["script"], "properties": {"script": {"type": "string"}}}
 
 
 def write_with_claude(facts):
@@ -319,7 +317,7 @@ def write_with_claude(facts):
             out = json.loads(text)
         except json.JSONDecodeError:
             return None, "response was not valid JSON"
-        bad = check_numbers([out["script"], out["caption"], out["article_title"], out["article"]], facts)
+        bad = check_numbers([out["script"]], facts)
         out["usage"] = {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens}
         if not bad:
             out["attempts"] = attempt
@@ -327,62 +325,59 @@ def write_with_claude(facts):
         logger.warning(f"  Draft {attempt} used numbers not in the fact sheet: {bad}")
         messages += [{"role": "assistant", "content": text},
                      {"role": "user", "content": "These numbers are not in the fact sheet: " + ", ".join(bad)
-                      + ". Rewrite all four fields using only numbers from the fact sheet."}]
+                      + ". Rewrite the script using only numbers from the fact sheet."}]
     return None, f"numbers not in the fact sheet after 2 drafts: {bad}"
 
 
-def describe(f, forecast=True):
-    lr = f.get("latest_real_price")
-    s = f"{f['commodity']}: "
-    if lr:
-        s += f"{naira(lr['price_ngn_per_tonne'])} a tonne ({lr.get('source', 'source not recorded')}, week of {lr['week_of']})"
-        if f.get("real_change_pct") is not None:
-            ch = f["real_change_pct"]
-            s += ", steady on the week before" if abs(ch) < 0.5 else f", {'up' if ch > 0 else 'down'} {abs(ch):.1f}% on the week before"
-    else:
-        s += "no real price yet"
-    w = f.get("forecast_1_week")
-    if w and forecast:
-        s += f". Forecast for {w['for_date']}: {naira(w['price_ngn_per_tonne'])}"
-    labels = f.get("labels") or []
-    return s + "." + ("".join(f" Note: {l}." for l in labels) if forecast else "")
+def move_sentence(f):
+    """One sentence on the move: the 1-week forecast, else the 1-month one, else a recent real change."""
+    for key, when in (("forecast_1_week", "next week"), ("forecast_1_month", "over the next month")):
+        ch = (f.get(key) or {}).get("change_pct")
+        if ch is not None and abs(ch) >= 0.5:
+            return f"{f['commodity']} is forecast to {'rise' if ch > 0 else 'fall'} {abs(ch):.1f}% {when}."
+    ch, lr = f.get("real_change_pct"), f.get("latest_real_price") or {}
+    if ch is not None and abs(ch) >= 0.5 and lr.get("days_old", 999) <= 21:
+        return (f"{f['commodity']} {'rose' if ch > 0 else 'fell'} {abs(ch):.1f}% "
+                f"({lr.get('source', 'source not recorded')}, week of {lr.get('week_of')}).")
+    return f"{f['commodity']} is holding steady."
 
 
-def factor_lines(f):
-    lines = []
-    for c in f.get("price_factors", [])[:3]:
-        line = c.get("reading", "")
-        if c.get("change"):
-            line += f" ({c['change']})"
+REASON_ORDER = ["season", "fuel", "exchange_rate", "inflation", "weather", "world_price", "climate"]
+
+
+def reason_sentences(f, n=1, used=()):
+    """A measured seasonal effect first, then cost factors that are changing (fuel and transport, naira,
+    inflation), then the rest. The template keeps it to one reason a commodity to stay near 60 seconds."""
+    cards = sorted(f.get("price_factors") or [],
+                   key=lambda c: (not c.get("measured"), not c.get("change"),
+                                  REASON_ORDER.index(c["factor"]) if c.get("factor") in REASON_ORDER else 99))
+    out = []
+    for c in cards:
+        if len(out) == n:
+            break
+        if not c.get("reading") or (c.get("factor") in used and not c.get("measured")):
+            continue                                # don't repeat the same reason for every commodity
+        change = c.get("change") if c.get("factor") != "climate" else None     # climate's "change" is El Nino
+        line = c["reading"] + (f", {change[0].lower() + change[1:]}" if change else "")
         if c.get("measured") and c.get("price_effect_text"):
             line += f". {c['price_effect_text']}"
         elif c.get("why_it_matters"):
-            line += f". Why it matters: {c['why_it_matters']}"
-        lines.append(line + ".")
-    return lines
+            line += f". {c['why_it_matters']}"
+        out.append(line.rstrip(".") + ".")
+        if isinstance(used, set):
+            used.add(c.get("factor"))
+    return out
 
 
 def write_with_template(facts):
-    feat = facts["featured"]
-    script = [f"Here are today's prices from Agrolinking, {facts['date']}."]
-    for f in feat:
-        script.append(describe(f, forecast=False))
-        first = (f.get("price_factors") or [{}])[0]
-        if first.get("reading"):
-            script.append(first["reading"] + ".")
+    script, used = [f"What is moving prices today, {facts['date']}."], set()
+    for f in facts["featured"]:
+        script.append(move_sentence(f))
+        script += reason_sentences(f, used=used) or reason_sentences(f)
+        if f.get("labels"):
+            script.append(f"Note: {f['labels'][0]}.")
     script.append("Follow Agrolinking for tomorrow's prices.")
-    article = [f"Prices and the factors behind them, {facts['date']}.", ""]
-    for f in feat:
-        article += [f"## {f['commodity']}", "", describe(f)]
-        article += [f"- {l}" for l in factor_lines(f)]
-        article += [""]
-    others = [c for c in facts["all_commodities"] if c["commodity"] not in {f["commodity"] for f in feat}]
-    article += ["## The other commodities", ""] + [f"- {describe(c)}" for c in others] + [""]
-    article.append("*Real prices from Agricome, WFP, AFEX, FEWS NET and Agrolinking field quotes; factors from "
-                   "MET Norway, NASA POWER, NOAA, the Central Bank of Nigeria and WFP. Forecasts are not certain.*")
-    return {"script": " ".join(script), "caption": f"Today's prices and what is moving them, {facts['date']}. "
-            "#Agrolinking #FoodPrices #Nigeria #Agriculture #MarketPrices",
-            "article_title": f"Agrolinking daily market note, {facts['date']}", "article": "\n".join(article)}
+    return {"script": " ".join(script)}
 
 
 # ── 4. Run ───────────────────────────────────────────────────────────────────
@@ -397,20 +392,19 @@ def run(run_date, template_only=False):
         if not template_only:
             logger.warning(f"  Claude draft not used ({why}): using the template")
         out = write_with_template(facts)
-    remaining = check_numbers([out["script"], out["caption"], out["article"]], facts)
+    remaining = check_numbers([out["script"]], facts)
     os.makedirs(OUT_DIR, exist_ok=True)
     words = len(out["script"].split())
     with open(os.path.join(OUT_DIR, f"script_{day}.md"), "w", encoding="utf-8") as fh:
-        fh.write(f"# Video script, {facts['date']}\n\n*About {round(words / 2.5)} seconds ({words} words). "
-                 f"Written by: {writer}.*\n\n{out['script']}\n\n## Caption\n\n{out['caption']}\n")
-    with open(os.path.join(OUT_DIR, f"article_{day}.md"), "w", encoding="utf-8") as fh:
-        fh.write(f"# {out['article_title']}\n\n{out['article']}\n")
+        fh.write(f"# Why prices are moving: video script, {facts['date']}\n\n*About {round(words / 2.5)} seconds "
+                 f"({words} words). Featured: {', '.join(f['commodity'] for f in facts['featured'])}. "
+                 f"Written by: {writer}.*\n\n{out['script']}\n")
     with open(os.path.join(OUT_DIR, f"content_{day}.json"), "w", encoding="utf-8") as fh:
         json.dump({"date": day, "writer": writer, "claude_not_used_because": None if writer != "template" else why,
                    "featured": [f["commodity"] for f in facts["featured"]],
                    "numbers_not_in_fact_sheet": remaining, "usage": out.get("usage"),
                    "attempts": out.get("attempts"), "facts": facts}, fh, ensure_ascii=False, indent=1)
-    logger.success(f"Daily content written ({writer}, script {words} words) -> outputs/content/*_{day}.*")
+    logger.success(f"Daily content written ({writer}, script {words} words) -> outputs/content/script_{day}.md")
     return writer, remaining
 
 

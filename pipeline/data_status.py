@@ -51,7 +51,7 @@ STEP_NAMES = {
     "live_accuracy": "06b - Live accuracy tracking", "fair_test": "06c - Weekly fair accuracy audit",
     "zonal": "07 - Zonal forecast", "intelligence": "08 - Intelligence",
     "export_view": "08a - Export view", "drivers": "08b - Price drivers",
-    "content": "08c - Daily content (script + article)",
+    "content": "08c - Daily content (why-prices-moved script)",
     "staleness": "09 - Staleness check", "cross_check": "09b - Price cross-check",
     "price_alerts": "09c - Price alerts", "feed_alerts": "09e - Feed alerts",
     "db_security": "09g - Database security check", "accuracy_report": "09f - Monthly accuracy report",
