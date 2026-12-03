@@ -14,11 +14,20 @@ How it works:
   1. The commodity of the day: the 18 commodities are shuffled at random,
      a new shuffle every 18 days, so the pick looks random but each one comes
      up once before any repeats (and a re-run on the same day picks the same).
-  2. Its fact sheet, from today's run only: the latest real price and the
-     one before (source, week), the 1-week and 1-month forecast, its
-     price-factor cards from price_drivers.py (season, weather, rainy season,
-     world price, fuel, exchange rate, inflation - why each matters for this
-     crop), and fuel, the naira and food inflation as "from X to Y".
+  2. Its fact sheet, from today's run only:
+     - the move: latest real price and the ones before (source, week, weeks in
+       a row up or down), the 1-week and 1-month forecast;
+     - why OUR forecast moves: the forecast rule this commodity uses, in plain
+       words with its numbers (hold the last real price / creep up with food
+       inflation / follow the last 6 months' trend / follow the seasonal
+       pattern measured on real prices). This is what makes the daily ~1%
+       moves, so it is the most honest daily reason;
+     - the market factors: fuel, the naira and food inflation as "from X to
+       Y"; NBS price groups (farm produce, imported food, energy, transport -
+       month and year change); the crop calendar (harvest now, lean season,
+       festive season); export prices (Eurostat EU import value, FAO West
+       African markets); AFEX exchange prices over 4 weeks; and the cards
+       from price_drivers.py (season, weather, rainy season, world price).
   3. Claude writes the script from it (one call). Every number must be in the
      fact sheet (within rounding) or the draft is rejected; one retry names
      the bad numbers, then the fixed template is used instead.
@@ -34,6 +43,7 @@ Honesty rules (as price_drivers.py, agreed with John 16 Oct 2026, kept 3 Dec):
 Writes outputs/content/script_<date>.md and content_<date>.json (fact sheet,
 writer, number check, tokens). Never fails the run.
 Run: python pipeline/21_daily_content.py [--date YYYY-MM-DD] [--commodity NAME] [--template]
+Needs: data/external/nbs_cpi_groups.csv (fetch_nbs_cpi_groups.py, step 00l); works without it.
 """
 
 import argparse
@@ -58,6 +68,21 @@ FORECAST_DIR = os.path.join(BASE, "outputs", "forecasts", "validated")
 INTEL_DIR = os.path.join(BASE, "outputs", "intelligence")
 OUT_DIR = os.path.join(BASE, "outputs", "content")
 EXT = os.path.join(BASE, "data", "external")
+RAW = os.path.join(BASE, "data", "raw")
+NBS_PUBLISH_LAG_DAYS = 45      # NBS publishes a month's CPI about the 15th of the next month
+MONTH_NAMES = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September",
+               "October", "November", "December"]
+# Main harvest months (Agrolinking crop calendar, as season_calendar.csv used by the forecast features).
+# Wheat is left out: the calendar file's wheat months look like planting, not harvest.
+HARVEST_MONTHS = {"Cashew Nuts": [2, 3, 4, 5], "Cocoa": [10, 11, 12, 1, 2, 3], "Sesame": [10, 11, 12],
+                  "Ginger": [11, 12, 1, 2], "Hibiscus": [10, 11, 12], "Sorghum": [10, 11, 12],
+                  "Maize (white)": [8, 9, 10], "Maize (yellow)": [8, 9, 10], "Soybeans": [10, 11],
+                  "Beans (white)": [9, 10, 11], "Beans (red)": [9, 10, 11], "Rice (local)": [9, 10, 11]}
+COCOA_MID_CROP = [5, 6, 7, 8]
+LEAN_MONTHS = [6, 7, 8]            # before the main harvest: last year's stocks run low
+FESTIVE_MONTHS = [12, 1]           # Christmas and New Year
+AFEX_NAMES = {"Cashew Nuts": "cashew", "Cocoa": "cocoa", "Ginger": "ginger", "Sesame": "sesame",
+              "Sorghum": "sorghum", "Soybeans": "soybean", "Maize (white)": "maize", "Maize (yellow)": "maize"}
 
 MODEL = "claude-opus-5-5"
 STALE_DAYS = 45                # as data_status: older than this is not a recent real price
@@ -120,7 +145,8 @@ def commodity_facts(name, fc, master, drivers, run_date):
         start = fc.get("last_known_price")
         f["forecast_start_price_ngn_per_tonne"] = round(start) if start else None
         f["forecast_start_is_estimate"] = bool(fc.get("start_is_estimate"))
-        for key, label in (("weekly", "forecast_1_week"), ("monthly", "forecast_1_month")):
+        for key, label in (("weekly", "forecast_1_week"), ("monthly", "forecast_1_month"),
+                           ("3_months", "forecast_3_months")):
             h = (fc.get("horizons") or {}).get(key) or {}
             vals, dates = (h.get("ensemble") or {}).get("values") or [], h.get("dates") or []
             if vals and start:
@@ -196,6 +222,173 @@ def national_factors(run_date):
     return out
 
 
+def span(months):
+    return f"{MONTH_NAMES[months[0]]} to {MONTH_NAMES[months[-1]]}"
+
+
+def recent_real_prices(name, master, run_date, n=6):
+    """The last few real prices, and how many weeks in a row they have moved the same way."""
+    h = real_history(master, name, run_date).tail(n)
+    if h.empty:
+        return None
+    rows = [{"week_of": r.date.strftime("%d %b %Y"), "price_ngn_per_tonne": round(float(r.price_ngn_mt)),
+             "source": SOURCE_NAMES.get(r.data_source, r.data_source)} for r in h.itertuples()]
+    steps = [b - a for a, b in zip(h["price_ngn_mt"].tolist(), h["price_ngn_mt"].tolist()[1:])]
+    run, way = 0, 0
+    for d in reversed(steps):
+        sign = (d > 0) - (d < 0)
+        if sign == 0 or (way and sign != way):
+            break
+        way, run = sign, run + 1
+    out = {"prices": rows}
+    if run >= 2:
+        out["weeks_in_a_row"] = {"count": run, "direction": "rising" if way > 0 else "falling"}
+    return out
+
+
+METHOD_WORDS = {
+    "naive": "holds the price at the latest real price - in testing, nothing beat that for this commodity",
+    "infl": "lets the price creep up slowly with food inflation",
+    "trend": "follows part of the real price trend of the last 6 months",
+    "season": "follows the seasonal pattern measured on this commodity's own real prices over past years",
+    "mix": "half follows food inflation, half follows the real price trend of the last 6 months",
+    "season+infl": "follows half the seasonal pattern plus a slow creep with food inflation",
+}
+
+
+def method_words(m):
+    kind = m if m in METHOD_WORDS else m.split("@")[0]
+    return METHOD_WORDS.get(kind)
+
+
+def forecast_basis(name, fc, f, master, run_date, nat):
+    """Why OUR forecast moves - the rule this commodity's forecast follows, with its own numbers."""
+    ch = (fc or {}).get("champion") or {}
+    method = ch.get("method")
+    if not method:
+        return None
+    near, _, longer = method.partition(">")
+    out = {"rule": method_words(near) or "a statistical rule"}
+    if longer and method_words(longer):
+        out["longer_term_rule"] = method_words(longer)
+    used = {near.split("@")[0], longer.split("@")[0]} | ({"infl", "season"} if "season+infl" in method else set())
+    fi = (nat.get("food_inflation") or {}).get("food_inflation_now_pct")
+    if ({"infl", "mix", "season+infl"} & used) and fi is not None:
+        out["food_inflation_used_pct"] = fi
+    if {"trend", "mix"} & used:
+        h = real_history(master, name, run_date)
+        if len(h):
+            last = h.iloc[-1]
+            back = h[h["date"] <= last.date - pd.Timedelta(weeks=26)]
+            if len(back):
+                out["real_price_change_last_6_months_pct"] = pct(float(back.iloc[-1].price_ngn_mt),
+                                                                  float(last.price_ngn_mt))
+    if "season" in near or "season" in longer:
+        card_ = next((c for c in f.get("price_factors", []) if c.get("factor") == "season"), {})
+        if card_.get("price_effect_text"):
+            out["seasonal_pattern"] = card_["price_effect_text"]
+    out["note"] = ("The forecast starts from the latest real price and moves a little each day along this rule; "
+                   "when a new real price arrives, it starts again from that price.")
+    if ch.get("accuracy_4w") is not None:
+        out["accuracy_last_4_weeks_pct"] = ch["accuracy_4w"]
+    return out
+
+
+def crop_calendar(name, run_date):
+    m = run_date.month
+    out = {"this_month": MONTH_NAMES[m], "source": "Agrolinking crop calendar (main harvest months)"}
+    if name in HARVEST_MONTHS:
+        months = HARVEST_MONTHS[name]
+        out["main_harvest"] = span(months)
+        out["harvest_now"] = m in months
+        if out["harvest_now"]:
+            out["meaning"] = "harvest time: more of the crop usually reaches markets"
+    if name == "Cocoa":
+        out["mid_crop"] = span(COCOA_MID_CROP)
+    if name in HARVEST_MONTHS and m in LEAN_MONTHS:
+        out["lean_season"] = "June to August, before the main harvest: last year's stocks run low"
+    if m in FESTIVE_MONTHS:
+        out["festive_season"] = "Christmas and New Year: households and traders usually buy more food"
+    return out
+
+
+def nbs_price_groups(run_date):
+    """NBS CPI groups for the latest published month: change on the month and on the year."""
+    path = os.path.join(EXT, "nbs_cpi_groups.csv")
+    if not os.path.exists(path):
+        return None
+    d = pd.read_csv(path, parse_dates=["period"])
+    d = d[d["period"] + pd.Timedelta(days=NBS_PUBLISH_LAG_DAYS) <= run_date]
+    if d.empty:
+        return None
+    p = d.pivot(index="period", columns="group", values="index").sort_index()
+    last = p.index[-1]
+    out = {"month": last.strftime("%B %Y"), "source": "NBS CPI and Inflation Report (Table 2)",
+           "meaning": "how much prices in each group changed in the month, and against a year before"}
+    keys = {"Farm produce": "farm_produce", "Imported food": "imported_food", "Energy": "energy",
+            "Transport": "transport", "Food": "all_food"}
+    for g, k in keys.items():
+        if g not in p:
+            continue
+        s = p[g]
+        row = {"change_in_the_month_pct": pct(float(s.iloc[-2]), float(s.iloc[-1])) if len(s) > 1 else None}
+        year_ago = last - pd.DateOffset(years=1)
+        if year_ago in s.index:
+            row["change_on_a_year_before_pct"] = pct(float(s.loc[year_ago]), float(s.iloc[-1]))
+        out[k] = row
+    out["energy_covers"] = "fuel for cooking, lighting and generators, such as diesel, kerosene, gas and electricity"
+    return out
+
+
+def export_prices(name, run_date):
+    path = os.path.join(RAW, "export_prices.csv")
+    if not os.path.exists(path):
+        return None
+    e = pd.read_csv(path, parse_dates=["period"])
+    e = e[(e["commodity"] == name) & (e["period"] <= run_date)]
+    out = []
+    for (region, market), g in e.groupby(["region", "market"]):
+        g = g.sort_values("period")
+        last = g.iloc[-1]
+        if (run_date - last.period).days > 120:
+            continue
+        row = {"region": region, "market": market, "product": last["product"], "month": last.period.strftime("%B %Y"),
+               "price": f"{last.price_local_t:,.0f} {last.currency} per tonne",
+               "price_ngn_per_tonne": round(float(last.price_ngn_t)), "price_type": last.price_type,
+               "source": last.source_name}
+        ago = g[g["period"] == last.period - pd.DateOffset(years=1)]
+        if len(ago):
+            row["change_on_a_year_before_pct"] = pct(float(ago.iloc[-1].price_local_t), float(last.price_local_t))
+        out.append(row)
+    return out or None
+
+
+def afex_prices(name, run_date):
+    """AFEX exchange price: average of the last 7 days against the same 7 days 4 weeks earlier
+    (single trading days swing a lot - maize moved between N257,000 and N521,000 a tonne in Oct-Nov 2026)."""
+    key = AFEX_NAMES.get(name)
+    path = os.path.join(RAW, "afex_prices.csv")
+    if not key or not os.path.exists(path):
+        return None
+    a = pd.read_csv(path, parse_dates=["as_of_date"])
+    a = a[(a["mansa_commodity"] == key) & (a["price_type"] == "exchange") & (a["as_of_date"] <= run_date)]
+    if a.empty:
+        return None
+    end = a["as_of_date"].max()
+    if (run_date - end).days > 21:
+        return None
+    now = a[a["as_of_date"] > end - pd.Timedelta(days=7)]["price_ngn_mt"]
+    then = a[(a["as_of_date"] > end - pd.Timedelta(days=35)) & (a["as_of_date"] <= end - pd.Timedelta(days=28))]["price_ngn_mt"]
+    out = {"product": key + (" (AFEX does not say white or yellow)" if key == "maize" else ""),
+           "week_to": end.strftime("%d %b %Y"), "average_last_week_ngn_per_tonne": round(float(now.mean())),
+           "source": "AFEX commodity exchange (via Mansa Markets)",
+           "note": "exchange prices swing from day to day, so these are 7-day averages"}
+    if len(then):
+        out["average_4_weeks_before_ngn_per_tonne"] = round(float(then.mean()))
+        out["change_pct"] = pct(float(then.mean()), float(now.mean()))
+    return out
+
+
 def build_facts(run_date, commodity=None):
     day = run_date.strftime("%Y-%m-%d")
     with open(os.path.join(FORECAST_DIR, f"forecast_validated_{day}.json"), encoding="utf-8") as fh:
@@ -213,9 +406,19 @@ def build_facts(run_date, commodity=None):
     master["price_ngn_mt"] = pd.to_numeric(master["price_ngn_mt"], errors="coerce")
     master = master.dropna(subset=["date", "price_ngn_mt"])
     name = commodity or commodity_of_the_day(run_date)
-    return {"date": run_date.strftime("%d %B %Y"),
-            "commodity": commodity_facts(name, forecasts.get(name), master, drivers, run_date),
-            "national_factors": national_factors(run_date)}
+    f = commodity_facts(name, forecasts.get(name), master, drivers, run_date)
+    nat = national_factors(run_date)
+    for key, value in (("recent_real_prices", recent_real_prices(name, master, run_date)),
+                       ("why_our_forecast_moves", forecast_basis(name, forecasts.get(name), f, master, run_date, nat)),
+                       ("crop_calendar", crop_calendar(name, run_date)),
+                       ("export_prices", export_prices(name, run_date)),
+                       ("afex_exchange_price", afex_prices(name, run_date))):
+        if value:
+            f[key] = value
+    groups = nbs_price_groups(run_date)
+    if groups:
+        nat["nbs_price_groups"] = groups
+    return {"date": run_date.strftime("%d %B %Y"), "commodity": f, "national_factors": nat}
 
 
 # ── 2. Number check ──────────────────────────────────────────────────────────
@@ -285,17 +488,27 @@ price-intelligence service. The audience is farmers, traders, buyers and agribus
 Agrolinking already posts the forecast numbers; this script explains the REASONS behind one commodity's move.
 
 You receive a JSON fact sheet for today's commodity, for Nigeria as a whole. Write one thing, script: a voiceover
-of about 60 seconds, around 150 spoken words, that tells the story like you are explaining it to a friend at the
+of about 60 to 75 seconds, 150 to 190 spoken words, that tells the story like you are explaining it to a friend at the
 market.
 - Very simple English. Short sentences. No jargon: say "food now costs 19% more than a year ago", not
   "year-on-year food CPI".
 - Open with the move: the forecast change (forecast_1_week, else forecast_1_month) or the real price change with
   its source and week. Then ask the question, e.g. "So why is this happening?"
 - Then give the reasons one after another, e.g. "First, transport. Petrol now sells for N1,452 a litre, up from
-  N1,370 in August. Beans travel a long way by road, so that adds to what traders pay." Use national_factors
-  (fuel, the naira, food inflation, with their from-to figures) and the commodity's price_factors (season,
-  weather and rainy season in its growing areas, world price, and why_it_matters for this crop). Pick the 3 or 4
-  that matter most for this commodity.
+  N1,370 in August. Beans travel a long way by road, so that adds to what traders pay." Pick the 3 to 5 that
+  matter most for this commodity today, from:
+  * why_our_forecast_moves: the rule our forecast follows (in plain words, with its numbers). When the move is a
+    forecast, include it: it is the real reason the forecast moves day to day. If the 1-week move and
+    forecast_3_months go opposite ways, explain it (e.g. "a short dip before the usual climb to March"). You may say "our forecast follows
+    the seasonal pattern" or "our forecast creeps up with food inflation" plainly - that is how it is built.
+  * recent_real_prices: what real prices have done in recent weeks (e.g. "falling 3 weeks in a row").
+  * crop_calendar: harvest time (more supply), lean season, Christmas and New Year demand.
+  * national_factors: fuel, the naira and food inflation (with their from-to figures), and nbs_price_groups
+    (farm produce, imported food, energy - diesel, kerosene, gas, electricity - and transport, from NBS).
+  * export_prices (what buyers abroad or in neighbouring countries pay) and afex_exchange_price (the exchange
+    price 4 weeks ago and now).
+  * price_factors: season, weather and rainy season in its growing areas, world price, and why_it_matters for
+    this crop.
 - End with one line that sums it up, then "Follow Agrolinking for tomorrow's prices."
 - No headings, no emoji, no stage directions, no hashtags.
 
@@ -304,8 +517,8 @@ Rules, all strict:
   electricity, insecurity or strikes) - we have no data on those. Write numbers in digits. Do not compute new
   numbers (no differences, averages or totals); you may round a figure the sheet gives. Keep numbers few.
 - Say "forecast" for anything from forecast_1_week / forecast_1_month, and never present it as certain.
-- Cause and effect: never write "due to", "because of", "caused by" or "led to" for a factor, unless that factor
-  has measured: true and a price_effect. Tell the story with wording such as "adds to transport costs", "is
+- Cause and effect: never write "due to", "because of", "caused by" or "led to" for a market factor, unless that
+  factor has measured: true and a price_effect. (Saying what rule our own forecast follows is fine.) Tell the story with wording such as "adds to transport costs", "is
   pushing costs up", "usually lifts prices", "eases the pressure", "is one to watch".
 - If a factor points the other way from the move, say so honestly ("fuel is still pushing costs up, but...").
   Never pretend a factor explains a move it goes against.
@@ -397,6 +610,25 @@ def against(f, pushes_up):
 def write_with_template(facts):
     f, nat = facts["commodity"], facts.get("national_factors", {})
     s = [f"{move_sentence(f)} So why is this happening?"]
+    basis = f.get("why_our_forecast_moves")
+    if basis and move_sentence(f).split(" is forecast", 1)[0] != move_sentence(f):
+        s.append(f"Our forecast {basis['rule'].split(' - ')[0]}.")
+        m3 = (f.get("forecast_3_months") or {}).get("change_pct")
+        if basis.get("seasonal_pattern") and m3 is not None and move_dir(f) and (m3 > 0) != (move_dir(f) > 0):
+            s.append(f"In past years this has usually been a {'dip' if move_dir(f) < 0 else 'peak'} before the "
+                     f"price turns, so the forecast is {'up' if m3 > 0 else 'down'} {abs(m3):.1f}% over 3 months.")
+        elif basis.get("seasonal_pattern"):
+            s.append(basis["seasonal_pattern"].rstrip(".") + ".")
+        elif basis.get("food_inflation_used_pct") is not None:
+            s.append(f"Food inflation is {basis['food_inflation_used_pct']:.1f}%, so naira prices drift up slowly.")
+    run = (f.get("recent_real_prices") or {}).get("weeks_in_a_row")
+    if run:
+        s.append(f"Real prices have been {run['direction']} {run['count']} weeks in a row.")
+    cal = f.get("crop_calendar") or {}
+    if cal.get("harvest_now"):
+        s.append(f"It is harvest time ({cal['main_harvest']}), so more of it usually reaches markets.")
+    if cal.get("festive_season"):
+        s.append("Christmas and New Year usually bring more buying.")
     fu = nat.get("fuel")
     if fu and fu.get("change_pct") is not None:
         up = fu["change_pct"] > 0
@@ -406,7 +638,8 @@ def write_with_template(facts):
         why = card(f, "fuel").get("why_it_matters")
         effect = "adds to transport costs" if up else "eases transport costs"
         s.append(f"That still {effect}, but it is not what moved the price this time." if against(f, up)
-                 else (why.rstrip(".") + f", so that {effect}." if why else f"Most food goes to market by road, so that {effect}."))
+                 else (why.rstrip(".") + f". That {effect}." if why
+                       else f"Most food goes to market by road, so that {effect}."))
     fx = nat.get("exchange_rate")
     if fx and abs(fx.get("change_pct") or 0) >= 0.5:
         weaker = fx["change_pct"] > 0
@@ -422,7 +655,18 @@ def write_with_template(facts):
         s.append(f"Then food inflation. Food costs {fi['food_inflation_now_pct']:.1f}% more than a year ago, "
                  f"{'up' if up else 'down'} from {fi['food_inflation_month_before_pct']:.1f}% the month before, "
                  f"so the pressure on prices is {'growing' if up else 'easing'}.")
+    g = nat.get("nbs_price_groups") or {}
+    if g.get("energy") and g.get("farm_produce"):
+        e, fp = g["energy"]["change_in_the_month_pct"], g["farm_produce"]["change_in_the_month_pct"]
+        s.append(f"NBS says energy costs, such as diesel and gas, {'rose' if e > 0 else 'fell'} {abs(e):.1f}% in "
+                 f"{g['month'].split()[0]}, while farm produce prices {'rose' if fp > 0 else 'fell'} {abs(fp):.1f}%.")
+    ax = f.get("afex_exchange_price")
+    if ax and ax.get("change_pct") is not None and abs(ax["change_pct"]) >= 1:
+        s.append(f"On the AFEX exchange, the average price went from N{ax['average_4_weeks_before_ngn_per_tonne']:,} "
+                 f"to N{ax['average_last_week_ngn_per_tonne']:,} a tonne over 4 weeks.")
     season = card(f, "season")
+    if basis and basis.get("seasonal_pattern"):
+        season = {}                                                     # already said above
     if season.get("measured") and season.get("price_effect_text"):
         s.append(season["price_effect_text"].rstrip(".") + ".")
     else:

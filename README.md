@@ -61,6 +61,7 @@ The list of sources that count as real lives in one place: `PARTNER_SOURCES` and
 | 00e | `fetch_afex_prices.py` | AFEX exchange prices to `data/raw/afex_prices.csv` |
 | 00f | `fetch_fao_prices.py` | FEWS NET wholesale and NBS retail prices to `data/raw/fao_fpma_prices.csv` |
 | 00g | `fetch_macro.py` | CBN inflation and exchange rate, WFP petrol: rebuilds `inflation.csv`, `fx_rates.csv` and `fuel_prices.csv` |
+| 00l | `fetch_nbs_cpi_groups.py` | NBS price groups, monthly and national (CPI report Table 2): farm produce, imported food, energy (diesel, kerosene, gas, electricity), transport, food. Into `nbs_cpi_groups.csv`; downloads only when a new month is on the NBS microdata catalog. NBS's separate diesel, petrol, food and transport-fare price watches stopped at May 2026 |
 | 00i | `fetch_produce_prices.py` | ColdHubs and Business A.M. fresh-produce prices to `data/raw/produce_prices.csv` |
 | 00j | `farm_prices.py` | ₦/kg for the AgLens farm crops, served at `/farm-prices` |
 | 00k | `fetch_export_prices.py` | EU import prices (Eurostat) and West African market prices (FAO) to `data/raw/export_prices.csv` |
@@ -76,7 +77,7 @@ The list of sources that count as real lives in one place: `PARTNER_SOURCES` and
 | 08 | `08_intelligence.py` | Food price index, movers, early warnings, arbitrage, confidence |
 | 08a | `20_export_prices.py` | Prices abroad vs today's prices, and each zone state's cost to get a commodity to the port or border, served at `/export-prices` |
 | 08b | `price_drivers.py` | Price-driver cards per commodity (weather, season, climate, fuel, exchange rate, inflation, world price), served at `/drivers` |
-| 08c | `21_daily_content.py` | One ~60-second video script a day on one commodity picked at random (each comes up once every 18 days): the story, in simple English, of why its price is rising or falling - fuel, the naira and food inflation with from-to figures, season, weather and world price (`outputs/content/`). One Claude call a day; any number not in the fact sheet rejects the draft and a fixed template is used. Script only; the content team writes articles |
+| 08c | `21_daily_content.py` | One ~60-75 second video script a day on one commodity picked at random (each comes up once every 18 days): the story, in simple English, of why its price is rising or falling. Reasons: the rule our own forecast follows (what makes the daily moves), recent real prices, the crop calendar (harvest, lean season, Christmas), fuel / naira / food inflation from-to, NBS price groups, export prices, AFEX exchange prices (weekly averages), season, weather, world price (`outputs/content/`). One Claude call a day; any number not in the fact sheet rejects the draft and a fixed template is used. Script only |
 | 09 | `09_staleness_check.py` | Flags commodities without a recent real price |
 | 09b | `16_cross_check.py` | Our prices vs AFEX and web wholesale prices (agree / check / disagree) |
 | 09c | `17_price_alerts.py` | Opens a GitHub issue (label `price-alert`) for each commodity whose sources disagree; closes it when they agree again |

@@ -65,7 +65,7 @@ def test_template_tells_the_story_without_an_api_key(monkeypatch):
     s = t["script"]
     assert s.startswith("Beans (white) is forecast to rise 3.2% next week. So why is this happening?")
     assert "Petrol now sells for N1,452 a litre, up from N1,370 in August" in s       # from-to, like a story
-    assert "transport is a big share of its price, so that adds to transport costs" in s
+    assert "transport is a big share of its price. That adds to transport costs." in s
     assert "19.1% more than a year ago, down from 19.6%" in s and "estimate" in s
     assert not any(w in s.lower() for w in ("because", "due to", "caused"))
     assert c.check_numbers([s], FACT) == []
@@ -75,3 +75,82 @@ def test_a_factor_against_the_move_is_not_sold_as_its_reason():
     c = load()
     fall = dict(FACT, commodity=dict(FACT["commodity"], forecast_1_week={"change_pct": -5.0}))
     assert "not what moved the price" in c.write_with_template(fall)["script"]
+
+
+def test_why_our_forecast_moves_says_the_rule_in_plain_words():
+    c = load()
+    master = pd.DataFrame({"commodity": "Sesame", "date": pd.to_datetime(["2026-05-04", "2026-11-23"]),
+                           "price_ngn_mt": [1_200_000.0, 1_500_000.0], "data_source": "Agricome",
+                           "record_type": "historical"})
+    nat = {"food_inflation": {"food_inflation_now_pct": 19.13}}
+    b = c.forecast_basis("Sesame", {"champion": {"method": "mix", "accuracy_4w": 93.1}}, {}, master,
+                         pd.Timestamp("2026-12-01"), nat)
+    assert "food inflation" in b["rule"] and "trend" in b["rule"]
+    assert b["food_inflation_used_pct"] == 19.13 and b["real_price_change_last_6_months_pct"] == 25.0
+    season = {"price_factors": [{"factor": "season", "price_effect_text": "Prices usually rise about 20% from December to March"}]}
+    b = c.forecast_basis("Beans (white)", {"champion": {"method": "infl@0.5>season+infl"}}, season, master,
+                         pd.Timestamp("2026-12-01"), nat)
+    assert "creep up" in b["rule"] and "seasonal" in b["longer_term_rule"] and "20%" in b["seasonal_pattern"]
+    assert c.forecast_basis("Ginger", {}, {}, master, pd.Timestamp("2026-12-01"), nat) is None
+
+
+def test_a_seasonal_dip_inside_a_climb_is_explained_not_contradicted():
+    c = load()
+    f = dict(FACT["commodity"], forecast_1_week={"change_pct": -6.1}, forecast_3_months={"change_pct": 11.7},
+             why_our_forecast_moves={"rule": "follows the seasonal pattern measured on this commodity's own real prices",
+                                     "seasonal_pattern": "Prices usually rise about 20% from December to March"})
+    s = c.write_with_template(dict(FACT, commodity=f))["script"]
+    assert "usually been a dip before the price turns, so the forecast is up 11.7% over 3 months" in s
+    assert "rise about 20%" not in s
+
+
+def test_crop_calendar_and_festive_season():
+    c = load()
+    dec = c.crop_calendar("Ginger", pd.Timestamp("2026-12-01"))
+    assert dec["harvest_now"] and dec["main_harvest"] == "November to February" and "festive_season" in dec
+    jul = c.crop_calendar("Sesame", pd.Timestamp("2026-07-01"))
+    assert jul["harvest_now"] is False and "lean_season" in jul and "festive_season" not in jul
+    assert "main_harvest" not in c.crop_calendar("Wheat", pd.Timestamp("2026-12-01"))   # wheat months unsure
+
+
+def test_afex_uses_weekly_averages_not_one_noisy_day(tmp_path, monkeypatch):
+    c = load()
+    days = pd.date_range("2026-10-26", "2026-11-27", freq="B")
+    prices = [300_000.0] * 5 + [400_000.0] * (len(days) - 10) + [480_000.0, 520_000.0, 260_000.0, 480_000.0, 460_000.0]
+    pd.DataFrame({"as_of_date": days.strftime("%Y-%m-%d"), "mansa_commodity": "maize", "price_type": "exchange",
+                  "price_ngn_mt": prices}).to_csv(tmp_path / "afex_prices.csv", index=False)
+    monkeypatch.setattr(c, "RAW", str(tmp_path))
+    a = c.afex_prices("Maize (white)", pd.Timestamp("2026-12-01"))
+    assert a["average_last_week_ngn_per_tonne"] == 440_000 and a["average_4_weeks_before_ngn_per_tonne"] == 300_000
+    assert "white or yellow" in a["product"] and c.afex_prices("Wheat", pd.Timestamp("2026-12-01")) is None
+
+
+def test_nbs_price_groups_are_read_and_checked():
+    n = importlib.util.spec_from_file_location("nbs", os.path.join(ROOT, "pipeline", "fetch_nbs_cpi_groups.py"))
+    nbs = importlib.util.module_from_spec(n)
+    n.loader.exec_module(nbs)
+    import io
+    heads = ["All Items", "Imported Food", "Food", "Farm Produce", "Energy", "Transport"]
+    rows = [["Table 2 Composite Consumer Price Index (Base: 2024 = 100)"] + [None] * 7,
+            [None, None] + heads, ["Weights", None] + [100] * 6]
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    for y in (2025, 2026):
+        for i, m in enumerate(months[:10] if y == 2026 else months):
+            rows.append([y if i == 0 else None, m] + [100 + i + (y - 2025) * 12] * 6)
+    buf = io.BytesIO()
+    pd.DataFrame(rows).to_excel(buf, sheet_name="Table2", header=False, index=False)
+    out = nbs.parse_groups(buf.getvalue())
+    assert set(out["group"]) == {"All items", "Imported food", "Food", "Farm produce", "Energy", "Transport"}
+    assert out["period"].max() == "2026-10-01" and len(out) == 22 * 6
+    rows[1][6] = "Diesel"                                           # a renamed column stops it, no guessing
+    buf = io.BytesIO()
+    pd.DataFrame(rows).to_excel(buf, sheet_name="Table2", header=False, index=False)
+    try:
+        nbs.parse_groups(buf.getvalue())
+        assert False, "a missing group must be rejected"
+    except ValueError:
+        pass
+    html = "".join(f'<span class="resource-info" id="{i}"> <i></i> {m} 2026 CPI Report </span> </div> '
+                   f'<a target="_blank" href="https://x/catalog/154/download/{i}" title="t" data-filename="CPI_{m}.zip"'
+                   for i, m in ((1440, "September"), (1441, "October")))
+    assert [x[1] for x in nbs.list_reports(html)] == ["October 2026", "September 2026"]

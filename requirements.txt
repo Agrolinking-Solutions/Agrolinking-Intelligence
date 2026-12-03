@@ -18,6 +18,7 @@ plotly==7.1.0
 loguru==0.7.3
 requests==2.34.2
 beautifulsoup4==4.15.0
+openpyxl==3.1.5     # reads the NBS CPI Excel tables (fetch_nbs_cpi_groups.py)
 pyarrow==25.0.1
 anthropic==2.3.0   # pipeline/10_web_price_search.py — soft dependency, skips cleanly if unset. Version pinned to what was actually tested; older versions may also support the web_search tool but weren't verified here.
 
