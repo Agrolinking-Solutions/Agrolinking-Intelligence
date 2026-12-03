@@ -42,6 +42,7 @@ STEP_NAMES = {
     "external_factors": "00 - Live external factors", "weather_report": "00h - Weather report",
     "web_search": "00b - Web price search", "promote_web": "00c - Promote web prices",
     "refresh_wfp": "00d - Refresh WFP prices", "macro": "00g - Real macro data",
+    "nbs_state_cpi": "00l - NBS state food inflation",
     "afex": "00e - AFEX exchange prices", "fao_fews": "00f - FAO / FEWS NET market prices",
     "produce": "00i - Fresh-produce prices", "farm_prices": "00j - Farm crop prices for AgLens",
     "export_prices_fetch": "00k - Export and neighbouring-market prices",

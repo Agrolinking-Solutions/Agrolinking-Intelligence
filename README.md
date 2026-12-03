@@ -61,6 +61,7 @@ The list of sources that count as real lives in one place: `PARTNER_SOURCES` and
 | 00e | `fetch_afex_prices.py` | AFEX exchange prices to `data/raw/afex_prices.csv` |
 | 00f | `fetch_fao_prices.py` | FEWS NET wholesale and NBS retail prices to `data/raw/fao_fpma_prices.csv` |
 | 00g | `fetch_macro.py` | CBN inflation and exchange rate, WFP petrol: rebuilds `inflation.csv`, `fx_rates.csv` and `fuel_prices.csv` |
+| 00l | `fetch_nbs_state_cpi.py` | NBS food inflation for every state (CPI report Table 5, monthly) into `nbs_state_cpi.csv`. Downloads only when a new month is on the NBS microdata catalog; a missing state or odd value stops it before saving |
 | 00i | `fetch_produce_prices.py` | ColdHubs and Business A.M. fresh-produce prices to `data/raw/produce_prices.csv` |
 | 00j | `farm_prices.py` | ₦/kg for the AgLens farm crops, served at `/farm-prices` |
 | 00k | `fetch_export_prices.py` | EU import prices (Eurostat) and West African market prices (FAO) to `data/raw/export_prices.csv` |
@@ -76,7 +77,7 @@ The list of sources that count as real lives in one place: `PARTNER_SOURCES` and
 | 08 | `08_intelligence.py` | Food price index, movers, early warnings, arbitrage, confidence |
 | 08a | `20_export_prices.py` | Prices abroad vs today's prices, and each zone state's cost to get a commodity to the port or border, served at `/export-prices` |
 | 08b | `price_drivers.py` | Price-driver cards per commodity (weather, season, climate, fuel, exchange rate, inflation, world price), served at `/drivers` |
-| 08c | `21_daily_content.py` | Daily ~60-second video script on why prices and forecasts are moving: the factors behind each move, such as fuel and transport, inflation, the exchange rate, season and weather (`outputs/content/`). Script only; the content team writes articles from it. Claude writes from a fact sheet of the day's data; any number not in the fact sheet rejects the draft and a fixed template is used instead |
+| 08c | `21_daily_content.py` | Six ~60-second video scripts a day, one per geopolitical zone, telling in simple English why prices and forecasts are moving: fuel (from-to), the naira, food inflation, season and weather, then each of the zone's 2 states (its NBS food inflation, weather and price gap). Script only; the content team writes articles. Claude writes each from a fact sheet; any number not in it rejects the draft and a fixed template is used. No "due to" unless the effect is measured (`outputs/content/`) |
 | 09 | `09_staleness_check.py` | Flags commodities without a recent real price |
 | 09b | `16_cross_check.py` | Our prices vs AFEX and web wholesale prices (agree / check / disagree) |
 | 09c | `17_price_alerts.py` | Opens a GitHub issue (label `price-alert`) for each commodity whose sources disagree; closes it when they agree again |
