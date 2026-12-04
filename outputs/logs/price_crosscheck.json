@@ -1,5 +1,5 @@
 {
-  "run_date": "2026-12-03",
+  "run_date": "2026-12-04",
   "basis": "Wholesale, NGN per tonne (Eggs: NGN per crate of 30)",
   "thresholds": {
     "check_above_pct": 15.0,
@@ -10,7 +10,8 @@
   "summary": {
     "no web price": 7,
     "check": 3,
-    "agree": 6,
+    "disagree": 1,
+    "agree": 5,
     "our price is old": 2
   },
   "commodities": {
@@ -59,7 +60,7 @@
           "price": 2300000,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/sesame",
-          "source_date": "2026-12-02",
+          "source_date": "2026-12-03",
           "level": "exchange, unchanged",
           "location": "national (AFEX exchange)",
           "confidence": "high"
@@ -70,7 +71,7 @@
       "gap_pct": -16.7,
       "compared_with": "web prices from 1 site(s)",
       "notes": [
-        "AFEX's sesame price has not changed in 34 trading days (since 2026-10-14), although the page says it updates daily - likely a standing listing, so it is listed but not compared.",
+        "AFEX's sesame price has not changed in 35 trading days (since 2026-10-14), although the page says it updates daily - likely a standing listing, so it is listed but not compared.",
         "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status.",
         "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared.",
         "Only one website - treat the comparison as a hint, not proof."
@@ -88,7 +89,7 @@
           "price": 21428400,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/ginger",
-          "source_date": "2026-12-02",
+          "source_date": "2026-12-03",
           "level": "exchange, different grade",
           "location": "national (AFEX exchange)",
           "confidence": "high"
@@ -110,10 +111,10 @@
       "our_coverage": "Agricome",
       "web_prices": [
         {
-          "price": 5418750,
+          "price": 3327790,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/cocoa",
-          "source_date": "2026-12-02",
+          "source_date": "2026-12-03",
           "level": "exchange",
           "location": "national (AFEX exchange)",
           "confidence": "high"
@@ -130,9 +131,9 @@
           "confidence": "medium"
         }
       ],
-      "status": "agree",
-      "web_median": 5418750,
-      "gap_pct": -1.5,
+      "status": "disagree",
+      "web_median": 3327790,
+      "gap_pct": -39.5,
       "compared_with": "AFEX exchange",
       "notes": [
         "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status.",
@@ -156,10 +157,10 @@
           "confidence": "medium"
         },
         {
-          "price": 688740,
+          "price": 690370,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/soybean",
-          "source_date": "2026-12-02",
+          "source_date": "2026-12-03",
           "level": "exchange",
           "location": "national (AFEX exchange)",
           "confidence": "high"
@@ -186,9 +187,9 @@
           "not_compared": "one state's price, no measured gap to the national price"
         }
       ],
-      "status": "agree",
-      "web_median": 688740,
-      "gap_pct": 14.8,
+      "status": "check",
+      "web_median": 690370,
+      "gap_pct": 15.1,
       "compared_with": "AFEX exchange",
       "notes": [
         "Status uses the AFEX price; 2 other web price(s) listed for reference.",
@@ -208,7 +209,7 @@
           "price": 1719500,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/cashew",
-          "source_date": "2026-12-02",
+          "source_date": "2026-12-03",
           "level": "exchange, unchanged",
           "location": "national (AFEX exchange)",
           "confidence": "high"
@@ -218,7 +219,7 @@
       "web_median": null,
       "gap_pct": null,
       "notes": [
-        "AFEX's cashew price has not changed in 34 trading days (since 2026-10-14), although the page says it updates daily - likely a standing listing, so it is listed but not compared.",
+        "AFEX's cashew price has not changed in 35 trading days (since 2026-10-14), although the page says it updates daily - likely a standing listing, so it is listed but not compared.",
         "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status."
       ]
     },
@@ -230,13 +231,24 @@
       "our_coverage": "Agricome",
       "web_prices": [
         {
-          "price": 365210,
+          "price": 361380,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/sorghum",
-          "source_date": "2026-12-02",
+          "source_date": "2026-12-03",
           "level": "exchange",
           "location": "national (AFEX exchange)",
           "confidence": "high"
+        },
+        {
+          "price": 372737,
+          "site": "parrotnigeria.com",
+          "url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
+          "source_date": "2026-11-21",
+          "level": "wholesale",
+          "location": "Dawanau, Kano",
+          "confidence": "medium",
+          "price_as_found": 350000,
+          "conversion": "Kano price N350,000 / 0.939 (measured Kano gap, measured_fews_2023_2026) = N372,737 national"
         },
         {
           "price": 400641,
@@ -250,26 +262,15 @@
           "conversion": "Katsina price N375,000 / 0.936 (measured Katsina gap, measured_wfp_2019_2023) = N400,641 national"
         },
         {
-          "price": 486111,
-          "site": "parrotnigeria.com",
-          "url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
-          "source_date": "2026-11-21",
-          "level": "wholesale",
-          "location": "Markarfi Market, Katsina State",
-          "confidence": "medium",
-          "price_as_found": 455000,
-          "conversion": "Katsina price N455,000 / 0.936 (measured Katsina gap, measured_wfp_2019_2023) = N486,111 national"
-        },
-        {
-          "price": 500550,
+          "price": 436635,
           "site": "dailytrust.com",
           "url": "https://dailytrust.com/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
           "source_date": "2026-11-21",
           "level": "wholesale",
-          "location": "Markarfi Market, Kaduna State",
+          "location": "Kano State grain markets (including Dawanau International Grains Market)",
           "confidence": "medium",
-          "price_as_found": 455000,
-          "conversion": "Kaduna price N455,000 / 0.909 (measured Kaduna gap, measured_fews_2023_2026) = N500,550 national"
+          "price_as_found": 410000,
+          "conversion": "Kano price N410,000 / 0.939 (measured Kano gap, measured_fews_2023_2026) = N436,635 national"
         },
         {
           "price": 700000,
@@ -283,8 +284,8 @@
       ],
       "other_web_prices": [],
       "status": "agree",
-      "web_median": 365210,
-      "gap_pct": 2.9,
+      "web_median": 361380,
+      "gap_pct": 1.8,
       "compared_with": "AFEX exchange",
       "notes": [
         "Status uses the AFEX price; 4 other web price(s) listed for reference.",
@@ -311,15 +312,15 @@
           "conversion": "Lagos price N780,000 / 1.263 (measured Lagos gap, measured_wfp_2019_2023) = N617,577 national"
         },
         {
-          "price": 796813,
+          "price": 921315,
           "site": "leadership.ng",
           "url": "https://leadership.ng/grain-prices-vary-across-katsina-markets-as-new-season-beans-drop/",
           "source_date": "2026-11-01",
           "level": "wholesale",
-          "location": "Bakori Grain Market, Katsina State",
+          "location": "Danja Grain Market, Katsina State",
           "confidence": "medium",
-          "price_as_found": 800000,
-          "conversion": "Katsina price N800,000 / 1.004 (measured Katsina gap, measured_wfp_2019_2023) = N796,813 national"
+          "price_as_found": 925000,
+          "conversion": "Katsina price N925,000 / 1.004 (measured Katsina gap, measured_wfp_2019_2023) = N921,315 national"
         },
         {
           "price": 1095618,
@@ -334,9 +335,9 @@
         }
       ],
       "other_web_prices": [],
-      "status": "check",
-      "web_median": 796813,
-      "gap_pct": -18.3,
+      "status": "agree",
+      "web_median": 921315,
+      "gap_pct": -5.5,
       "compared_with": "web prices from 3 site(s)",
       "notes": [
         "State prices are compared as national prices, converted with that state's measured price gap."
@@ -350,15 +351,15 @@
       "our_coverage": "WFP markets in Borno, Yobe (provisional month)",
       "web_prices": [
         {
-          "price": 1275761,
+          "price": 1250000,
           "site": "parrotnigeria.com",
           "url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
           "source_date": "2026-11-21",
           "level": "wholesale",
-          "location": "Markarfi market, Kaduna State",
+          "location": "Dandume market, Katsina State",
           "confidence": "medium",
           "price_as_found": 1300000,
-          "conversion": "Kaduna price N1,300,000 / 1.019 (measured Kaduna gap, measured_wfp_2019_2023) = N1,275,761 national"
+          "conversion": "Katsina price N1,300,000 / 1.04 (measured Katsina gap, measured_wfp_2019_2023) = N1,250,000 national"
         },
         {
           "price": 1375494,
@@ -374,8 +375,8 @@
       ],
       "other_web_prices": [],
       "status": "check",
-      "web_median": 1325627,
-      "gap_pct": 21.5,
+      "web_median": 1312747,
+      "gap_pct": 20.4,
       "compared_with": "web prices from 2 site(s)",
       "notes": [
         "State prices are compared as national prices, converted with that state's measured price gap."
@@ -389,15 +390,15 @@
       "our_coverage": "AFEX exchange",
       "web_prices": [
         {
-          "price": 459893,
+          "price": 481283,
           "site": "leadership.ng",
           "url": "https://leadership.ng/grain-prices-vary-across-katsina-markets-as-new-season-beans-drop/",
-          "source_date": "2026-11-16",
+          "source_date": "2026-11-20",
           "level": "wholesale",
-          "location": "Danja Grain Market, Danja LGA, Katsina State",
+          "location": "Bakori/Dandume/Katsina central markets, Katsina State",
           "confidence": "medium",
-          "price_as_found": 430000,
-          "conversion": "Katsina price N430,000 / 0.935 (measured Katsina gap, measured_wfp_2019_2023) = N459,893 national"
+          "price_as_found": 450000,
+          "conversion": "Katsina price N450,000 / 0.935 (measured Katsina gap, measured_wfp_2019_2023) = N481,283 national"
         },
         {
           "price": 481283,
@@ -413,8 +414,8 @@
       ],
       "other_web_prices": [],
       "status": "agree",
-      "web_median": 470588,
-      "gap_pct": -2.5,
+      "web_median": 481283,
+      "gap_pct": -0.2,
       "compared_with": "web prices from 2 site(s)",
       "notes": [
         "State prices are compared as national prices, converted with that state's measured price gap."
@@ -444,7 +445,7 @@
       "web_median": 883602,
       "gap_pct": null,
       "notes": [
-        "Our latest real price is 1424 days old - nothing current to compare against.",
+        "Our latest real price is 1425 days old - nothing current to compare against.",
         "State prices are compared as national prices, converted with that state's measured price gap.",
         "Only one website - treat the comparison as a hint, not proof."
       ]
@@ -473,7 +474,7 @@
           "url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
           "source_date": "2026-11-21",
           "level": "wholesale",
-          "location": "Katsina State grain markets (Dandume / Katsina central), Nigeria",
+          "location": "Dawanau International Market, Dawakin Tofa LGA, Kano State",
           "confidence": "medium",
           "not_compared": "one state's price, no measured gap to the national price"
         }
@@ -482,7 +483,7 @@
       "web_median": 850000,
       "gap_pct": null,
       "notes": [
-        "Our latest real price is 234 days old - nothing current to compare against.",
+        "Our latest real price is 235 days old - nothing current to compare against.",
         "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared.",
         "Only one website - treat the comparison as a hint, not proof.",
         "3 web price(s) withdrawn after review are left out (web_prices_withdrawn.csv)."
@@ -496,15 +497,15 @@
       "our_coverage": "WFP markets in Borno, Yobe (provisional month)",
       "web_prices": [
         {
-          "price": 1108084,
+          "price": 1089918,
           "site": "parrotnigeria.com",
           "url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
           "source_date": "2026-11-21",
           "level": "wholesale",
           "location": "Singer Market, Kano",
-          "confidence": "high",
-          "price_as_found": 1220000,
-          "conversion": "Kano price N1,220,000 / 1.101 (measured Kano gap, measured_wfp_2019_2023) = N1,108,084 national"
+          "confidence": "medium",
+          "price_as_found": 1200000,
+          "conversion": "Kano price N1,200,000 / 1.101 (measured Kano gap, measured_wfp_2019_2023) = N1,089,918 national"
         },
         {
           "price": 1108084,
@@ -520,8 +521,8 @@
       ],
       "other_web_prices": [],
       "status": "agree",
-      "web_median": 1108084,
-      "gap_pct": -1.7,
+      "web_median": 1099001,
+      "gap_pct": -2.5,
       "compared_with": "web prices from 2 site(s)",
       "notes": [
         "State prices are compared as national prices, converted with that state's measured price gap.",
