@@ -1,0 +1,372 @@
+{
+ "date": "2026-12-05",
+ "commodity": "Rice (foreign)",
+ "writer": "Claude (claude-opus-5-5)",
+ "claude_not_used_because": null,
+ "numbers_not_in_fact_sheet": [],
+ "usage": {
+  "input_tokens": 6572,
+  "output_tokens": 2165
+ },
+ "attempts": 1,
+ "script": "Our forecast for foreign rice is up 0.2% this week, to about N1,416,000 a tonne by 7 December, starting from an estimate. Real prices rose more. WFP shows N1,405 a kilo for the week of 9 November, up 10% from late October. That WFP figure is provisional. So why is rice moving? First, our forecast rule. Half of it follows food inflation, which is 19% a year. The other half follows real rice prices, up 12% in the last 6 months. So the forecast creeps up a little each day. Second, the naira. A dollar now costs N1,385, up from N1,347 a month ago. Foreign rice is bought in dollars, so a weaker naira pushes the cost up. Third, fuel. Petrol is N1,452 a litre, up from N1,370 in August. Rice is trucked inland from the ports, so that adds to costs. But not everything pushes up. The world rice price is steady at 466 dollars a tonne, which eases the pressure. And December prices usually change little. So a weaker naira and dear fuel keep rice creeping up, slowly. Follow Agrolinking for tomorrow's prices.",
+ "facts": {
+  "date": "05 December 2026",
+  "commodity": {
+   "commodity": "Rice (foreign)",
+   "unit": "naira per tonne (wholesale unless noted)",
+   "latest_real_price": {
+    "price_ngn_per_tonne": 1405328,
+    "price_ngn_per_kg": 1405,
+    "week_of": "09 Nov 2026",
+    "source": "WFP (provisional)",
+    "days_old": 26
+   },
+   "previous_real_price": {
+    "price_ngn_per_tonne": 1276667,
+    "week_of": "26 Oct 2026",
+    "source": "FEWS NET"
+   },
+   "real_change_pct": 10.1,
+   "labels": [
+    "provisional: WFP's first markets this month, replaced when WFP completes it"
+   ],
+   "forecast_start_price_ngn_per_tonne": 1413640,
+   "forecast_start_is_estimate": true,
+   "forecast_1_week": {
+    "price_ngn_per_tonne": 1416422,
+    "for_date": "07 Dec 2026",
+    "change_pct": 0.2
+   },
+   "forecast_1_month": {
+    "price_ngn_per_tonne": 1425601,
+    "for_date": "30 Dec 2026",
+    "change_pct": 0.8
+   },
+   "forecast_3_months": {
+    "price_ngn_per_tonne": 1449826,
+    "for_date": "28 Feb 2027",
+    "change_pct": 2.6
+   },
+   "forecast_method_accuracy_last_4_weeks_pct": 95.2,
+   "price_factors": [
+    {
+     "factor": "season",
+     "reading": "December is usually close to its average for the year",
+     "why_it_matters": "The harvest and lean-season cycle, measured on this commodity's real prices",
+     "price_effect": "flat",
+     "price_effect_text": "Prices usually change little from December to March",
+     "measured": true,
+     "relevance": "high",
+     "status": "current",
+     "source": "Agrolinking real prices (seasonal pattern)"
+    },
+    {
+     "factor": "weather",
+     "reading": "Mostly dry across Nigeria: about 0 rain days and 1 mm over the next 9 days, highs around 32°C",
+     "vs_normal": "drier than usual for this time of year (normally 1 rain days, 4 mm)",
+     "outlook": "Mostly dry",
+     "why_it_matters": "Mostly imported, so local weather has little effect",
+     "relevance": "low",
+     "status": "current",
+     "source": "MET Norway forecast (data from MET Norway); normal from NASA POWER 2018 onwards",
+     "as_of": "2026-12-05"
+    },
+    {
+     "factor": "climate",
+     "reading": "This rainy season (01 Apr to 31 Oct): 2314 mm, 49% above normal in its growing areas",
+     "change": "Pacific: very strong El Niño (NOAA index +2.7, SON 2026)",
+     "why_it_matters": "Mostly imported, so the local rainy season matters little",
+     "relevance": "low",
+     "status": "current",
+     "source": "NASA POWER rainfall; NOAA Oceanic Niño Index",
+     "as_of": "2026-12-01"
+    },
+    {
+     "factor": "exchange_rate",
+     "reading": "N1,385 per US$ (official rate)",
+     "change": "Weaker naira: 2.8% in 30 days",
+     "why_it_matters": "Bought abroad in dollars: a weaker naira raises its price",
+     "relevance": "high",
+     "status": "current",
+     "source": "Central Bank of Nigeria",
+     "as_of": "2026-12-04"
+    },
+    {
+     "factor": "fuel",
+     "reading": "Petrol N1,452/litre (November 2026, 12 markets)",
+     "change": "Up 6% in 3 months",
+     "why_it_matters": "Trucked inland from the ports",
+     "relevance": "medium",
+     "status": "current",
+     "source": "WFP market prices (North-East markets)",
+     "as_of": "2026-11-15"
+    },
+    {
+     "factor": "inflation",
+     "reading": "Food inflation 19.1% a year (October 2026); headline 14.1%",
+     "change": "Down 0.5 points on the month",
+     "why_it_matters": "Moves with general price levels over time",
+     "relevance": "medium",
+     "status": "current",
+     "source": "Central Bank of Nigeria (NBS figures)",
+     "as_of": "2026-11-15"
+    },
+    {
+     "factor": "world_price",
+     "reading": "World price $466/tonne, about N646,064/tonne at the official rate",
+     "change": "Steady over a month",
+     "why_it_matters": "Imported rice is priced off the world market",
+     "relevance": "high",
+     "status": "current",
+     "source": "Mansa Markets global benchmark (monthly)",
+     "as_of": "2026-11-25"
+    }
+   ],
+   "factor_summary": "Prices usually change little from December to March. Next 9 days: mostly dry across Nigeria, drier than usual. World price: steady over a month. The naira: weaker naira: 2.8% in 30 days.",
+   "recent_real_prices": {
+    "prices": [
+     {
+      "week_of": "28 Sep 2026",
+      "price_ngn_per_tonne": 1260667,
+      "source": "FEWS NET"
+     },
+     {
+      "week_of": "05 Oct 2026",
+      "price_ngn_per_tonne": 1262000,
+      "source": "FEWS NET"
+     },
+     {
+      "week_of": "12 Oct 2026",
+      "price_ngn_per_tonne": 1299333,
+      "source": "FEWS NET"
+     },
+     {
+      "week_of": "19 Oct 2026",
+      "price_ngn_per_tonne": 1302000,
+      "source": "FEWS NET"
+     },
+     {
+      "week_of": "26 Oct 2026",
+      "price_ngn_per_tonne": 1276667,
+      "source": "FEWS NET"
+     },
+     {
+      "week_of": "09 Nov 2026",
+      "price_ngn_per_tonne": 1405328,
+      "source": "WFP (provisional)"
+     }
+    ]
+   },
+   "why_our_forecast_moves": {
+    "rule": "half follows food inflation, half follows the real price trend of the last 6 months",
+    "food_inflation_used_pct": 19.13,
+    "real_price_change_last_6_months_pct": 12.2,
+    "note": "The forecast starts from the latest real price and moves a little each day along this rule; when a new real price arrives, it starts again from that price.",
+    "accuracy_last_4_weeks_pct": 95.2
+   },
+   "crop_calendar": {
+    "this_month": "December",
+    "source": "Agrolinking crop calendar (main harvest months)",
+    "festive_season": "Christmas and New Year: households and traders usually buy more food"
+   },
+   "export_prices": [
+    {
+     "region": "West Africa",
+     "market": "Agadez",
+     "product": "Rice (imported)",
+     "month": "November 2026",
+     "price": "480,000 XOF per tonne",
+     "price_ngn_per_tonne": 1104913,
+     "price_type": "wholesale",
+     "source": "Afrique verte",
+     "change_on_a_year_before_pct": 0.0
+    },
+    {
+     "region": "West Africa",
+     "market": "Centrale Region",
+     "product": "Rice (imported)",
+     "month": "October 2026",
+     "price": "422,000 XOF per tonne",
+     "price_ngn_per_tonne": 963968,
+     "price_type": "retail",
+     "source": "Institut National de la Statistique et des Études Économiques et Démographiques (INSEED)",
+     "change_on_a_year_before_pct": -10.8
+    },
+    {
+     "region": "West Africa",
+     "market": "DAGL (Lomé) Region",
+     "product": "Rice (imported)",
+     "month": "October 2026",
+     "price": "669,000 XOF per tonne",
+     "price_ngn_per_tonne": 1528186,
+     "price_type": "retail",
+     "source": "Institut National de la Statistique et des Études Économiques et Démographiques (INSEED)",
+     "change_on_a_year_before_pct": 3.1
+    },
+    {
+     "region": "West Africa",
+     "market": "Diffa",
+     "product": "Rice (25% broken, imported)",
+     "month": "October 2026",
+     "price": "487,800 XOF per tonne",
+     "price_ngn_per_tonne": 1114274,
+     "price_type": "retail",
+     "source": "Institut National de la Statistique du Niger",
+     "change_on_a_year_before_pct": 0.2
+    },
+    {
+     "region": "West Africa",
+     "market": "Dosso",
+     "product": "Rice (imported)",
+     "month": "November 2026",
+     "price": "460,000 XOF per tonne",
+     "price_ngn_per_tonne": 1058875,
+     "price_type": "wholesale",
+     "source": "Afrique verte",
+     "change_on_a_year_before_pct": -4.2
+    },
+    {
+     "region": "West Africa",
+     "market": "Maradi",
+     "product": "Rice (imported)",
+     "month": "November 2026",
+     "price": "440,000 XOF per tonne",
+     "price_ngn_per_tonne": 1012837,
+     "price_type": "wholesale",
+     "source": "Afrique verte",
+     "change_on_a_year_before_pct": 4.8
+    },
+    {
+     "region": "West Africa",
+     "market": "Maritime Region",
+     "product": "Rice (imported)",
+     "month": "October 2026",
+     "price": "534,000 XOF per tonne",
+     "price_ngn_per_tonne": 1219808,
+     "price_type": "retail",
+     "source": "Institut National de la Statistique et des Études Économiques et Démographiques (INSEED)",
+     "change_on_a_year_before_pct": -0.6
+    },
+    {
+     "region": "West Africa",
+     "market": "National Average",
+     "product": "Rice (25% broken, imported)",
+     "month": "October 2026",
+     "price": "455,360 XOF per tonne",
+     "price_ngn_per_tonne": 1040172,
+     "price_type": "retail",
+     "source": "Institut National de la Statistique du Niger",
+     "change_on_a_year_before_pct": -5.4
+    },
+    {
+     "region": "West Africa",
+     "market": "Niamey",
+     "product": "Rice (imported)",
+     "month": "November 2026",
+     "price": "440,000 XOF per tonne",
+     "price_ngn_per_tonne": 1012837,
+     "price_type": "wholesale",
+     "source": "Afrique verte",
+     "change_on_a_year_before_pct": 0.0
+    },
+    {
+     "region": "West Africa",
+     "market": "Savanes Region",
+     "product": "Rice (imported)",
+     "month": "October 2026",
+     "price": "434,000 XOF per tonne",
+     "price_ngn_per_tonne": 991379,
+     "price_type": "retail",
+     "source": "Institut National de la Statistique et des Études Économiques et Démographiques (INSEED)",
+     "change_on_a_year_before_pct": -4.4
+    },
+    {
+     "region": "West Africa",
+     "market": "Tahoua",
+     "product": "Rice (25% broken, imported)",
+     "month": "October 2026",
+     "price": "445,720 XOF per tonne",
+     "price_ngn_per_tonne": 1018151,
+     "price_type": "retail",
+     "source": "Institut National de la Statistique du Niger",
+     "change_on_a_year_before_pct": -3.9
+    },
+    {
+     "region": "West Africa",
+     "market": "Tillaberi",
+     "product": "Rice (imported)",
+     "month": "November 2026",
+     "price": "460,000 XOF per tonne",
+     "price_ngn_per_tonne": 1058875,
+     "price_type": "wholesale",
+     "source": "Afrique verte",
+     "change_on_a_year_before_pct": -11.1
+    },
+    {
+     "region": "West Africa",
+     "market": "Zinder",
+     "product": "Rice (imported)",
+     "month": "November 2026",
+     "price": "460,000 XOF per tonne",
+     "price_ngn_per_tonne": 1058875,
+     "price_type": "wholesale",
+     "source": "Afrique verte",
+     "change_on_a_year_before_pct": 0.0
+    }
+   ]
+  },
+  "national_factors": {
+   "fuel": {
+    "petrol_ngn_per_litre_now": 1452,
+    "month_now": "November 2026",
+    "petrol_ngn_per_litre_3_months_before": 1370,
+    "month_before": "August 2026",
+    "change_pct": 6.1,
+    "source": "WFP market prices (12 North-East markets)"
+   },
+   "exchange_rate": {
+    "naira_per_us_dollar_now": 1385,
+    "date_now": "04 Dec 2026",
+    "naira_per_us_dollar_30_days_before": 1347,
+    "date_before": "04 Nov 2026",
+    "change_pct": 2.8,
+    "source": "Central Bank of Nigeria (official rate)"
+   },
+   "food_inflation": {
+    "food_inflation_now_pct": 19.13,
+    "month_now": "October 2026",
+    "food_inflation_month_before_pct": 19.59,
+    "month_before": "September 2026",
+    "source": "NBS (via the Central Bank of Nigeria)",
+    "meaning": "how much more food costs than a year before"
+   },
+   "nbs_price_groups": {
+    "month": "October 2026",
+    "source": "NBS CPI and Inflation Report (Table 2)",
+    "meaning": "how much prices in each group changed in the month, and against a year before",
+    "farm_produce": {
+     "change_in_the_month_pct": -0.4,
+     "change_on_a_year_before_pct": 18.4
+    },
+    "imported_food": {
+     "change_in_the_month_pct": -0.4,
+     "change_on_a_year_before_pct": 8.4
+    },
+    "energy": {
+     "change_in_the_month_pct": 1.7,
+     "change_on_a_year_before_pct": 12.3
+    },
+    "transport": {
+     "change_in_the_month_pct": 1.9,
+     "change_on_a_year_before_pct": 11.5
+    },
+    "all_food": {
+     "change_in_the_month_pct": -0.8,
+     "change_on_a_year_before_pct": 19.1
+    },
+    "energy_covers": "fuel for cooking, lighting and generators, such as diesel, kerosene, gas and electricity"
+   }
+  }
+ }
+}
