@@ -98,13 +98,25 @@ RELEVANCE = {
 GROUP_OF = {c: g for g, cs in GROUPS.items() for c in cs}
 
 
-def producing_zones(commodity, zones_cfg):
-    out = []
-    for zone, z in zones_cfg.items():
-        primary = z.get("state_primary", {})
-        if any(commodity in comms for comms in primary.values()):
-            out.append(zone)
-    return out
+# Nigeria's 36 states + FCT by geopolitical zone.
+STATE_ZONE = {s: z for z, ss in {
+    "North West": ["Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Sokoto", "Zamfara"],
+    "North East": ["Adamawa", "Bauchi", "Borno", "Gombe", "Taraba", "Yobe"],
+    "North Central": ["Benue", "Kogi", "Kwara", "Nasarawa", "Niger", "Plateau", "FCT"],
+    "South West": ["Ekiti", "Lagos", "Ogun", "Ondo", "Osun", "Oyo"],
+    "South East": ["Abia", "Anambra", "Ebonyi", "Enugu", "Imo"],
+    "South South": ["Akwa Ibom", "Bayelsa", "Cross River", "Delta", "Edo", "Rivers"],
+}.items() for s in ss}
+
+
+def producing_zones(commodity, zones_cfg=None):
+    """Zones holding the commodity's main growing states (weather_report.GROWING_STATES).
+    Not zones_config.json's state_primary: that lists where crops are TRADED and put
+    hibiscus in Lagos/Rivers and red beans only in the south (fixed 6 Dec 2026)."""
+    from pipeline.weather_report import GROWING_STATES
+    zones = {STATE_ZONE[s] for s in GROWING_STATES.get(commodity, []) if s in STATE_ZONE}
+    order = list(zones_cfg) if zones_cfg else list(dict.fromkeys(STATE_ZONE.values()))
+    return [z for z in order if z in zones]
 
 
 def describe_rain(total, days):

@@ -114,3 +114,15 @@ def test_every_commodity_has_growing_states_with_weather_points():
         assert states, f"{c} has no growing states"
         assert all(s in ef.PLACES for s in states), f"{c}: a growing state has no weather point"
         assert c in wr.CROP_CALENDAR
+
+
+def test_driver_weather_uses_growing_zones_not_trading_states():
+    """6 Dec 2026: the hibiscus weather card reported South West and South South, because
+    zones_config.json lists Lagos and Rivers (where it is traded). Hibiscus is grown in the north."""
+    from pipeline import price_drivers as p
+    from pipeline.weather_report import GROWING_STATES
+    assert p.producing_zones("Hibiscus") == ["North West"]
+    assert p.producing_zones("Beans (red)") == ["North West", "North East"]
+    assert p.producing_zones("Cocoa") == ["South West", "South South"]
+    assert all(s in p.STATE_ZONE for ss in GROWING_STATES.values() for s in ss), "every growing state has a zone"
+    assert len(p.STATE_ZONE) == 37
