@@ -951,6 +951,32 @@ def test_monthly_report_is_written_once_per_month(tmp_path):
     assert "nothing to score" in md and "| Sesame |" in md and "Agricome" in md
 
 
+def test_corrected_report_updates_its_issue_once():
+    """Issue #14 kept November's first table after the report was corrected on 2 Dec 2026."""
+    r = load("18_accuracy_report")
+
+    class FakeGitHub:
+        def __init__(self, issues):
+            self.issues, self.calls = issues, []
+
+        def call(self, method, path, **kw):
+            self.calls.append((method, path, kw.get("json")))
+            if method == "GET":
+                return self.issues
+            if method == "PATCH":
+                self.issues[0]["body"] = kw["json"]["body"]
+            return {}
+
+    gh = FakeGitHub([{"number": 14, "title": r.issue_title("2026-11"), "body": "| Wheat | 95.0% |"},
+                     {"number": 3, "title": "Price alert - Sesame", "body": "x"}])
+    new = "| Wheat | 95.0% (old data, not counted) |\n"
+    assert r.sync_issue(gh, "2026-11", new, D("2026-12-07")) == 14
+    assert [c[:2] for c in gh.calls] == [("GET", "/issues"), ("PATCH", "/issues/14"), ("POST", "/issues/14/comments")]
+    assert "corrected on 07 Dec 2026" in gh.calls[2][2]["body"]
+    assert r.sync_issue(gh, "2026-11", new.replace("\n", "\r\n"), D("2026-12-08")) is None, "same text: nothing to do"
+    assert r.sync_issue(FakeGitHub([]), "2026-11", new) is None, "no issue: nothing to do"
+
+
 def test_feed_alert_opens_updates_and_closes():
     """Agricome's last prices were for the week of 19 Oct 2026 and nothing said so."""
     f = load("19_feed_alerts")

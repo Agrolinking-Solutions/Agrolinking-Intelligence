@@ -17,7 +17,9 @@ before, from what is already measured:
 and saves outputs/reports/accuracy_YYYY-MM.md (+ .json), then opens a GitHub
 issue labelled accuracy-report so everyone watching the repository gets it
 by email. A month whose report exists is never redone, so a missed day or a
-rerun changes nothing. The first automatic report is 1 Dec 2026 (November):
+rerun changes nothing. If the saved report is corrected later (a fix to this
+script, committed with the regenerated file), the next run updates that
+month's issue to match and comments that it was corrected. The first automatic report is 1 Dec 2026 (November):
 the current forecasting method went live on 13 Oct, so November is its first
 month with 1-month forecasts that have come due.
 
@@ -187,6 +189,43 @@ def load_json(name):
         return {}
 
 
+def issue_title(month):
+    return f"Forecast accuracy - {pd.Timestamp(month + '-01'):%B %Y}"
+
+
+def _same_text(a, b):
+    return " ".join(str(a or "").split()) == " ".join(str(b or "").split())
+
+
+def sync_issue(gh, month, md, today=None):
+    """If the saved report was corrected after its issue was opened, bring the issue up to date.
+    Returns the issue number updated, or None (no issue, or already the same)."""
+    items = gh.call("GET", "/issues", params={"labels": LABEL, "state": "all", "per_page": 100})
+    hit = [i for i in items if "pull_request" not in i and i.get("title") == issue_title(month)]
+    if not hit or _same_text(hit[0].get("body"), md):
+        return None
+    n = hit[0]["number"]
+    gh.call("PATCH", f"/issues/{n}", json={"body": md})
+    gh.call("POST", f"/issues/{n}/comments", json={"body":
+            f"Report corrected on {today or date.today():%d %b %Y}: the text above now matches "
+            f"outputs/reports/accuracy_{month}.md in the repository. Please use this version."})
+    return n
+
+
+def sync_saved_report(today=None):
+    """Last month's report exists already: keep its issue in step with the saved file."""
+    last = (pd.Timestamp(today or date.today()).replace(day=1) - pd.Timedelta(days=1)).strftime("%Y-%m")
+    path = os.path.join(REPORTS_DIR, f"accuracy_{last}.md")
+    token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if last < FIRST_MONTH or not os.path.exists(path) or not (token and repo):
+        return None
+    with open(path, encoding="utf-8") as f:
+        md = f.read()
+    n = sync_issue(_alerts.GitHub(token, repo), last, md, today)
+    logger.info(f"  issue #{n} updated to the corrected report" if n else "  report issue already up to date")
+    return n
+
+
 def run(month=None, issue=True):
     logger.info("=" * 60)
     logger.info("STEP 18 - MONTHLY ACCURACY REPORT")
@@ -194,6 +233,11 @@ def run(month=None, issue=True):
     month = month or report_due(date.today())
     if not month:
         logger.info("  nothing due (last month's report exists, or before the first report month)")
+        if issue:
+            try:
+                sync_saved_report()
+            except Exception as e:
+                logger.warning(f"  could not check the report issue (pipeline continues): {e}")
         return True
     try:
         log = pd.read_csv(os.path.join(BACKTEST, "forecast_log.csv"))
@@ -212,7 +256,7 @@ def run(month=None, issue=True):
             gh = _alerts.GitHub(token, repo)
             gh.call("POST", "/labels", json={"name": LABEL, "color": LABEL_COLOUR,
                                              "description": "Monthly forecast accuracy report"})
-            res = gh.call("POST", "/issues", json={"title": f"Forecast accuracy - {pd.Timestamp(month + '-01'):%B %Y}",
+            res = gh.call("POST", "/issues", json={"title": issue_title(month),
                                                    "body": md, "labels": [LABEL]})
             logger.info(f"  opened issue #{res.get('number')}")
         else:
