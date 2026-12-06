@@ -1,5 +1,5 @@
 {
-  "run_date": "2026-12-05",
+  "run_date": "2026-12-06",
   "basis": "Wholesale, NGN per tonne (Eggs: NGN per crate of 30)",
   "thresholds": {
     "check_above_pct": 15.0,
@@ -8,10 +8,10 @@
     "max_source_age_days": 45
   },
   "summary": {
-    "no web price": 7,
-    "check": 2,
+    "no web price": 8,
     "disagree": 1,
     "agree": 6,
+    "check": 1,
     "our price is old": 2
   },
   "commodities": {
@@ -34,17 +34,7 @@
       "our_source": "Agricome",
       "our_level": "wholesale",
       "our_coverage": "Agricome",
-      "web_prices": [
-        {
-          "price": 1250000,
-          "site": "dailytrust.com",
-          "url": "https://dailytrust.com/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
-          "source_date": "2026-11-21",
-          "level": "wholesale",
-          "location": "national",
-          "confidence": "medium"
-        }
-      ],
+      "web_prices": [],
       "other_web_prices": [
         {
           "price": 1478000,
@@ -66,15 +56,13 @@
           "confidence": "high"
         }
       ],
-      "status": "check",
-      "web_median": 1250000,
-      "gap_pct": -16.7,
-      "compared_with": "web prices from 1 site(s)",
+      "status": "no web price",
+      "web_median": null,
+      "gap_pct": null,
       "notes": [
         "AFEX's sesame price has not changed in 36 trading days (since 2026-10-14), although the page says it updates daily - likely a standing listing, so it is listed but not compared.",
         "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status.",
-        "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared.",
-        "Only one website - treat the comparison as a hint, not proof."
+        "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared."
       ]
     },
     "Ginger": {
@@ -443,7 +431,7 @@
       "web_median": 883602,
       "gap_pct": null,
       "notes": [
-        "Our latest real price is 1426 days old - nothing current to compare against.",
+        "Our latest real price is 1427 days old - nothing current to compare against.",
         "State prices are compared as national prices, converted with that state's measured price gap.",
         "Only one website - treat the comparison as a hint, not proof."
       ]
@@ -457,15 +445,6 @@
       "web_prices": [
         {
           "price": 850000,
-          "site": "dailytrust.com",
-          "url": "https://dailytrust.com/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
-          "source_date": "2026-11-21",
-          "level": "wholesale",
-          "location": "national (multi-state survey covering Kano, Katsina, Abuja and Makurdi markets)",
-          "confidence": "high"
-        },
-        {
-          "price": 850000,
           "site": "parrotnigeria.com",
           "url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
           "source_date": "2026-11-21",
@@ -474,12 +453,25 @@
           "confidence": "medium"
         }
       ],
-      "other_web_prices": [],
+      "other_web_prices": [
+        {
+          "price": 900000,
+          "site": "dailytrust.com",
+          "url": "https://dailytrust.com/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
+          "source_date": "2026-11-21",
+          "level": "wholesale",
+          "location": "Dawanau, Kano",
+          "confidence": "high",
+          "not_compared": "one state's price, no measured gap to the national price"
+        }
+      ],
       "status": "our price is old",
       "web_median": 850000,
       "gap_pct": null,
       "notes": [
-        "Our latest real price is 236 days old - nothing current to compare against.",
+        "Our latest real price is 237 days old - nothing current to compare against.",
+        "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared.",
+        "Only one website - treat the comparison as a hint, not proof.",
         "2 web price(s) withdrawn after review are left out (web_prices_withdrawn.csv)."
       ]
     },
@@ -519,8 +511,7 @@
       "gap_pct": -3.3,
       "compared_with": "web prices from 2 site(s)",
       "notes": [
-        "State prices are compared as national prices, converted with that state's measured price gap.",
-        "1 web price(s) withdrawn after review are left out (web_prices_withdrawn.csv)."
+        "State prices are compared as national prices, converted with that state's measured price gap."
       ]
     },
     "Rice (foreign)": {
@@ -581,8 +572,7 @@
       "gap_pct": 14.7,
       "compared_with": "web prices from 4 site(s)",
       "notes": [
-        "State prices are compared as national prices, converted with that state's measured price gap.",
-        "1 web price(s) withdrawn after review are left out (web_prices_withdrawn.csv)."
+        "State prices are compared as national prices, converted with that state's measured price gap."
       ]
     },
     "Meat (beef)": {
@@ -664,16 +654,6 @@
       "web_prices": [],
       "other_web_prices": [
         {
-          "price": 4000,
-          "site": "legit.ng",
-          "url": "https://www.legit.ng/business-economy/industry/1739162-dealers-release-prices-eggs-poultry-feed-rates-fall/",
-          "source_date": "2026-11-01",
-          "level": "wholesale",
-          "location": "Ondo State",
-          "confidence": "medium",
-          "not_compared": "one state's price, no measured gap to the national price"
-        },
-        {
           "price": 5500,
           "site": "nairametrics.com",
           "url": "https://nairametrics.com/2026/11/22/food-prices-across-five-lagos-markets-in-november-2026-where-staples-are-cheaper-and-where-shoppers-pay-more/",
@@ -682,15 +662,6 @@
           "location": "Mushin, Lagos",
           "confidence": "medium",
           "not_compared": "one state's price, no measured gap to the national price"
-        },
-        {
-          "price": 6149,
-          "site": "turnetfinance.ng",
-          "url": "https://turnetfinance.ng/save-business-idea/",
-          "source_date": "2026-11-10",
-          "level": "retail",
-          "location": "national",
-          "confidence": "medium"
         }
       ],
       "status": "no web price",
@@ -698,7 +669,7 @@
       "gap_pct": null,
       "notes": [
         "Our price is a shop (retail) price: WFP publishes no wholesale price for this. Wholesale should normally be below it.",
-        "2 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared."
+        "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared."
       ]
     }
   }
