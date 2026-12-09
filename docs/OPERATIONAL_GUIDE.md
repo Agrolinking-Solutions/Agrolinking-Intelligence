@@ -28,7 +28,7 @@ Nobody needs to push the daily outputs. The workflow commits them itself.
 | Label | Opened when | What to do |
 |---|---|---|
 | `price-alert` | Two sources disagree about a price | Check which source is right; withdraw a bad web price (README, "Routine operations") |
-| `data-feed` | A feed stopped: Agricome over 10 days, AFEX over 7 | Paste Agricome's posts, or check the AFEX reader |
+| `data-feed` | A feed stopped: Agricome or AFEX over 10 days | Paste Agricome's posts, or check the AFEX reader |
 | `uptime` | The API or website is down, or serving an old run | Tell Victor |
 | `accuracy-report` | Monthly accuracy report | Read it; no action unless a commodity falls |
 

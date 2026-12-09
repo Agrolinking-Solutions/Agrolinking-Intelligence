@@ -996,6 +996,18 @@ def test_feed_alert_opens_updates_and_closes():
     assert f.plan(back, [issue], D("2026-11-04"))[0]["do"] == "close"
 
 
+def test_one_missing_afex_monday_is_not_a_stopped_feed():
+    """8 Dec 2026: AFEX's last price was Fri 4 Dec (dated Mon 30 Nov) and there was no Monday file,
+    so a 7-day limit opened issue #17 although AFEX was posting. A full week without prices still alerts."""
+    f = load("19_feed_alerts")
+    master = pd.DataFrame({"commodity": ["Maize (white)"], "date": pd.to_datetime(["2026-11-30"]),
+                           "price_ngn_mt": [535_000.0], "data_source": ["AFEX"]})
+    assert f.plan(f.feed_status(master, D("2026-12-08")), [], D("2026-12-08")) == []
+    assert f.plan(f.feed_status(master, D("2026-12-09")), [], D("2026-12-09")) == []
+    late = f.plan(f.feed_status(master, D("2026-12-11")), [], D("2026-12-11"))
+    assert [(a["do"], a["feed"]) for a in late] == [("open", "AFEX")]
+
+
 def test_afex_maize_is_white_and_yellow_is_a_labelled_estimate():
     """Mansa Markets, 3 Nov 2026: AFEX's maize is white maize. It had been yellow maize's real price
     since 15 Oct. Yellow maize (no real price since Jan 2023) is now white's real price x 1.023,

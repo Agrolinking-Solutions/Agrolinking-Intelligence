@@ -50,7 +50,9 @@ FEEDS = {
                  "check": "Add Agricome's newest posted prices to data/raw/agricome_raw.csv, or find out "
                           "whether Agricome has stopped posting (the data request sent in Nov 2026 asks "
                           "for a direct weekly feed)."},
-    "AFEX":     {"max_days": 7,
+    # 10, not 7: a Friday price is dated that week's Monday, so one missing Monday file
+    # (1 and 7 Dec 2026) already reads 8-9 days. 10 still catches a full week without prices.
+    "AFEX":     {"max_days": 10,
                  "what": "AFEX exchange prices, read daily from Mansa Markets (pipeline/fetch_afex_prices.py)",
                  "check": "Open step 00e of the latest daily run: the Mansa Markets page may have changed "
                           "or stopped showing AFEX's price."},

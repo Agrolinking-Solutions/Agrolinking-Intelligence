@@ -358,7 +358,7 @@ jobs:
         run: python pipeline/17_price_alerts.py
 
       # One GitHub issue (label data-feed) per price feed that has stopped:
-      # Agricome over 10 days, AFEX over 7. Closes itself when prices return.
+      # Agricome over 10 days, AFEX over 10. Closes itself when prices return.
       - name: 09e - Feed alerts
         id: feed_alerts
         continue-on-error: true
