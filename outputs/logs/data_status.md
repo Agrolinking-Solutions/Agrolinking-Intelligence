@@ -1,4 +1,4 @@
-## Real-data status - 09 December 2026
+## Real-data status - 10 December 2026
 
 **Run steps:** all 34 ran without an error.
 
@@ -6,12 +6,12 @@
 
 | Still waiting for real data | Last real price | Days ago |
 |---|---|---|
-| Maize (yellow) | 2023-01-09 | 1430 |
-| Wheat | 2026-04-13 | 240 |
+| Maize (yellow) | 2023-01-09 | 1431 |
+| Wheat | 2026-04-13 | 241 |
 
 **Web prices added today: 0**
-- Maize (yellow): 18 found, none used - 7x too far from our yardstick, 4x low confidence (forum, undated list or shop), 3x not a wholesale price (or level not recorded), 2x no exact date on the source, 1x website blocked after review - see web_sources_blocked.csv, 1x source too old
-- Wheat: 22 found, none used - 18x one state's price, no measured gap to national, 2x source too old, 1x withdrawn earlier after review, 1x big move, only one website
+- Maize (yellow): 17 found, none used - 6x too far from our yardstick, 4x low confidence (forum, undated list or shop), 3x not a wholesale price (or level not recorded), 2x no exact date on the source, 1x website blocked after review - see web_sources_blocked.csv, 1x source too old
+- Wheat: 22 found, none used - 17x one state's price, no measured gap to national, 3x source too old, 1x withdrawn earlier after review, 1x big move, only one website
 
 **Our prices vs independent web prices:** 5 agree, 2 check, 1 disagree, 8 no web price, 2 our price is old
 - DISAGREE: Cocoa - ours N5,500,000 (Agricome), web N2,404,330 from 1 site(s), -56%
