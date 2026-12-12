@@ -169,6 +169,16 @@ Second batch (the goal is now 95% at **1 week and 1 month**; every test forecast
 |---|---|---|---|
 | `forecast_basis` | /forecasts/latest, /forecasts/{c} | text or `null`: "Price holds at the latest real price", "Rises with food inflation", "Follows the recent price trend", "Half the recent price trend, half food inflation", "Follows the usual seasonal pattern", "Usual seasonal pattern plus food inflation"; a long-range blend adds "; after 3 months, moving to: ..." | A short label under the forecast chart, e.g. "Forecast basis: rises with food inflation". Most sloped lines are an inflation drift, not a call on that market, and the label says so. `null` when the forecast isn't from the live method. From 17 Nov, Sesame and Hibiscus use a sloped line when it is as accurate as a flat one ("Half the recent price trend, half food inflation"). |
 
+### Change from the first run after it is pushed (Dec 2026): forecast dates count from today
+
+| Field | Where | Before | Now |
+|---|---|---|---|
+| `last_known_date`, `last_known_price` | /forecasts* | the Monday of this week and the forecast's value then | today (the run date) and today's price on the forecast line, the same as `today_price` |
+| horizon `dates`, `forecast_end.date` | /forecasts* | counted from that Monday: on Saturday 12 Dec "daily" was 8 Dec, "weekly" 14 Dec, "monthly" 6 Jan | counted from today: "daily" is tomorrow, "weekly" today + 7 days, "monthly" + 30, "3_months" + 90, "6_months" + 180 |
+| `pct_change_from_today` | /forecasts* | change from that Monday's value | change from today's price |
+
+Nothing to change in the page if it reads these fields; a page that labels the first forecast point "today" should label it "tomorrow".
+
 ### GET /export-prices/{commodity} (new, 5 Nov 2026)
 
 Prices abroad for one commodity (unit NGN/t). The response has the commodity's `export_allowed` and `export_note`, its `national_price_ngn_t`, and a list of `destinations`. Each destination has these fields:

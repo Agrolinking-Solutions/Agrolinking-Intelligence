@@ -212,7 +212,7 @@ def latest_real(key: str, data: dict):
     """
     The real price a forecast is built from (05_forecast last_real_*): price,
     per-unit price, date and source. last_known_price is that price carried
-    forward to this week by the chosen method when it is older, so a page
+    forward to today by the chosen method when it is older, so a page
     can show "latest real price N450,000 (5 Oct, web price)" next to it.
     None for forecast files written before 17 Oct 2026.
     """

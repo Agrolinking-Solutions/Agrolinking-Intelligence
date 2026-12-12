@@ -219,8 +219,8 @@ def build_champion(commodity, hist_df, start_price, start_date, origin_date, fut
 
     The path starts from the latest REAL price (start_price on start_date) -
     exactly how 13_select_forecaster tested it - and "anchor_price" is that
-    path's value on origin_date (this week's Monday), where the published
-    curve begins. Horizons and ranges count from origin_date.
+    path's value on origin_date (the run date), where the published curve
+    begins. Horizons and ranges count from origin_date.
     """
     global _selection_cache
     if CHAMPION_MODE == "off":
@@ -577,8 +577,11 @@ def generate_daily_alert(all_forecasts, run_date):
         if not daily or not daily.get("ensemble"):
             continue
 
-        price     = daily["ensemble"]["values"][0]
-        last_p    = fc.get("last_known_price", price)
+        # today's price on the forecast curve (it used to be the "daily"
+        # horizon's first point: this week's Tuesday, audit F10), and its
+        # change from the latest real price it was built from
+        price     = fc.get("last_known_price") or daily["ensemble"]["values"][0]
+        last_p    = fc.get("last_real_price") or price
         pct       = (price - last_p) / last_p * 100 if last_p > 0 else 0
         direction = "▲" if pct > 0.5 else ("▼" if pct < -0.5 else "→")
 
@@ -672,8 +675,11 @@ def forecast_commodity(commodity, run_date):
 
     # The forecast starts from the latest REAL price (partner, AFEX, FEWS NET
     # or an accepted web price) - the start the accuracy backtest tests - and
-    # the published curve begins this week's Monday (last_date), with the
+    # the published curve begins TODAY (last_date = the run date), with the
     # chosen method carrying the real price forward to it (build_champion).
+    # It began on this week's Monday until Dec 2026: on Saturday 12 Dec the
+    # "daily" forecast was dated 8 Dec, "1 week" 14 Dec and "1 month" 25 days
+    # ahead (audit F1).
     #
     # It used to start from the previous run's "validated" row, which is
     # 06_validate's own next-day forecast: the method's drift then compounded
@@ -701,8 +707,7 @@ def forecast_commodity(commodity, run_date):
     start_price = start_from["price"] if start_from else real_price
     start_date  = pd.Timestamp(start_from["date"]) if start_from else real_date
     if start_price is not None:
-        week_monday = pd.Timestamp(run_date.date()) - pd.Timedelta(days=run_date.weekday())
-        last_date   = max(start_date, week_monday)
+        last_date   = max(start_date, pd.Timestamp(run_date.date()))
         last_price  = start_price         # replaced by the champion's value on last_date below
     elif len(comm_master) > 0:
         # Fall back to any row (carry_forward etc) but never validated forecast
@@ -727,8 +732,9 @@ def forecast_commodity(commodity, run_date):
     )
     forecast_start = pd.Timestamp(forecast_start)
 
-    # We need 26 weeks of future data (6 months)
-    N_WEEKS = 26
+    # Weekly points from next Monday, far enough to cover today + 180 days
+    # (6 months) whatever the weekday: 26 weeks fell short on a Saturday run.
+    N_WEEKS = 27
     future_df = load_external_future(forecast_start, N_WEEKS)
     future_df = build_commodity_season_score(future_df, commodity)
 

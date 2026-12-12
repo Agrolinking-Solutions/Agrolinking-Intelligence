@@ -406,6 +406,23 @@ def load_latest_forecast() -> tuple[dict, str]:
 # UPDATE MASTER WITH VALIDATED PRICES
 # ─────────────────────────────────────────────────────────────────────────────
 
+def today_value(fc: dict):
+    """
+    Today's price on the forecast curve (05_forecast last_known_price: the
+    curve starts on the run date). The "daily" horizon's first point is
+    TOMORROW's forecast; before Dec 2026 it was this week's Tuesday, which
+    the alert showed as today's price (audit F10).
+    """
+    p = fc.get("last_known_price")
+    if p is not None and np.isfinite(p) and p > 0:
+        return float(p)
+    daily = fc.get("horizons", {}).get("daily", {})
+    vals = (daily.get("ensemble") or {}).get("values") or []
+    if vals:
+        return vals[0]
+    return (fc.get("validation") or {}).get("reference_price")
+
+
 def check_note(vld: dict) -> str:
     """The reference and error for the master notes, or why there was none."""
     if vld.get("reference_price") is None:
@@ -427,11 +444,7 @@ def update_master_with_validated(validated: dict, run_date: datetime):
 
         # ── 1. Append TODAY's validated price as a real confirmed data point ──
         # This is the key step that moves last_known_date forward every day.
-        today_price = None
-        if daily and daily.get("ensemble", {}).get("values"):
-            today_price = daily["ensemble"]["values"][0]
-        elif vld.get("reference_price"):
-            today_price = vld["reference_price"]
+        today_price = today_value(fc)
 
         if today_price and today_price > 0:
             # Snap to the Monday of this week — same convention 01_ingest.py
@@ -735,12 +748,7 @@ def write_to_postgres(validated: dict, run_date: datetime):
                 continue
 
             vld = fc.get("validation", {})
-            today_price = None
-            daily = fc.get("horizons", {}).get("daily", {})
-            if daily and daily.get("ensemble", {}).get("values"):
-                today_price = daily["ensemble"]["values"][0]
-            elif vld.get("reference_price"):
-                today_price = vld["reference_price"]
+            today_price = today_value(fc)
 
             if today_price and np.isfinite(today_price) and today_price > 0:
                 price_rows.append((
@@ -884,8 +892,8 @@ def generate_validated_alert(validated: dict, run_date: datetime) -> str:
         if not daily:
             continue
 
-        # Use validated price (post-correction)
-        price     = daily["ensemble"]["values"][0]
+        # today's price on the validated curve
+        price     = today_value(fc)
         if price is None or not np.isfinite(price):
             # Don't publish "NnanK" to subscribers — mark it as missing.
             # The quality gate fails the run on this, so it gets fixed.
@@ -899,7 +907,7 @@ def generate_validated_alert(validated: dict, run_date: datetime) -> str:
 
         # Trend: compare daily forecast to monthly forecast direction
         m_vals = monthly.get("ensemble", {}).get("values", []) if monthly else []
-        d_price = daily["ensemble"]["values"][0]
+        d_price = price
         m_price = m_vals[-1] if m_vals else d_price
         trend_pct = (m_price - d_price) / d_price * 100 if d_price > 0 else 0
         if trend_pct > 1.5:

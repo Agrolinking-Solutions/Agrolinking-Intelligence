@@ -47,6 +47,7 @@ SUMMARY_PATH  = os.path.join(OUT_DIR, "live_accuracy.json")
 
 REAL_SOURCES = SCORED_SOURCES      # a provisional WFP month waits until WFP completes it
 HORIZONS    = {"weekly": "1 week", "monthly": "1 month", "3_months": "3 months", "6_months": "6 months"}
+HORIZON_DAYS = {"weekly": 7, "monthly": 30, "3_months": 90, "6_months": 180}
 # Real prices are weekly (Agricome) or monthly (WFP, stored on the nearest
 # Monday), so allow a few days either side of the target date.
 MATCH_DAYS   = 7
@@ -59,6 +60,64 @@ def forecast_method(h_data):
     if any(str(m).startswith("champion:") for m in used):
         return "champion"
     return "ensemble"
+
+
+def daily_points(fc):
+    """
+    {date: (price, lower, upper)} for every day a file's horizons cover, or
+    {} for files without a day-by-day curve (weekly points only, before
+    late Aug 2026). All horizons are slices of the same curve.
+    """
+    pts = {}
+    horizons = (fc.get("horizons") or {}).values()
+    if max((len(h.get("dates") or []) for h in horizons), default=0) < 60:
+        return pts     # weekly points (26 for 6 months), not a daily curve
+    for h in horizons:
+        dates = h.get("dates") or []
+        ens = h.get("ensemble") or {}
+        vals = ens.get("values") or []
+        if len(dates) < 2:
+            continue
+        lo, hi = ens.get("lower_ci") or [], ens.get("upper_ci") or []
+        for i, d in enumerate(dates[:len(vals)]):
+            pts.setdefault(str(d)[:10], (vals[i], lo[i] if i < len(lo) else None,
+                                         hi[i] if i < len(hi) else None))
+    return pts
+
+
+def scored_point(fc, h_key, made_on, pts):
+    """
+    (target date, price, lower, upper) of the published forecast for
+    made_on + HORIZON_DAYS[h_key], or None.
+
+    Files with a daily curve are scored exactly at the publication date plus
+    the horizon. The curve used to start on the Monday of the week, so the
+    horizon's end point ("1 week") fell 1-7 days after publication (3.9 on
+    average) and "1 month" 24-30 days after: live accuracy scored shorter
+    forecasts than the backtest it is compared with (audit F1, Dec 2026).
+    Older files hold weekly points only and keep their horizon end point.
+    """
+    if pts:
+        target = str((pd.Timestamp(made_on) + pd.Timedelta(days=HORIZON_DAYS[h_key])).date())
+        if target not in pts:
+            return None
+        return (target,) + tuple(pts[target])
+    h = (fc.get("horizons") or {}).get(h_key) or {}
+    end = h.get("forecast_end_detail") or h.get("forecast_end")
+    if isinstance(end, dict):
+        target, price = end.get("date"), end.get("price")
+    else:
+        vals, dates = (h.get("ensemble") or {}).get("values") or [], h.get("dates") or []
+        target, price = (dates[-1], vals[-1]) if vals and dates else (None, None)
+    ens = h.get("ensemble") or {}
+    return target, price, (ens.get("lower_ci") or [None])[-1], (ens.get("upper_ci") or [None])[-1]
+
+
+def anchor_of(fc, made_on, pts):
+    """The published price on the day the forecast was made (direction is judged from it)."""
+    if str(fc.get("last_known_date", ""))[:10] != made_on and made_on in pts:
+        return pts[made_on][0]
+    return fc.get("last_known_price")
 
 
 def build_log():
@@ -74,20 +133,17 @@ def build_log():
         for commodity, fc in data.items():
             if not isinstance(fc, dict):
                 continue
-            anchor = fc.get("last_known_price")
+            pts = daily_points(fc)
+            anchor = anchor_of(fc, made_on, pts)
             for h_key in HORIZONS:
                 h = (fc.get("horizons") or {}).get(h_key) or {}
-                end = h.get("forecast_end_detail") or h.get("forecast_end")
-                if isinstance(end, dict):
-                    target, price = end.get("date"), end.get("price")
-                else:
-                    vals, dates = (h.get("ensemble") or {}).get("values") or [], h.get("dates") or []
-                    target, price = (dates[-1], vals[-1]) if vals and dates else (None, None)
+                point = scored_point(fc, h_key, made_on, pts)
+                if not point:
+                    continue
+                # the published range at the target date
+                target, price, lo, hi = point
                 if not target or price is None or not np.isfinite(price) or price <= 0:
                     continue
-                # the published range at the target date (last point of the band)
-                ens = h.get("ensemble") or {}
-                lo, hi = (ens.get("lower_ci") or [None])[-1], (ens.get("upper_ci") or [None])[-1]
                 ranged = (lo is not None and hi is not None and np.isfinite(lo) and np.isfinite(hi)
                           and lo < price < hi)
                 rows.append({"made_on": made_on, "commodity": commodity, "horizon": h_key,
