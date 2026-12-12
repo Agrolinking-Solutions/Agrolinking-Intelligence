@@ -131,6 +131,20 @@ REAL_SOURCES    = PARTNER_SOURCES | {"Web_search"}
 # Web prices are found the day they're published (no delay).
 PUBLICATION_LAG_DAYS = {"Agricome": 14, "WFP": 28, "WFP_provisional": 0, "FEWS_NET": 45,
                         "AFEX": 5, "Agrolinking_primary": 7}
+
+# ── WHICH FORECAST METHOD IS PUBLISHED ──────────────────────────────────────
+# Every forecast holds the latest real price ("naive") unless a commodity is
+# listed here. Replaying the method choice fairly (chosen only from results
+# known at the time, scored on later prices, last 2 years, 18 commodities),
+# the old rules lost to holding the price at every horizon: 1 week 90.8 vs
+# 91.5%, 1 month 87.9 vs 88.8, 3 months 78.4 vs 81.0, 6 months 66.8 vs 73.4
+# (audit 12 Dec 2026, F3; John chose "price holds" the same day).
+# The weekly fair test (scripts/research/forecast_audit.py) still replays the
+# old rules as a "challenger" and flags a commodity where they beat holding
+# the price by CHALLENGER_MARGIN points at 1 week and 1 month on later data.
+# A method goes in here only after John has reviewed that. {commodity: method}
+MOVING_METHODS = {}
+CHALLENGER_MARGIN = 0.5
 # Websites a dedicated daily reader already covers, so the web search neither
 # uses them nor has its copies promoted or cross-checked. A web copy skipped
 # the reader's checks: AFEX's maize (grade not stated) became White maize's

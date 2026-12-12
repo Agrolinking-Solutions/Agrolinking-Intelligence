@@ -33,6 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config.settings import PATHS, COMMODITIES, REAL_SOURCES, PROVISIONAL_SOURCES, FIELD_HOLD_RATIO
 
 LOGS = PATHS["logs_dir"]
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_PATH = os.path.join(LOGS, "data_status.md")
 GAP_COMMODITIES_WATCH = ["Wheat"]   # Yellow maize closed 16 Oct 2026 (AFEX)
 
@@ -179,7 +180,34 @@ def build():
         pass
     lines += field_live_lines()
     lines += field_trial_lines()
+    lines += challenger_lines()
     return "\n".join(lines) + "\n"
+
+
+def challenger_lines(path=None):
+    """
+    Commodities where the weekly fair test found the old method rules beating
+    the published "price holds" forecast on later prices (config
+    MOVING_METHODS, CHALLENGER_MARGIN): for John to review. Nothing changes
+    on its own.
+    """
+    path = path or os.path.join(ROOT, "outputs", "backtest", "forecast_audit.json")
+    try:
+        with open(path) as f:
+            audit = json.load(f)
+    except Exception:
+        return []
+    ahead = (audit.get("summary") or {}).get("challenger_ahead") or []
+    if not ahead:
+        return []
+    out = ["", f"**A moving forecast method beat 'price holds' on later prices (fair test {audit.get('updated')}) - "
+               f"review before switching it on (config MOVING_METHODS):**"]
+    for c in ahead:
+        ch = ((audit.get("commodities") or {}).get(c) or {}).get("challenger") or {}
+        out.append(f"- {c}: last two years 1 week {ch.get('1w')}% vs {ch.get('published_1w')}%, "
+                   f"1 month {ch.get('4w')}% vs {ch.get('published_4w')}% (since 2016: {ch.get('all_years_4w')}% vs "
+                   f"{ch.get('all_years_published_4w')}% at 1 month); methods {ch.get('methods_used')}")
+    return out
 
 
 def field_live_lines(path=None, today=None):

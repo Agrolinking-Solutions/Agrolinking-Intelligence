@@ -12,7 +12,11 @@ actually used:
      Interpolated rows after it were drawn towards the NEXT real price, so
      they are dropped (and model rows), and the result is compared with the
      leaky start (filled-in, instant data) the selection step once used.
-  2. Method chosen fairly. At every forecast date the method is picked with
+  2. What is published (from Dec 2026): the latest real price held, unless
+     config MOVING_METHODS names an approved method - that is the headline
+     score. The old method rules are replayed beside it as "challenger" and
+     flagged ("challenger_ahead") where they beat it on later prices.
+     Challenger: at every forecast date the method is picked with
      the same rules as 13_select_forecaster (weighted error over 4/8/13/26
      weeks, MIN_GAIN, inflation tie-break, long-range method at 6 months)
      using only results known by then (targets on or before the forecast
@@ -35,7 +39,7 @@ import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
-from config.settings import PATHS, COMMODITIES, SCORED_SOURCES
+from config.settings import PATHS, COMMODITIES, SCORED_SOURCES, MOVING_METHODS, CHALLENGER_MARGIN
 from pipeline.drift_models import CANDIDATES, point_forecasts, range_halfwidth, arrival_dates, known_at, NOT_KNOWN_YET
 
 FEATURES_DIR = os.path.join(os.path.dirname(PATHS["master"]), "features")
@@ -91,6 +95,10 @@ def pairs_for(commodity):
 
 BASELINE = {"min_gain": MIN_GAIN, "tie": True, "long": True, "band": ("calibrated", None), "gap": True, "tie_1m": True,
             "slope_tie": True}
+# What is published from Dec 2026 (13_select_forecaster.published_method):
+# the latest real price held, unless config MOVING_METHODS names an approved
+# method. BASELINE (the old rules) is replayed next to it as the "challenger".
+PUBLISHED = {**BASELINE, "published": True}
 
 
 def guard_6m(best, long, by26):
@@ -154,16 +162,22 @@ def choose(avail, cfg=BASELINE, full=None):
 def nested(pairs, cfg=BASELINE):
     pairs = pairs.sort_values("target").reset_index(drop=True)
     out = []
+    by_origin = {}      # everything below depends only on the forecast date
     for i, r in pairs.iterrows():
         if r["target"] < pd.Timestamp(SCORE_FROM):
             continue
-        avail = pairs[(pairs["target"] <= r["origin"]) & (pairs["target"] > r["origin"] - pd.Timedelta(weeks=WINDOW_WEEKS))]
-        normal = avail[avail["real_age_weeks"] <= GAP_WEEKS]
-        use_normal = (cfg.get("gap") and (normal["h"] == 4).sum() >= MIN_TARGETS
-                      and all(h in set(normal["h"]) for h in HORIZONS))
-        short, long, _ = choose(normal if use_normal else avail, cfg, full=avail)
-        _, _, mape = choose(avail, {**cfg, "long": False})     # ranges use the error on all pairs, as the live step reports
-        fresh_av = avail[avail["real_age_weeks"] <= FRESH_WEEKS]
+        if r["origin"] not in by_origin:
+            avail = pairs[(pairs["target"] <= r["origin"]) & (pairs["target"] > r["origin"] - pd.Timedelta(weeks=WINDOW_WEEKS))]
+            if cfg.get("published"):
+                short, long = MOVING_METHODS.get(r["commodity"], "naive"), None
+            else:
+                normal = avail[avail["real_age_weeks"] <= GAP_WEEKS]
+                use_normal = (cfg.get("gap") and (normal["h"] == 4).sum() >= MIN_TARGETS
+                              and all(h in set(normal["h"]) for h in HORIZONS))
+                short, long, _ = choose(normal if use_normal else avail, cfg, full=avail)
+            _, _, mape = choose(avail, {**cfg, "long": False})     # ranges use the error on all pairs, as the live step reports
+            by_origin[r["origin"]] = (avail, short, long, mape, avail[avail["real_age_weeks"] <= FRESH_WEEKS])
+        avail, short, long, mape, fresh_av = by_origin[r["origin"]]
         method = long if (long and r["h"] == 26) else short
         pred = r[f"p_{method}"]
         kind, k = cfg["band"]
@@ -201,6 +215,34 @@ def score(d):
             "range_coverage_pct": round(((d["actual"] >= d["lo"]) & (d["actual"] <= d["hi"])).mean() * 100, 1),
             "error_by_year_pct": {int(k): float(v) for k, v in years.items()},
             "methods_used": d["method"].value_counts().to_dict()}
+
+
+def challenger(pairs, published):
+    """
+    The old method rules (BASELINE) replayed on the same history, scored on
+    the last two years like the published forecast. ahead = they beat what
+    is published by CHALLENGER_MARGIN points at 1 week AND 1 month: a case
+    for John to review before the method goes into config MOVING_METHODS.
+    """
+    d = nested(pairs, BASELINE)
+    if d.empty:
+        return None
+    acc = lambda x: round(100 - float(((x["pred"] - x["actual"]).abs() / x["actual"]).mean() * 100), 1) if len(x) else None
+    out = {"rules": "pre-Dec 2026 method choice (13_select_forecaster.choose)"}
+    # the whole record from SCORE_FROM too: 2016-24's steady inflation favoured
+    # a drift for meat and eggs, the last two years did not (Dec 2026)
+    for h in (1, 4):
+        out[f"all_years_{h}w"] = acc(d[d["h"] == h])
+        out[f"all_years_published_{h}w"] = acc(published[published["h"] == h])
+    end = d["target"].max() - pd.Timedelta(weeks=RECENT_WEEKS)
+    d, pub = d[d["target"] > end], published[published["target"] > end]
+    out["methods_used"] = d[d["h"] == 4]["method"].value_counts().to_dict()
+    for h in REPORT_HORIZONS:
+        out[f"{h}w"] = acc(d[d["h"] == h])
+        out[f"published_{h}w"] = acc(pub[pub["h"] == h])
+    out["ahead"] = bool(all(out[f"{h}w"] is not None and out[f"published_{h}w"] is not None
+                            and out[f"{h}w"] - out[f"published_{h}w"] >= CHALLENGER_MARGIN for h in (1, 4)))
+    return out
 
 
 def verdict(s4, s26, reported, s1=None):
@@ -247,7 +289,7 @@ if __name__ == "__main__":
         if c not in by_c:
             continue
         p = by_c[c]
-        d = nested(p)
+        d = nested(p, PUBLISHED)
         all_rows.append(d)
         if d.empty or (d["h"] == 4).sum() < MIN_TARGETS:
             report["commodities"][c] = {"verdict": "not enough real prices to test", "n_4w": int((d["h"] == 4).sum()) if len(d) else 0}
@@ -262,7 +304,7 @@ if __name__ == "__main__":
         stale = (pd.Timestamp.today().normalize() - last_real).days > STALE_WEEKS * 7
         report["commodities"][c] = {"verdict": v, "issues": issues, "reported_accuracy_4w": rep, "horizons": s,
                                     "last_two_years": s_recent, "last_real_price": f"{last_real:%Y-%m-%d}",
-                                    "in_summary": not stale}
+                                    "in_summary": not stale, "challenger": challenger(p, d)}
         a1, a4, a26 = s.get("1w", {}), s["4w"], s.get("26w", {})
         print(f"{c:15} {v:16} 1w {a1.get('accuracy_pct', float('nan')):5.1f}% (naive {a1.get('naive_accuracy_pct', float('nan')):5.1f}, "
               f"range {a1.get('range_coverage_pct', float('nan')):.0f}%) | 1m {a4['accuracy_pct']:5.1f}% (naive {a4['naive_accuracy_pct']:5.1f}, filled-start {a4['naive_with_filled_start_accuracy_pct']:5.1f}, "
@@ -279,6 +321,8 @@ if __name__ == "__main__":
                          "mean_1_week_accuracy_pct": round(float(np.mean(acc1)), 1) if acc1 else None,
                          "commodities_at_95_1_week": int(sum(a >= 95 for a in acc1)),
                          "passes": sum(v.get("verdict") == "passes" for v in counted.values()),
+                         "published": "latest real price held, except " + (", ".join(f"{k}: {m}" for k, m in MOVING_METHODS.items()) or "none"),
+                         "challenger_ahead": sorted(c for c, v in counted.items() if (v.get("challenger") or {}).get("ahead")),
                          "left_out_no_recent_real_price": sorted(c for c, v in report["commodities"].items()
                                                                  if "horizons" in v and not v["in_summary"])}
     print("SUMMARY", report["summary"])
@@ -291,7 +335,8 @@ if __name__ == "__main__":
 
     # Variants: the same history with one rule changed at a time
     variants = {
-        "baseline (current rules)": BASELINE,
+        "published (price holds unless approved)": PUBLISHED,
+        "old rules (challenger)": BASELINE,
         "old ranges (fixed 1.6 x error)": {**BASELINE, "band": ("mae", BAND_K)},
         "choose methods on all pairs (gaps included)": {**BASELINE, "gap": False},
         "ranges: 80th percentile of past errors": {**BASELINE, "band": ("q", 80)},

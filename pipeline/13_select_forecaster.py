@@ -15,7 +15,14 @@ Output: outputs/backtest/model_selection.json — read by 05_forecast.py.
   { commodity: { method, accuracy_1w, accuracy_4w, accuracy_8w, naive_accuracy_1w,
                  naive_accuracy_4w, direction_hit_4w, n_1w, n_4w, mape_4w, mape_8w, updated } }
 
-Rule: pick the lowest weighted MAPE across 4/8/13/26 weeks. A challenger must
+PUBLISHED METHOD (from Dec 2026): "naive" - the latest real price held -
+unless config MOVING_METHODS names an approved method for the commodity
+(audit F3: replayed fairly, the rules below lost to holding the price at
+every horizon). The rules below still run and their pick is written as
+"challenger" (scored on the same data it was picked on, so not a reason to
+switch by itself); the weekly fair test is what tests it on later data.
+
+Challenger rule: pick the lowest weighted MAPE across 4/8/13/26 weeks. A challenger must
 beat naive by MIN_GAIN points, otherwise naive stays champion — with small
 samples we don't switch on noise. Tie-break: if naive wins but half-inflation
 drift scores within TIE_MARGIN of it, use the drift instead. The two are
@@ -36,7 +43,7 @@ import pandas as pd
 from loguru import logger
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from config.settings import PATHS, COMMODITIES, SCORED_SOURCES
+from config.settings import PATHS, COMMODITIES, SCORED_SOURCES, MOVING_METHODS
 from pipeline.drift_models import CANDIDATES, point_forecasts, arrival_dates, known_at
 
 logger.remove()
@@ -220,6 +227,14 @@ def choose_long(summ, short):
     return best if short_mape - s[best] >= LONG_MIN_GAIN else None
 
 
+def published_method(commodity):
+    """"naive" unless John approved a moving method for it (config MOVING_METHODS)."""
+    m = MOVING_METHODS.get(commodity, "naive")
+    if m not in CANDIDATES:
+        raise ValueError(f"MOVING_METHODS[{commodity!r}] = {m!r} is not one of {CANDIDATES}")
+    return m
+
+
 def run_selection():
     os.makedirs(OUT_DIR, exist_ok=True)
     out, today = {}, date.today().isoformat()
@@ -245,6 +260,10 @@ def run_selection():
         else:
             best, scores, tie_break = choose(summ_choice)
         long_method = choose_long(summ_choice, best) if n4 >= MIN_TARGETS else None
+        challenger = {"method": best, "long_method": long_method, "tie_break": tie_break,
+                      "note": "what the pre-Dec 2026 rules pick, scored on the data it was picked on; "
+                              "the weekly fair test checks it on later prices"}
+        best, long_method, tie_break = published_method(c), None, False
         g = lambda m, h, col: summ[(summ.method == m) & (summ.h == h)][col]
         def one(m, h, col):
             s = g(m, h, col)
@@ -275,6 +294,7 @@ def run_selection():
             "error_fresh_data_pct": {str(h): fresh_err(res, long_method if (h == LONG_H and long_method) else best, h)
                                      for h in REPORT_HORIZONS},
             "tie_break": tie_break,
+            "challenger": challenger,
             "updated": today,
         }
         last_real = res["target_date"].max()
@@ -292,8 +312,8 @@ def run_selection():
             out[c]["note"] = (f"only {n4} real price(s) to test against - accuracy not measured yet"
                               if n4 < MIN_TARGETS else
                               f"no real price since {last_real:%Y-%m-%d} - accuracy not measured on current prices")
-        logger.info(f"  {c:<16} -> {best:<12}{' (tie)' if tie_break else ''}"
-                    f"{f' then {long_method} (6 mo)' if long_method else ''} acc 1w={out[c]['accuracy_1w']}% "
+        logger.info(f"  {c:<16} -> {best:<12} (old rules: {challenger['method']}"
+                    f"{'>' + challenger['long_method'] if challenger['long_method'] else ''}) acc 1w={out[c]['accuracy_1w']}% "
                     f"4w={out[c]['accuracy_4w']}% 26w={out[c]['accuracy_26w']}% "
                     f"(naive {out[c]['naive_accuracy_1w']}% / {out[c]['naive_accuracy_4w']}% / {out[c]['naive_accuracy_26w']}%) n={n4}")
     with open(SELECTION, "w") as f:
