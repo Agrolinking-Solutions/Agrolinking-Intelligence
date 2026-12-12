@@ -178,6 +178,27 @@ FIELD_HOLD_RATIO = 1.5
 # (Lagos-Kano truck N1.6m for 30 t in 2023-24, scaled to 2026 fuel). Replace
 # with transporters' quotes. Used by /arbitrage and the export view.
 FREIGHT_NGN_PER_KG_PER_100KM = 12.0
+FREIGHT_LABEL = ("NGN 12 per kg per 100 km - an estimate, set July 2026 without a cited source; "
+                 "outside figures suggest about NGN 5-9")
+
+# ─── CROP CALENDAR AND PRICE TYPES ───────────────────────────────────────────
+# Main harvest months (Agrolinking crop calendar, as season_calendar.csv used by
+# the forecast features). Wheat is left out: the calendar file's wheat months
+# look like planting, not harvest. Used by the daily script (21_daily_content)
+# and the shortage/surplus season signal (08_intelligence).
+HARVEST_MONTHS = {"Cashew Nuts": [2, 3, 4, 5], "Cocoa": [10, 11, 12, 1, 2, 3], "Sesame": [10, 11, 12],
+                  "Ginger": [11, 12, 1, 2], "Hibiscus": [10, 11, 12], "Sorghum": [10, 11, 12],
+                  "Maize (white)": [8, 9, 10], "Maize (yellow)": [8, 9, 10], "Soybeans": [10, 11],
+                  "Beans (white)": [9, 10, 11], "Beans (red)": [9, 10, 11], "Rice (local)": [9, 10, 11]}
+LEAN_MONTHS = [6, 7, 8]            # before the main harvest: last year's stocks run low
+# Shop (retail) prices until a wholesale source exists; every other series is wholesale.
+RETAIL_ONLY = {"Meat (beef)", "Meat (goat)", "Fish (dried)", "Eggs"}
+
+# ─── DIRECTION LABELS ────────────────────────────────────────────────────────
+# A forecast or outlook change smaller than this (in %, either way) is "flat",
+# not "up" or "down". Flat prices used to show "down" (audit 12 Dec 2026, P5).
+# Same size as the smallest move /movers counts (08_intelligence MIN_MOVE_PCT).
+DIRECTION_FLAT_PCT = 0.5
 
 # ─── EXPORT AND NEIGHBOURING-MARKET PRICES ───────────────────────────────────
 # What buyers outside Nigeria pay (pipeline/fetch_export_prices.py ->

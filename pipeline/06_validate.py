@@ -32,7 +32,7 @@ from loguru import logger
 
 warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from config.settings import PATHS, COMMODITIES, REAL_SOURCES
+from config.settings import PATHS, COMMODITIES, REAL_SOURCES, DIRECTION_FLAT_PCT
 
 # Reference price is taken from the latest real/web-sourced price in master
 # when it is at most this many days old; otherwise the forecast is marked
@@ -133,6 +133,19 @@ def get_reference_price(commodity: str) -> tuple[float | None, str]:
 # ─────────────────────────────────────────────────────────────────────────────
 # CORE VALIDATION LOGIC
 # ─────────────────────────────────────────────────────────────────────────────
+
+def is_start_price(start_price, reference_price) -> bool:
+    """True when the reference is the very price the forecast started from."""
+    return bool(start_price) and bool(reference_price) and \
+        abs(float(start_price) - float(reference_price)) <= 1e-6 * float(reference_price)
+
+
+def direction_of(pct) -> str:
+    """up / down / flat - a move under DIRECTION_FLAT_PCT is flat, not "down"."""
+    if pct is None:
+        return ""
+    return "up" if pct >= DIRECTION_FLAT_PCT else "down" if pct <= -DIRECTION_FLAT_PCT else "flat"
+
 
 def compute_error(forecast_price: float, reference_price: float) -> float:
     """Compute absolute % error between forecast and reference."""
@@ -266,6 +279,25 @@ def validate_commodity(
                        and any(str(m).startswith("champion:") for m in models_used))
     if built_from_real:
         error_pct = compute_error(fc_data["last_real_price"], ref_price)
+        if is_start_price(fc_data["last_real_price"], ref_price):
+            # The reference IS the price the forecast was built from, so the
+            # check could never fail: it showed "Validated, within target"
+            # for every commodity (audit 12 Dec 2026, P6). Say it was not
+            # checked; a newer real price than the start is a real check.
+            logger.info(f"  [{commodity}] built from the reference price itself - unchecked")
+            return finish_validation(fc_data, daily_fc, daily_fc, {
+                "status":             "unchecked",
+                "reason":             "no_independent_price",
+                "note":               (f"Built from the latest real price: {ref_source}. No newer real "
+                                       f"price yet to check it against."),
+                "start_price":        round(ref_price, 2),
+                "start_source":       ref_source,
+                "forecast_before":    round(daily_fc, 2),
+                "forecast_after":     round(daily_fc, 2),
+                "correction_applied": "none: built from the latest real price",
+                "within_target":      None,
+                "validated_at":       datetime.now().isoformat(),
+            })
 
     logger.debug(
         f"  [{commodity}] Forecast: ₦{daily_fc:>12,.0f} | "
@@ -320,14 +352,16 @@ def finish_validation(fc_data: dict, daily_fc: float, corrected_daily: float,
             _fc_end = h_data.get("forecast_end", "")
             _fc_date = _fc_end if isinstance(_fc_end, str) else _fc_end.get("date", "")
             h_copy["forecast_end"] = _fc_date  # keep as string (new format)
+            _pct = round(
+                (corrected_vals[-1] - fc_data["last_known_price"])
+                / fc_data["last_known_price"] * 100, 2
+            ) if fc_data["last_known_price"] > 0 else None
             h_copy["forecast_end_detail"] = {
                 "date":  _fc_date,
                 "price": corrected_vals[-1],
-                "pct_change_from_today": round(
-                    (corrected_vals[-1] - fc_data["last_known_price"])
-                    / fc_data["last_known_price"] * 100, 2
-                ) if fc_data["last_known_price"] > 0 else None,
-                "direction": "up" if corrected_vals[-1] > fc_data["last_known_price"] else "down",
+                "pct_change_from_today": _pct,
+                # was "up" if > else "down": a flat 0.0% showed "down" (audit P5)
+                "direction": direction_of(_pct),
             }
 
         validated_horizons[h_name] = h_copy
@@ -375,6 +409,8 @@ def load_latest_forecast() -> tuple[dict, str]:
 def check_note(vld: dict) -> str:
     """The reference and error for the master notes, or why there was none."""
     if vld.get("reference_price") is None:
+        if vld.get("start_price") is not None:
+            return "unchecked: built from the latest real price, no newer one to check against"
         return "unchecked: no recent real price"
     return (f"ref: N{vld['reference_price']:,.0f} "
             f"err: {vld.get('error_pct_after', vld.get('error_after_pct', 0)):.1f}%")
@@ -830,9 +866,9 @@ def generate_validated_alert(validated: dict, run_date: datetime) -> str:
     """
     lines = [
         f"AGROLINKING COMMODITY INTELLIGENCE",
-        f"Validated Daily Price Alert",
+        f"Daily Price Alert",
         f"{run_date.strftime('%A, %d %B %Y')}",
-        f"Checked against latest real prices: Agricome | WFP | named web sources",
+        f"Built from the latest real prices: Agricome | WFP | FEWS NET | AFEX | named web sources",
         f"{'=' * 55}",
         f"{'Commodity':<22} {'Price (NGN/MT)':>15} {'vs Ref':>8}  {'Trend':>6}",
         f"{'-' * 55}",
@@ -857,7 +893,8 @@ def generate_validated_alert(validated: dict, run_date: datetime) -> str:
             continue
 
         # % vs the recent real reference price (last_known_price if unchecked)
-        ref_price = vld.get("reference_price", 0) or fc.get("last_known_price", price)
+        ref_price = (vld.get("reference_price") or vld.get("start_price")
+                     or fc.get("last_known_price", price))
         pct_vs_ref = (price - ref_price) / ref_price * 100 if ref_price > 0 else 0
 
         # Trend: compare daily forecast to monthly forecast direction
@@ -885,7 +922,7 @@ def generate_validated_alert(validated: dict, run_date: datetime) -> str:
 
     lines += [
         f"{'=' * 55}",
-        f"vs Ref = price vs latest verified market source",
+        f"vs Ref = price vs the latest real market price",
         f"Trend  = 30-day forecast direction",
         f"Source: Agrolinking Intelligence Platform",
         f"Next update: {(run_date + timedelta(days=1)).strftime('%d %b %Y')}",

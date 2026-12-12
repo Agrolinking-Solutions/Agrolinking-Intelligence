@@ -56,11 +56,11 @@ All responses are JSON. All prices in NGN/MT unless otherwise stated. CORS is cu
 | GET | /outlook/30d | Aggregate 30-day price outlook + per commodity |
 | GET | /confidence | Model confidence scores per commodity |
 | GET | /movers | Biggest riser and faller today |
-| GET | /alerts/early-warning | WFP ALPS alert status (Severe/High/Watch/Normal) |
-| GET | /shortage-surplus | Shortage/surplus score 0-100 per commodity |
+| GET | /alerts/early-warning | Latest real price vs its 3-month average: Severe/High/Watch/Normal/Below Average (WFP alert thresholds, not the ALPS method) |
+| GET | /shortage-surplus | Shortage/surplus score 0-100 per commodity, from real prices (commodities without a recent real price in not_scored) |
 | GET | /seasonality/{commodity} | Monthly seasonality profile |
 | GET | /spreads | State price high/low spread per commodity |
-| GET | /arbitrage | Net arbitrage per kg after freight all commodities |
+| GET | /arbitrage | Net arbitrage per kg after freight, between states with a measured price gap only; road distance as /routes (others in not_computed) |
 | GET | /arbitrage/{commodity} | Single commodity arbitrage detail |
 | GET | /intelligence/latest | Full intelligence bundle — all metrics in one call |
 | GET | /supply | Supply availability per zone (Tight/Balanced/Surplus) |
@@ -73,12 +73,12 @@ All responses are JSON. All prices in NGN/MT unless otherwise stated. CORS is cu
 |---|---|---|
 | GET | /history/{commodity} | Historical price series from 2016. ?days=90 or ?from_date= |
 | GET | /history/compare | Multi-commodity comparison with indexed values |
-| GET | /history/fpi | Historical Food Price Index series |
+| GET | /history/fpi | Historical Food Price Index series, from 16 Oct 2026 (real 2025 base prices) |
 | GET | /alerts/saved | List all saved price threshold alerts |
 | POST | /alerts/saved | Create a price threshold alert |
 | DELETE | /alerts/saved/{alert_id} | Delete a saved alert |
 | GET | /alerts/check | Check all alerts against current prices |
-| GET | /factors | Forecast factor drivers per commodity (Rainfall/FX/Fuel/Harvest/Policy) |
+| GET | /factors | DEPRECATED - use /drivers. Kept in the same shape for existing calls |
 | GET | /meta | Platform metadata, source counts, field documentation |
 | GET | /export-prices | What buyers abroad pay: EU import prices, West African market prices. ?region=EU or West Africa |
 | GET | /export-prices/{commodity} | One commodity abroad: 24 months' history and each zone state's cost to the port or border. ?state= |

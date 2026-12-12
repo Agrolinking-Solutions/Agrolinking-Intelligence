@@ -15,7 +15,7 @@ from loguru import logger
 
 warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from config.settings import PATHS, COMMODITIES
+from config.settings import PATHS, COMMODITIES, SIBLING_PRICES
 from pipeline.state_factors import load_factors, ESTIMATED
 
 logger.remove()
@@ -315,8 +315,9 @@ def real_price_bases(prev_date):
     try:
         with open(os.path.join(VAL_DIR, f"forecast_validated_{prev_date}.json")) as f:
             for c, d in json.load(f).items():
-                if d.get("last_real_price") and d.get("last_real_date"):
-                    prev[c] = (float(d["last_real_price"]), str(d["last_real_date"])[:10])
+                b = price_basis(d)
+                if b:
+                    prev[c] = b
     except (OSError, ValueError, TypeError):
         return {}, {}
     try:
@@ -326,7 +327,39 @@ def real_price_bases(prev_date):
     m = m[m["data_source"].isin(REAL_SOURCES) & m["price_ngn_mt"].notna()]
     real = {c: dict(zip(g["date"].astype(str).str[:10], g["price_ngn_mt"].astype(float)))
             for c, g in m.groupby("commodity")}
+    # An estimate from a sibling (yellow maize = white maize x 1.023) stands on
+    # the sibling's real prices, so it is compared with those, scaled.
+    for c, (sib, factor) in SIBLING_PRICES.items():
+        if sib in real:
+            real[estimate_key(c)] = {d: p * factor for d, p in real[sib].items()}
     return prev, real
+
+
+def estimate_key(commodity):
+    return f"{commodity} (estimate)"
+
+
+def price_basis(fc_item):
+    """
+    (price, "YYYY-MM-DD") the published figure stood on: the estimate it
+    started from when it started from one (yellow maize from white maize's
+    real price), else its latest real price. None if neither is known.
+
+    Yellow maize used to be judged on its own 2023 real price, which never
+    changes, so a correction of white maize's AFEX price showed as yellow
+    maize's "forecast" move and led /movers at +1.95% (audit 12 Dec 2026, P4).
+    """
+    start = fc_item.get("start_from") or {}
+    if fc_item.get("start_is_estimate") and start.get("price") and start.get("date"):
+        return float(start["price"]), str(start["date"])[:10]
+    if fc_item.get("last_real_price") and fc_item.get("last_real_date"):
+        return float(fc_item["last_real_price"]), str(fc_item["last_real_date"])[:10]
+    return None
+
+
+def is_estimate_basis(fc_item):
+    start = fc_item.get("start_from") or {}
+    return bool(fc_item.get("start_is_estimate") and start.get("price") and start.get("date"))
 
 
 def build_zonal_output(forecast, diff, zones, run_date):
@@ -359,16 +392,25 @@ def build_zonal_output(forecast, diff, zones, run_date):
         yest_price = prev_prices.get(commodity) or get_daily_price(fc_item, yesterday)[0]
         ref_price = float(
             fc_item.get("validation",{}).get("reference_price") or
+            fc_item.get("validation",{}).get("start_price") or
             fc_item.get("last_known_price", 0)
         )
         pct_vs_ref = round((today_price - ref_price)/ref_price*100, 2) if ref_price > 0 else 0
         # Day change: today vs yesterday from same forecast curve
         day_chg    = round((today_price - yest_price)/yest_price*100, 2) if yest_price > 0 else 0
-        today_basis = ((float(fc_item["last_real_price"]), str(fc_item.get("last_real_date", ""))[:10])
-                       if fc_item.get("last_real_price") else None)
-        change_kind, change_note = (classify_change(prev_bases.get(commodity), today_basis,
-                                                    real_prices.get(commodity, {}))
+        today_basis = price_basis(fc_item)
+        estimate = is_estimate_basis(fc_item) and estimate_key(commodity) in real_prices
+        lookup = real_prices.get(estimate_key(commodity) if estimate else commodity, {})
+        change_kind, change_note = (classify_change(prev_bases.get(commodity), today_basis, lookup)
                                     if commodity in prev_prices else (None, None))
+        if estimate and change_kind:
+            sib = SIBLING_PRICES[commodity][0]
+            change_note = {
+                CHANGE_REVISION: (f"Data correction, not a market move: this price is an estimate from "
+                                  f"{sib}'s real price, which was corrected for the week of "
+                                  f"{(prev_bases.get(commodity) or ('', ''))[1]}."),
+                CHANGE_NEW_REAL: f"New real {sib} price for the week of {today_basis[1]} (this price is an estimate from it).",
+            }.get(change_kind, change_note)
 
         national_anchors[commodity] = {
             "price":          today_price,

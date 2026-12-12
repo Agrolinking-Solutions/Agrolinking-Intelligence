@@ -14,7 +14,7 @@ Metrics computed:
   - 30-Day Outlook score (aggregate + per commodity)
   - Model confidence score per commodity + aggregate
   - Biggest riser and faller today
-  - Early warning alert status (WFP ALPS thresholds)
+  - Early warning alert status (real prices vs 3-month average, WFP alert thresholds)
   - Shortage/surplus score per commodity per zone (0-100)
   - State price high/low spread per commodity
   - Seasonality score per commodity per month
@@ -122,7 +122,7 @@ def load_fpi_base():
 
 FPI_BASE_2025 = load_fpi_base()
 
-# ── WFP ALPS alert thresholds ─────────────────────────────────────────────────
+# ── Alert thresholds (as WFP market alerts) ─────────────────────────────────────────────
 ALPS_THRESHOLDS = {
     "Severe": 25,   # price > 25% above 3-month average
     "High":   15,   # price > 15% above 3-month average
@@ -131,14 +131,40 @@ ALPS_THRESHOLDS = {
 
 # ── Freight cost assumptions (NGN per kg per 100km) ──────────────────────────
 # An estimate, shared with the export view - see config/settings.py
-from config.settings import FREIGHT_NGN_PER_KG_PER_100KM
+from config.settings import (FREIGHT_NGN_PER_KG_PER_100KM, FREIGHT_LABEL, REAL_SOURCES,
+                             DIRECTION_FLAT_PCT, HARVEST_MONTHS, LEAN_MONTHS, RETAIL_ONLY)
+# Road distances between states: the same table /routes serves
+from pipeline.routes_table import road_distance
 
-# State capital distances from Kano (km) - major sourcing hub
-STATE_DISTANCES_FROM_KANO = {
-    "Kano":    0, "Kaduna":  185, "Plateau":  420, "Kogi":    480,
-    "Adamawa": 680, "Borno":  580, "Oyo":     870, "Lagos":   1050,
-    "Anambra": 890, "Imo":   950, "Rivers":  1100, "Delta":   950,
-}
+# A real price older than this is not "current" for alerts and scores
+# (as 06_validate FRESH_REFERENCE_DAYS and data_status).
+REAL_PRICE_MAX_AGE_DAYS = 45
+
+
+def direction_of(pct):
+    """up / down / flat - under DIRECTION_FLAT_PCT either way is flat (audit P5)."""
+    if pct is None:
+        return ""
+    return "up" if pct >= DIRECTION_FLAT_PCT else "down" if pct <= -DIRECTION_FLAT_PCT else "flat"
+
+
+def real_rows(master):
+    """Real prices only: partner, exchange, market-monitor and accepted web prices.
+    Not our forecasts, validated self-estimates, interpolations or sibling estimates."""
+    if master is None or master.empty:
+        return pd.DataFrame(columns=["commodity", "date", "price_ngn_mt"])
+    m = master[master["data_source"].isin(REAL_SOURCES) & master["price_ngn_mt"].notna()
+               & (master["price_ngn_mt"] > 0)]
+    return m[["commodity", "date", "price_ngn_mt", "data_source"]].sort_values("date")
+
+
+def latest_real(real, commodity, run_date):
+    """(price, date, source) of the newest real price on or before run_date, or None."""
+    sub = real[(real["commodity"] == commodity) & (real["date"] <= pd.Timestamp(run_date))]
+    if sub.empty:
+        return None
+    r = sub.iloc[-1]
+    return float(r["price_ngn_mt"]), r["date"], r["data_source"]
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -189,15 +215,54 @@ def compute_food_price_index(national_anchors):
     return fpi, breakdown
 
 
-def compute_volatility(run_date, window_days=30):
+def label_fpi_breakdown(breakdown, validated, run_date):
     """
-    Compute 30-day rolling price volatility per commodity
-    from master CSV. Returns coefficient of variation (CV) as %.
+    Flag, in place, what each basket price really is (audit 12 Dec 2026, P11):
+    a shop (retail) price, an estimate, or built on a real price more than
+    REAL_PRICE_MAX_AGE_DAYS old. Returns a one-line note for the index.
+    """
+    shop, estimates, old = [], [], []
+    for commodity, item in breakdown.items():
+        fc = (validated or {}).get(commodity, {})
+        item["price_type"] = "shop (retail)" if commodity in RETAIL_ONLY else "wholesale"
+        # start_from is set only when the start price is an estimate (yellow maize
+        # from white maize); start_is_estimate also means "start date after the
+        # last real price", which is true of nearly every series.
+        item["is_estimate"] = bool(fc.get("start_from"))
+        real_date = str(fc.get("last_real_date") or "")[:10] or None
+        item["real_price_date"] = real_date
+        age = (pd.Timestamp(run_date) - pd.Timestamp(real_date)).days if real_date else None
+        item["real_price_old"] = age is None or age > REAL_PRICE_MAX_AGE_DAYS
+        if item["price_type"] != "wholesale":
+            shop.append(commodity)
+        if item["is_estimate"]:
+            estimates.append(commodity)
+        elif item["real_price_old"]:
+            old.append(commodity)
+    parts = []
+    if shop:
+        parts.append(f"shop prices (no wholesale source yet): {', '.join(shop)}")
+    if estimates:
+        parts.append(f"estimates: {', '.join(estimates)}")
+    if old:
+        parts.append(f"real price over {REAL_PRICE_MAX_AGE_DAYS} days old: {', '.join(old)}")
+    return "Mostly wholesale prices. Includes " + "; ".join(parts) + "." if parts else "All wholesale real prices."
+
+
+def compute_volatility(run_date, window_days=30, master=None):
+    """
+    Compute 30-day rolling price volatility per commodity from REAL prices in
+    the master (coefficient of variation, %). It used to include our forecast
+    and model rows, so beef, goat, fish and eggs showed the smoothness of the
+    forecast curve, not the market (audit 12 Dec 2026, P7). A commodity with
+    fewer than 3 real prices in the window (monthly WFP series) gets None.
     """
     try:
-        master = pd.read_csv(MASTER_PATH, parse_dates=["date"])
+        if master is None:
+            master = pd.read_csv(MASTER_PATH, parse_dates=["date"])
+        real = real_rows(master)
         cutoff = run_date - timedelta(days=window_days)
-        recent = master[master["date"] >= cutoff]
+        recent = real[(real["date"] >= cutoff) & (real["date"] <= pd.Timestamp(run_date))]
 
         volatility = {}
         for commodity in COMMODITIES:
@@ -271,7 +336,7 @@ def compute_30day_outlook(validated_forecast):
 
             outlooks[commodity] = {
                 "pct_change_30d": round(pct_capped, 2),
-                "direction":      "up" if pct_capped > 0 else "down",
+                "direction":      direction_of(pct_capped),
                 "signal":         "bullish" if pct_capped > 3 else
                                   "bearish" if pct_capped < -3 else "neutral",
                 "model_raw_pct":  round(float(pct), 2),
@@ -345,38 +410,46 @@ def compute_confidence_scores(run_date):
     return avg_confidence, scores
 
 
-def compute_alert_status(national_anchors, validated_forecast, run_date):
+def compute_alert_status(national_anchors, validated_forecast, run_date, master=None):
     """
-    WFP ALPS-style alert thresholds.
-    Compare current price to 3-month rolling average from master CSV.
-    Severe: >25% above average
-    High:   >15% above average
-    Watch:  >5%  above average
-    Normal: within 5% of average
+    Early warning: the latest REAL price against the average of the real
+    prices in the last 3 months. Thresholds as WFP's market alerts use
+    (Watch >5%, High >15%, Severe >25% above the average), but this is a
+    simple comparison with the 3-month average, not WFP's ALPS method.
+
+    It used to compare our published price with an average that included our
+    own forecast and model rows, which pulled the average toward today's
+    price: white maize read +19.4% where real prices alone give about +23%
+    (audit 12 Dec 2026, P7). A commodity with no real price in the last
+    REAL_PRICE_MAX_AGE_DAYS days, or fewer than 3 real prices in 3 months,
+    is listed in not_assessed instead of being given a level.
     """
     try:
-        master = pd.read_csv(MASTER_PATH, parse_dates=["date"])
-        cutoff = run_date - timedelta(days=90)
-        recent = master[master["date"] >= cutoff]
+        if master is None:
+            master = pd.read_csv(MASTER_PATH, parse_dates=["date"])
+        real = real_rows(master)
     except Exception:
-        recent = pd.DataFrame()
+        real = real_rows(None)
+    cutoff = pd.Timestamp(run_date - timedelta(days=90))
 
-    alerts = {}
+    alerts, not_assessed = {}, {}
     for commodity in COMMODITIES:
-        current = national_anchors.get(commodity, {}).get("price", 0)
-        if current <= 0:
+        latest = latest_real(real, commodity, run_date)
+        if latest is None:
+            not_assessed[commodity] = "no real price"
             continue
-
-        # 3-month average from master
-        sub = recent[recent["commodity"] == commodity]["price_ngn_mt"].dropna()
-        if len(sub) >= 3:
-            avg_3m = sub.mean()
-            pct_above = (current - avg_3m) / avg_3m * 100
-        else:
-            # Fall back to reference price
-            ref = national_anchors.get(commodity, {}).get("ref_price", current)
-            avg_3m    = ref
-            pct_above = (current - ref) / ref * 100 if ref > 0 else 0
+        current, cur_date, cur_source = latest
+        age = (pd.Timestamp(run_date) - cur_date).days
+        if age > REAL_PRICE_MAX_AGE_DAYS:
+            not_assessed[commodity] = f"latest real price is {age} days old ({cur_date.date()})"
+            continue
+        sub = real[(real["commodity"] == commodity) & (real["date"] >= cutoff)
+                   & (real["date"] <= pd.Timestamp(run_date))]["price_ngn_mt"]
+        if len(sub) < 3:
+            not_assessed[commodity] = f"only {len(sub)} real price(s) in the last 3 months"
+            continue
+        avg_3m = float(sub.mean())
+        pct_above = (current - avg_3m) / avg_3m * 100
 
         if pct_above >= ALPS_THRESHOLDS["Severe"]:
             level = "Severe"
@@ -395,85 +468,107 @@ def compute_alert_status(national_anchors, validated_forecast, run_date):
             color = "#4CAF50"
 
         alerts[commodity] = {
-            "alert_level":     level,
-            "color":           color,
-            "current_price":   current,
-            "avg_3m_price":    round(avg_3m, 0),
-            "pct_vs_avg_3m":   round(pct_above, 2),
-            "threshold_used":  "WFP ALPS",
+            "alert_level":          level,
+            "color":                color,
+            "current_price":        round(current, 2),
+            "current_price_date":   str(cur_date.date()),
+            "current_price_source": cur_source,
+            "avg_3m_price":         round(avg_3m, 0),
+            "real_prices_in_3m":    int(len(sub)),
+            "pct_vs_avg_3m":        round(pct_above, 2),
+            "threshold_used":       "latest real price vs its 3-month average (WFP alert thresholds)",
         }
 
-    # Summary
-    severe_count = sum(1 for a in alerts.values() if a["alert_level"] == "Severe")
-    high_count   = sum(1 for a in alerts.values() if a["alert_level"] == "High")
-    watch_count  = sum(1 for a in alerts.values() if a["alert_level"] == "Watch")
-
+    # Summary - "below average" is its own count, not "normal" (audit P12)
+    def count(level):
+        return sum(1 for a in alerts.values() if a["alert_level"] == level)
     return alerts, {
-        "severe": severe_count,
-        "high":   high_count,
-        "watch":  watch_count,
-        "normal": len(alerts) - severe_count - high_count - watch_count,
-    }
+        "severe":        count("Severe"),
+        "high":          count("High"),
+        "watch":         count("Watch"),
+        "normal":        count("Normal"),
+        "below_average": count("Below Average"),
+        "not_assessed":  len(not_assessed),
+    }, not_assessed
 
 
-def compute_shortage_surplus_scores(zonal_data, national_anchors, run_date):
+def season_signal(commodity, month):
     """
-    Compute shortage/surplus score per commodity per zone (0-100).
-    0   = severe shortage  (high price, low season, rising trend)
+    (score, why) from the Agrolinking crop calendar (config HARVEST_MONTHS):
+    80 in a main-harvest month, 20 in the lean months before the harvest,
+    50 otherwise or for commodities with no crop season here (livestock,
+    imported rice, wheat).
+
+    It used to read season_calendar.csv for a "commodity" column the file
+    doesn't have, so the season part was stuck at 50 for every commodity.
+    """
+    months = HARVEST_MONTHS.get(commodity)
+    if not months:
+        return 50.0, "no crop season used for this commodity"
+    if month in months:
+        return 80.0, "main harvest month"
+    if month in LEAN_MONTHS:
+        return 20.0, "lean months before the harvest"
+    return 50.0, "between harvest and lean season"
+
+
+def compute_shortage_surplus_scores(zonal_data, national_anchors, run_date, master=None):
+    """
+    Shortage/surplus score per commodity (0-100), from REAL prices.
+    0   = severe shortage  (price well above its 3-month average, rising, lean season)
     50  = balanced
-    100 = strong surplus   (low price, harvest season, falling trend)
+    100 = strong surplus   (price well below its average, falling, harvest)
 
     Components:
-      40% price signal    (vs 3-month average)
-      30% season position (from season_calendar.csv)
-      30% trend direction (30-day outlook)
+      40% price signal  50 - (latest real / 3-month real average - 1) x 200
+      30% season        crop calendar (season_signal)
+      30% trend         50 - (4-week change in real prices, %) x 5
+
+    The old price signal compared today's price with the reference price it
+    was built from (ratio ~1) using 100 - (ratio - 1) x 200, which gives 100,
+    not 50, at "no change"; with the season stuck at 50, 17 of 18 commodities
+    read "Surplus", even white maize at +19% (audit 12 Dec 2026, P1).
+    Commodities without a recent real price are in not_scored.
     """
-    # Load season calendar
-    season_scores = {}
     try:
-        season = pd.read_csv(SEASON_PATH)
-        current_month = run_date.month
-        month_col = season.columns[current_month]   # month columns 1-12
-        for _, row in season.iterrows():
-            comm = row.get("commodity", "")
-            val  = row.get(month_col, 50)
-            try:
-                season_scores[comm] = float(val)
-            except Exception:
-                season_scores[comm] = 50.0
+        if master is None:
+            master = pd.read_csv(MASTER_PATH, parse_dates=["date"])
+        real = real_rows(master)
     except Exception:
-        pass
+        real = real_rows(None)
+    today = pd.Timestamp(run_date)
+    cutoff = pd.Timestamp(run_date - timedelta(days=90))
 
-    scores = {}
+    scores, not_scored = {}, {}
     for commodity in COMMODITIES:
-        anchor = national_anchors.get(commodity, {})
-        current_price = anchor.get("price", 0)
-        ref_price     = anchor.get("ref_price", current_price)
-        # a data correction is not a price trend (07_zonal_forecast classify_change)
-        day_chg       = 0 if anchor.get("change_kind") == "revision" else anchor.get("day_change", 0)
-
-        if current_price <= 0:
+        latest = latest_real(real, commodity, run_date)
+        if latest is None:
+            not_scored[commodity] = "no real price"
             continue
+        current, cur_date, _ = latest
+        age = (today - cur_date).days
+        if age > REAL_PRICE_MAX_AGE_DAYS:
+            not_scored[commodity] = f"latest real price is {age} days old ({cur_date.date()})"
+            continue
+        sub = real[(real["commodity"] == commodity) & (real["date"] <= today)]
+        recent = sub[sub["date"] >= cutoff]["price_ngn_mt"]
+        avg_3m = float(recent.mean()) if len(recent) else current
 
-        # Price signal: below average = surplus (high score), above = shortage (low score)
-        if ref_price > 0:
-            price_ratio = current_price / ref_price
-            price_score = max(0, min(100, 100 - (price_ratio - 1) * 200))
-        else:
-            price_score = 50.0
+        # Price signal: above the 3-month average = tighter (lower score)
+        price_ratio = current / avg_3m if avg_3m > 0 else 1.0
+        price_score = max(0.0, min(100.0, 50 - (price_ratio - 1) * 200))
 
-        # Season score (higher = more harvest availability)
-        season_score = season_scores.get(commodity, 50.0)
+        season_score, season_why = season_signal(commodity, run_date.month)
 
-        # Trend score: falling price = surplus signal
-        trend_score = max(0, min(100, 50 - day_chg * 10))
+        # Trend: change since the newest real price at least 4 weeks older
+        earlier = sub[sub["date"] <= cur_date - pd.Timedelta(days=28)]
+        trend_pct = None
+        if not earlier.empty and (cur_date - earlier["date"].iloc[-1]).days <= 70:
+            then = float(earlier["price_ngn_mt"].iloc[-1])
+            trend_pct = (current / then - 1) * 100 if then > 0 else None
+        trend_score = 50.0 if trend_pct is None else max(0.0, min(100.0, 50 - trend_pct * 5))
 
-        composite = round(
-            price_score * 0.40 +
-            season_score * 0.30 +
-            trend_score  * 0.30, 1
-        )
-
+        composite = round(price_score * 0.40 + season_score * 0.30 + trend_score * 0.30, 1)
         if composite >= 65:
             label = "Surplus"
         elif composite >= 45:
@@ -484,14 +579,19 @@ def compute_shortage_surplus_scores(zonal_data, national_anchors, run_date):
             label = "Shortage"
 
         scores[commodity] = {
-            "score":         composite,
-            "label":         label,
-            "price_signal":  round(price_score, 1),
-            "season_signal": round(season_score, 1),
-            "trend_signal":  round(trend_score, 1),
+            "score":            composite,
+            "label":            label,
+            "price_signal":     round(price_score, 1),
+            "season_signal":    round(season_score, 1),
+            "trend_signal":     round(trend_score, 1),
+            "latest_real_price": round(current, 2),
+            "latest_real_date": str(cur_date.date()),
+            "pct_vs_avg_3m":    round((price_ratio - 1) * 100, 2),
+            "trend_4w_pct":     None if trend_pct is None else round(trend_pct, 2),
+            "season_note":      season_why,
         }
 
-    return scores
+    return scores, not_scored
 
 
 def compute_seasonality_profile():
@@ -524,31 +624,55 @@ def compute_seasonality_profile():
         return {}
 
 
+def state_prices_of(zonal_data, commodity):
+    """{state: (price, measured)} - measured False when the state's gap to the
+    national price is a guessed default (factor_source "estimated")."""
+    out = {}
+    for zone, zone_data in zonal_data.get("zones", {}).items():
+        for state, state_data in zone_data.get("states", {}).items():
+            d = state_data.get(commodity, {})
+            p = d.get("state_price", 0)
+            if p and p > 0:
+                out[state] = (p, d.get("factor_source", "estimated") != "estimated")
+    return out
+
+
 def compute_arbitrage(zonal_data, national_anchors):
     """
-    Compute net arbitrage per kg after freight for each commodity.
-    Arbitrage = (destination_price - source_price) - freight_cost
-    """
-    arbitrage = {}
-    for commodity in COMMODITIES:
-        state_prices = {}
-        for zone, zone_data in zonal_data.get("zones", {}).items():
-            for state, state_data in zone_data.get("states", {}).items():
-                p = state_data.get(commodity, {}).get("state_price", 0)
-                if p > 0:
-                    state_prices[state] = p
+    Net margin per kg after freight, between the cheapest and dearest state
+    whose price gap to the national price is MEASURED.
+    Arbitrage = (destination price - source price) - freight(road km between them).
 
+    Fixed 12 Dec 2026 (audit P2): the distance was the difference of two
+    distances from Kano (Kogi to Borno = 100 km; /routes says 1,140), and
+    82% of state prices are guessed zone gaps, so 17 of 18 trades showed as
+    "viable", 14 of them on guesses. Eggs (priced per crate) were divided as
+    if per tonne. Now: road distance from the /routes table, measured state
+    gaps only, eggs left out. Returns (arbitrage, not_computed).
+    """
+    arbitrage, not_computed = {}, {}
+    for commodity in COMMODITIES:
+        if commodity == "Eggs":
+            not_computed[commodity] = "priced per crate - no per-kg freight basis"
+            continue
+        all_states = state_prices_of(zonal_data, commodity)
+        state_prices = {s: p for s, (p, measured) in all_states.items() if measured}
         if len(state_prices) < 2:
+            not_computed[commodity] = (f"{len(state_prices)} state(s) with a measured price gap "
+                                       f"({len(all_states) - len(state_prices)} estimated) - need 2")
             continue
 
         best_source = min(state_prices, key=state_prices.get)
         best_dest   = max(state_prices, key=state_prices.get)
+        if best_source == best_dest:
+            not_computed[commodity] = "all measured states at the same price"
+            continue
         gross_arb   = (state_prices[best_dest] - state_prices[best_source]) / 1000  # per kg
 
-        # Freight cost estimate
-        d_source = STATE_DISTANCES_FROM_KANO.get(best_source, 500)
-        d_dest   = STATE_DISTANCES_FROM_KANO.get(best_dest, 500)
-        distance = abs(d_dest - d_source) if d_dest != d_source else max(d_source, d_dest)
+        distance, distance_method = road_distance(best_source, best_dest)
+        if distance is None:
+            not_computed[commodity] = f"no road distance for {best_source} to {best_dest}"
+            continue
         freight_per_kg = FREIGHT_NGN_PER_KG_PER_100KM * distance / 100
 
         net_arb = gross_arb - freight_per_kg
@@ -564,34 +688,49 @@ def compute_arbitrage(zonal_data, national_anchors):
             "dest_price_ngn_kg":    round(state_prices[best_dest] / 1000, 2),
             "gross_arbitrage_ngn_kg": round(gross_arb, 2),
             "distance_km":          distance,
+            "distance_method":      distance_method,
             "freight_cost_ngn_kg":  round(freight_per_kg, 2),
+            "freight_rate":         FREIGHT_LABEL,
             "net_arbitrage_ngn_kg": round(net_arb, 2),
             "spread_pct":           spread_pct,
             "viable":               net_arb > 0,
+            "states_compared":      len(state_prices),
+            "price_gaps":           "measured",
         }
 
-    return arbitrage
+    return arbitrage, not_computed
 
 
 def compute_state_spread(zonal_data):
-    """State price high vs low spread % per commodity."""
+    """
+    State price high vs low spread % per commodity, across all 12 states, with
+    which prices rest on a guessed state gap (audit P8: 177 of 216 do; beef,
+    goat, fish and eggs all showed the same 33% from two zone defaults).
+    measured_spread_pct is the spread across measured states only (None if
+    fewer than 2).
+    """
     spreads = {}
     for commodity in COMMODITIES:
-        prices = {}
-        for zone, zone_data in zonal_data.get("zones", {}).items():
-            for state, state_data in zone_data.get("states", {}).items():
-                p = state_data.get(commodity, {}).get("state_price", 0)
-                if p > 0:
-                    prices[state] = p
+        all_states = state_prices_of(zonal_data, commodity)
+        prices = {s: p for s, (p, _) in all_states.items()}
         if len(prices) >= 2:
-            hi = max(prices.values())
-            lo = min(prices.values())
+            hi_state = max(prices, key=prices.get)
+            lo_state = min(prices, key=prices.get)
+            hi, lo = prices[hi_state], prices[lo_state]
+            measured = {s: p for s, (p, m) in all_states.items() if m}
+            m_spread = (round((max(measured.values()) - min(measured.values()))
+                              / min(measured.values()) * 100, 1) if len(measured) >= 2 else None)
             spreads[commodity] = {
-                "high_state":   max(prices, key=prices.get),
-                "high_price":   hi,
-                "low_state":    min(prices, key=prices.get),
-                "low_price":    lo,
-                "spread_pct":   round((hi - lo) / lo * 100, 1),
+                "high_state":          hi_state,
+                "high_price":          hi,
+                "high_is_estimate":    not all_states[hi_state][1],
+                "low_state":           lo_state,
+                "low_price":           lo,
+                "low_is_estimate":     not all_states[lo_state][1],
+                "spread_pct":          round((hi - lo) / lo * 100, 1),
+                "states_measured":     len(measured),
+                "states_estimated":    len(prices) - len(measured),
+                "measured_spread_pct": m_spread,
             }
     return spreads
 
@@ -741,6 +880,11 @@ def run_intelligence():
     logger.info(f"  Zonal:     {zf}")
 
     national_anchors = zonal.get("national_anchors", {})
+    try:
+        master = pd.read_csv(MASTER_PATH, parse_dates=["date"])
+    except Exception as e:
+        logger.warning(f"  Could not read the master: {e}")
+        master = None
 
     # ── 1. Price per unit ────────────────────────────────────────────────────
     logger.info("  Computing price per unit...")
@@ -749,6 +893,7 @@ def run_intelligence():
     # ── 2. Food Price Index ──────────────────────────────────────────────────
     logger.info("  Computing Food Price Index...")
     fpi, fpi_breakdown = compute_food_price_index(national_anchors)
+    fpi_flags = label_fpi_breakdown(fpi_breakdown, validated, run_date)
     logger.info(f"    FPI: {fpi} (base 2025=100)")
 
     # MoM change: the same basket priced 30 days ago FROM TODAY'S DATA. It
@@ -758,7 +903,6 @@ def run_intelligence():
     # livestock and FEWS NET prices).
     fpi_30d_ago = None
     try:
-        master = pd.read_csv(MASTER_PATH, parse_dates=["date"])
         hist = master[(master["record_type"] != "forecast") & master["price_ngn_mt"].notna()
                       & (master["date"] <= pd.Timestamp(run_date - timedelta(days=30)))]
         then = hist.sort_values("date").groupby("commodity")["price_ngn_mt"].last()
@@ -773,7 +917,7 @@ def run_intelligence():
 
     # ── 3. Volatility Index ──────────────────────────────────────────────────
     logger.info("  Computing volatility index...")
-    vol_index, vol_leader, vol_per_commodity = compute_volatility(run_date)
+    vol_index, vol_leader, vol_per_commodity = compute_volatility(run_date, master=master)
     logger.info(f"    Volatility Index: {vol_index} | Leader: {vol_leader}")
 
     # ── 4. 30-Day Outlook ────────────────────────────────────────────────────
@@ -819,12 +963,14 @@ def run_intelligence():
 
     # ── 7. Early warning alerts ──────────────────────────────────────────────
     logger.info("  Computing early warning alerts...")
-    alerts, alert_summary = compute_alert_status(national_anchors, validated, run_date)
+    alerts, alert_summary, alerts_not_assessed = compute_alert_status(national_anchors, validated,
+                                                                      run_date, master=master)
     logger.info(f"    Alerts: {alert_summary}")
 
     # ── 8. Shortage/surplus scores ───────────────────────────────────────────
     logger.info("  Computing shortage/surplus scores...")
-    shortage_scores = compute_shortage_surplus_scores(zonal, national_anchors, run_date)
+    shortage_scores, shortage_not_scored = compute_shortage_surplus_scores(zonal, national_anchors,
+                                                                           run_date, master=master)
 
     # ── 9. Seasonality profile ───────────────────────────────────────────────
     logger.info("  Computing seasonality profiles...")
@@ -836,7 +982,7 @@ def run_intelligence():
 
     # ── 11. Arbitrage ────────────────────────────────────────────────────────
     logger.info("  Computing net arbitrage per kg...")
-    arbitrage = compute_arbitrage(zonal, national_anchors)
+    arbitrage, arbitrage_not_computed = compute_arbitrage(zonal, national_anchors)
 
     # ── Assemble output ───────────────────────────────────────────────────────
     output = {
@@ -853,6 +999,11 @@ def run_intelligence():
             "interpretation": "above average" if fpi > 105 else
                               "below average" if fpi < 95 else "normal",
             "breakdown":      fpi_breakdown,
+            # What the basket really holds (audit P11): shop prices, estimates
+            # and old real prices are flagged per commodity in the breakdown.
+            "basket_note":    fpi_flags,
+            "weights_note":   ("Weights set by hand, guided by household spending shares "
+                               "(NBS 2023/24); not NBS's own weights."),
         },
 
         "volatility_index": {
@@ -861,11 +1012,13 @@ def run_intelligence():
             "interpretation":  "high" if vol_index > 15 else
                                "moderate" if vol_index > 8 else "low",
             "per_commodity":   vol_per_commodity,
+            "basis":           ("Real prices only, last 30 days; null = fewer than 3 real prices "
+                                "in the window (monthly WFP series)"),
         },
 
         "outlook_30d": {
             "avg_pct_change": outlook_avg,
-            "direction":      "up" if outlook_avg > 0 else "down",
+            "direction":      direction_of(outlook_avg),
             "signal":         "bullish" if outlook_avg > 3 else
                               "bearish" if outlook_avg < -3 else "neutral",
             "per_commodity":  outlook_per_commodity,
@@ -887,11 +1040,18 @@ def run_intelligence():
             "summary":      alert_summary,
             "thresholds":   ALPS_THRESHOLDS,
             "per_commodity": alerts,
+            "not_assessed": alerts_not_assessed,
+            "basis":        ("Latest real price vs the average of real prices in the last 3 months. "
+                             "Thresholds as WFP market alerts; not WFP's ALPS method."),
         },
 
         "shortage_surplus": {
             "per_commodity": shortage_scores,
+            "not_scored":    shortage_not_scored,
             "scoring_note":  "0=severe shortage, 50=balanced, 100=strong surplus",
+            "methodology":   ("Real prices only. Price 40%: 50 - (latest real / 3-month average - 1) x 200. "
+                              "Season 30%: crop calendar, 80 harvest / 20 lean / 50 otherwise. "
+                              "Trend 30%: 50 - (4-week real price change %) x 5. Each clamped 0-100."),
         },
 
         "seasonality_profiles": seasonality,
@@ -899,6 +1059,9 @@ def run_intelligence():
         "state_spreads":   state_spreads,
 
         "arbitrage":       arbitrage,
+        "arbitrage_not_computed": arbitrage_not_computed,
+        "arbitrage_basis": ("Cheapest and dearest state with a MEASURED price gap to the national price; "
+                            "road distance as /routes; freight " + FREIGHT_LABEL),
 
         "prices_with_units": prices_with_units,
     }

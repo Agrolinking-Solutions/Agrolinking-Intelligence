@@ -18,6 +18,16 @@ AFEX_WINDOW_DAYS = 10   # ...that fall within 10 days of the date
 # frozen figure kept a "+51% disagree" price alert open.
 FROZEN_DAYS = 10
 
+# AFEX prices for a different product than ours: listed, never compared or
+# quoted. AFEX ginger was 990K/tonne against Agricome's 8.0M dried split
+# (16 Oct 2026) - the usual fresh-to-dried ratio, not a price disagreement.
+AFEX_DIFFERENT_GRADE = {"ginger"}
+# AFEX prices that look wrong for our product: listed, not compared or quoted.
+# Cocoa N2.40M/tonne (Dec 2026) is ~29% of the world price in naira (~N8.24M),
+# while Agricome's N5.5M is ~67% (audit 12 Dec 2026, D3).
+AFEX_SUSPECT = {"cocoa": "AFEX's cocoa price (about 29% of the world price in naira) looks like a "
+                         "different product or grade, so it is listed but not compared."}
+
 
 def afex_median(prints: pd.DataFrame, as_of) -> tuple[float, int]:
     """

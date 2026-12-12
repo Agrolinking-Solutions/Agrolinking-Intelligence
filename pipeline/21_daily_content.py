@@ -58,7 +58,9 @@ import pandas as pd
 from loguru import logger
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from config.settings import PATHS, COMMODITIES, REAL_SOURCES, PROVISIONAL_SOURCES
+from config.settings import (PATHS, COMMODITIES, REAL_SOURCES, PROVISIONAL_SOURCES,
+                             HARVEST_MONTHS, LEAN_MONTHS, RETAIL_ONLY)
+from pipeline.afex_median import AFEX_DIFFERENT_GRADE, AFEX_SUSPECT, FROZEN_DAYS, unchanged_run
 
 logger.remove()
 logger.add(sys.stdout, format="<green>{time:HH:mm:ss}</green> | <level>{level}</level> | {message}", level="INFO")
@@ -72,21 +74,17 @@ RAW = os.path.join(BASE, "data", "raw")
 NBS_PUBLISH_LAG_DAYS = 45      # NBS publishes a month's CPI about the 15th of the next month
 MONTH_NAMES = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September",
                "October", "November", "December"]
-# Main harvest months (Agrolinking crop calendar, as season_calendar.csv used by the forecast features).
-# Wheat is left out: the calendar file's wheat months look like planting, not harvest.
-HARVEST_MONTHS = {"Cashew Nuts": [2, 3, 4, 5], "Cocoa": [10, 11, 12, 1, 2, 3], "Sesame": [10, 11, 12],
-                  "Ginger": [11, 12, 1, 2], "Hibiscus": [10, 11, 12], "Sorghum": [10, 11, 12],
-                  "Maize (white)": [8, 9, 10], "Maize (yellow)": [8, 9, 10], "Soybeans": [10, 11],
-                  "Beans (white)": [9, 10, 11], "Beans (red)": [9, 10, 11], "Rice (local)": [9, 10, 11]}
 COCOA_MID_CROP = [5, 6, 7, 8]
-LEAN_MONTHS = [6, 7, 8]            # before the main harvest: last year's stocks run low
 FESTIVE_MONTHS = [12, 1]           # Christmas and New Year
+# AFEX products quoted in the script. No yellow maize: AFEX's maize is white
+# maize (Mansa Markets, 3 Nov 2026) - the 12 Dec script quoted it as "maize ...
+# up 32%" for yellow maize (audit D3). Different-grade, suspect and frozen AFEX
+# prices are left out as the cross-check leaves them out (afex_median.py).
 AFEX_NAMES = {"Cashew Nuts": "cashew", "Cocoa": "cocoa", "Ginger": "ginger", "Sesame": "sesame",
-              "Sorghum": "sorghum", "Soybeans": "soybean", "Maize (white)": "maize", "Maize (yellow)": "maize"}
+              "Sorghum": "sorghum", "Soybeans": "soybean", "Maize (white)": "maize"}
 
 MODEL = "claude-opus-5-5"
 STALE_DAYS = 45                # as data_status: older than this is not a recent real price
-RETAIL_ONLY = {"Meat (beef)", "Meat (goat)", "Fish (dried)", "Eggs"}   # shop prices until a wholesale source
 FACTOR_ORDER = ["season", "weather", "climate", "exchange_rate", "fuel", "inflation", "world_price"]
 FACTOR_FIELDS = ["reading", "change", "vs_normal", "outlook", "why_it_matters", "price_effect",
                  "price_effect_text", "measured", "relevance", "status", "source", "as_of"]
@@ -372,14 +370,16 @@ def afex_prices(name, run_date):
         return None
     a = pd.read_csv(path, parse_dates=["as_of_date"])
     a = a[(a["mansa_commodity"] == key) & (a["price_type"] == "exchange") & (a["as_of_date"] <= run_date)]
-    if a.empty:
+    if a.empty or key in AFEX_DIFFERENT_GRADE or key in AFEX_SUSPECT:
         return None
+    if unchanged_run(a)[0] >= FROZEN_DAYS:
+        return None     # a standing listing, not a traded price
     end = a["as_of_date"].max()
     if (run_date - end).days > 21:
         return None
     now = a[a["as_of_date"] > end - pd.Timedelta(days=7)]["price_ngn_mt"]
     then = a[(a["as_of_date"] > end - pd.Timedelta(days=35)) & (a["as_of_date"] <= end - pd.Timedelta(days=28))]["price_ngn_mt"]
-    out = {"product": key + (" (AFEX does not say white or yellow)" if key == "maize" else ""),
+    out = {"product": "white maize" if key == "maize" else key,
            "week_to": end.strftime("%d %b %Y"), "average_last_week_ngn_per_tonne": round(float(now.mean())),
            "source": "AFEX commodity exchange (via Mansa Markets)",
            "note": "exchange prices swing from day to day, so these are 7-day averages"}

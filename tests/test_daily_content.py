@@ -122,7 +122,28 @@ def test_afex_uses_weekly_averages_not_one_noisy_day(tmp_path, monkeypatch):
     monkeypatch.setattr(c, "RAW", str(tmp_path))
     a = c.afex_prices("Maize (white)", pd.Timestamp("2026-12-01"))
     assert a["average_last_week_ngn_per_tonne"] == 440_000 and a["average_4_weeks_before_ngn_per_tonne"] == 300_000
-    assert "white or yellow" in a["product"] and c.afex_prices("Wheat", pd.Timestamp("2026-12-01")) is None
+    assert a["product"] == "white maize" and c.afex_prices("Wheat", pd.Timestamp("2026-12-01")) is None
+    # AFEX maize is white maize: never quoted for yellow maize (audit 12 Dec 2026, D3)
+    assert c.afex_prices("Maize (yellow)", pd.Timestamp("2026-12-01")) is None
+
+
+def test_afex_script_skips_suspect_other_grade_and_frozen_prices(tmp_path, monkeypatch):
+    c = load()
+    days = pd.date_range("2026-10-26", "2026-11-27", freq="B")
+    rows = []
+    for slug in ("cocoa", "ginger", "sesame", "soybean"):
+        for i, d in enumerate(days):
+            # sesame never changes (a standing listing); the others move daily
+            price = 2_300_000.0 if slug == "sesame" else 500_000.0 + 1_000 * i
+            rows.append({"as_of_date": d.strftime("%Y-%m-%d"), "mansa_commodity": slug,
+                         "price_type": "exchange", "price_ngn_mt": price})
+    pd.DataFrame(rows).to_csv(tmp_path / "afex_prices.csv", index=False)
+    monkeypatch.setattr(c, "RAW", str(tmp_path))
+    when = pd.Timestamp("2026-12-01")
+    assert c.afex_prices("Cocoa", when) is None          # suspect (afex_median.AFEX_SUSPECT)
+    assert c.afex_prices("Ginger", when) is None         # different grade
+    assert c.afex_prices("Sesame", when) is None         # frozen listing
+    assert c.afex_prices("Soybeans", when)["product"] == "soybean"
 
 
 def test_nbs_price_groups_are_read_and_checked():

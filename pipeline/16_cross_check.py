@@ -133,15 +133,11 @@ AFEX_NOTES = {
     "ginger": "AFEX ginger is a different grade (fresh or unsplit) from Agricome's dried split ginger, "
               "so it is listed for reference but not compared.",
 }
-# AFEX prices for a different product than ours: listed, never compared. AFEX
-# ginger was 990K/tonne against Agricome's 8.0M dried split (16 Oct 2026) - the
-# usual fresh-to-dried ratio, not a price disagreement.
-AFEX_DIFFERENT_GRADE = {"ginger"}
-
-
 # AFEX's price = the median of its last AFEX_DAYS trading days (afex_median.py,
-# shared with 01_ingest.py): one day's figure swings.
-from pipeline.afex_median import afex_median, unchanged_run, AFEX_DAYS, FROZEN_DAYS
+# shared with 01_ingest.py): one day's figure swings. Products that differ from
+# ours (AFEX_DIFFERENT_GRADE) or look wrong (AFEX_SUSPECT) are listed, not compared.
+from pipeline.afex_median import (afex_median, unchanged_run, AFEX_DAYS, FROZEN_DAYS,
+                                  AFEX_DIFFERENT_GRADE, AFEX_SUSPECT)
 
 
 def afex_candidates(path=AFEX_PATH):
@@ -161,8 +157,9 @@ def afex_candidates(path=AFEX_PATH):
         run, since = unchanged_run(g)
         frozen = run >= FROZEN_DAYS
         level = ("exchange, different grade" if slug in AFEX_DIFFERENT_GRADE
+                 else "exchange, suspect" if slug in AFEX_SUSPECT
                  else "exchange, unchanged" if frozen else "exchange")
-        note = AFEX_NOTES.get(slug)
+        note = AFEX_NOTES.get(slug) or AFEX_SUSPECT.get(slug)
         if frozen:
             note = ((note + " ") if note else "") + (
                 f"AFEX's {slug} price has not changed in {run} trading days (since {since}), although the "

@@ -21,7 +21,7 @@ NEW ENDPOINTS (v2):
   GET /outlook/30d               30-Day outlook aggregate + per commodity
   GET /confidence                Model confidence scores
   GET /movers                    Biggest riser and faller today
-  GET /alerts/early-warning      WFP ALPS early warning status
+  GET /alerts/early-warning      Latest real price vs its 3-month average (WFP alert thresholds)
   GET /shortage-surplus          Shortage/surplus scores per commodity per zone
   GET /seasonality/{commodity}   Monthly seasonality profile
   GET /spreads                   State price high/low spread per commodity
@@ -56,7 +56,7 @@ except ImportError:
     SLOWAPI_AVAILABLE = False
 
 import db
-from config.settings import COMMODITIES
+from config.settings import COMMODITIES, DIRECTION_FLAT_PCT, FREIGHT_LABEL, FREIGHT_NGN_PER_KG_PER_100KM, HARVEST_MONTHS, LEAN_MONTHS
 from pipeline.state_factors import load_factors, zone_defaults, factor_for, MEASURED
 
 # ── Path configuration ─────────────────────────────────────────────────────
@@ -71,7 +71,7 @@ app = FastAPI(
     title       = "Agrolinking Commodity Intelligence API",
     description = (
         "Nigerian agricultural commodity price forecasts, intelligence metrics, "
-        "and zonal sourcing data across 17 commodities and 6 geopolitical zones. "
+        "and zonal sourcing data across 18 commodities and 6 geopolitical zones. "
         "Data validated daily against Agricome Africa, WFP Nigeria, NGX, and live "
         "market sources. Base 2025=100 for index metrics."
     ),
@@ -544,7 +544,8 @@ def _pct_and_direction(price, last_known_price):
     if price is None or last_known_price is None or last_known_price <= 0:
         return 0, ""
     pct = round((price - last_known_price) / last_known_price * 100, 2)
-    return pct, ("up" if price > last_known_price else "down")
+    # a move under DIRECTION_FLAT_PCT is "flat", not "down" (audit 12 Dec 2026, P5)
+    return pct, ("up" if pct >= DIRECTION_FLAT_PCT else "down" if pct <= -DIRECTION_FLAT_PCT else "flat")
 
 
 @app.get("/forecasts/latest", tags=["Forecasts"])
@@ -620,7 +621,7 @@ def latest_forecast(
                         },
                         "horizons": horizon_summary,
                     }
-            return {"run_date": run_date, "currency": "NGN", "unit": "NGN/MT", "forecasts": result}
+            return {"run_date": run_date, "currency": "NGN", "unit": "NGN/MT", "unit_note": "NGN per tonne; Eggs NGN per crate of 30 eggs", "forecasts": result}
         except Exception as e:
             logger.warning(f"Postgres forecasts/latest query failed, falling back to JSON: {e}")
 
@@ -675,10 +676,12 @@ def latest_forecast(
                     # last 45 days to check against; note says how old it is
                     "status":           vld.get("status"),
                     "note":             vld.get("note"),
+                    # the real price the forecast was built from (not a check of it)
+                    "start_price":      vld.get("start_price"),
                 },
                 "horizons": horizon_summary,
             }
-    return {"run_date": run_date, "currency": "NGN", "unit": "NGN/MT", "forecasts": result}
+    return {"run_date": run_date, "currency": "NGN", "unit": "NGN/MT", "unit_note": "NGN per tonne; Eggs NGN per crate of 30 eggs", "forecasts": result}
 
 
 @app.get("/forecasts/{commodity}", tags=["Forecasts"])
@@ -752,6 +755,7 @@ def commodity_forecast(commodity: str):
             "within_target":    vld.get("within_target", False),
             "status":           vld.get("status"),
             "note":             vld.get("note"),
+            "start_price":      vld.get("start_price"),
         },
         "horizons": horizons,
     }
@@ -989,7 +993,7 @@ def latest_alert():
 @app.get("/prices/kg", tags=["Prices"])
 def all_prices_per_kg():
     """
-    All 17 commodity prices in NGN/kg (or NGN/crate for Eggs).
+    All 18 commodity prices in NGN/kg (or NGN/crate for Eggs).
     Includes NGN/MT, NGN/kg, day change, and unit label.
     """
     zonal, fname = load_latest_zonal()
@@ -1009,7 +1013,8 @@ def all_prices_per_kg():
         })
     return {
         "as_of":       zonal.get("run_date", ""),
-        "note":        "Eggs priced per crate (30 eggs). All others per kg.",
+        "note":        ("Eggs priced per crate (30 eggs); their price_ngn_mt field also holds the "
+                        "crate price. All others per kg. Beef, goat, dried fish and eggs are shop prices."),
         "commodities": result,
     }
 
@@ -1041,8 +1046,10 @@ def commodity_price_per_kg(commodity: str):
 @app.get("/index/food", tags=["Intelligence"])
 def food_price_index():
     """
-    Food Price Index — weighted basket of all 17 commodities.
+    Food Price Index — weighted basket of all 18 commodities.
     Base: 2025 = 100. Includes month-on-month change and commodity breakdown.
+    Each breakdown item says whether it is a wholesale or shop price, an
+    estimate, or built on an old real price (basket_note sums it up).
     """
     intel, fname = load_latest_intelligence()
     fpi = intel.get("food_price_index", {})
@@ -1052,14 +1059,18 @@ def food_price_index():
         "base":           fpi.get("base", "2025=100"),
         "mom_change":     fpi.get("mom_change"),
         "mom_change_pct": fpi.get("mom_change_pct"),
-        # The index is a weighted WHOLESALE basket of the tracked commodities
-        # (grains, legumes, cash crops, livestock) against their real 2025
-        # average prices - not consumer food prices.
+        # A weighted basket of the tracked commodities against their real
+        # 2025 average prices - mostly wholesale, but beef, goat, dried fish
+        # and eggs are shop prices (audit 12 Dec 2026, P11). Not consumer
+        # food prices.
         "interpretation": (
-            f"Our wholesale commodity basket costs {round(fpi.get('value', 100) - 100)}% more than its 2025 average"
+            f"Our commodity basket costs {round(fpi.get('value', 100) - 100)}% more than its 2025 average"
             if fpi.get("value", 100) >= 100
-            else f"Our wholesale commodity basket costs {round(100 - fpi.get('value', 100))}% less than its 2025 average"
+            else f"Our commodity basket costs {round(100 - fpi.get('value', 100))}% less than its 2025 average"
         ),
+        "basket_note":    fpi.get("basket_note"),
+        "weights_note":   fpi.get("weights_note", "Weights set by hand, guided by household spending "
+                                                  "shares (NBS 2023/24); not NBS's own weights."),
         "breakdown":      fpi.get("breakdown", {}),
     }
 
@@ -1077,9 +1088,17 @@ def volatility_index():
         "value":              vol.get("value"),
         "leading_commodity":  vol.get("leading_commodity"),
         "interpretation":     vol.get("interpretation"),
-        "note":               "Coefficient of variation (%) over 30-day rolling window.",
+        "note":               vol.get("basis", "Coefficient of variation (%) over 30-day rolling window."),
         "per_commodity":      vol.get("per_commodity", {}),
     }
+
+
+def outlook_sentence(avg):
+    """'rise' / 'fall' / 'stay about the same' - a 0.0% average used to read 'fall'."""
+    if abs(avg) < DIRECTION_FLAT_PCT:
+        return "On average, commodity prices are expected to stay about the same over the next 30 days."
+    return (f"On average, commodity prices are expected to {'rise' if avg > 0 else 'fall'} "
+            f"by {abs(avg):.1f}% over the next 30 days.")
 
 
 @app.get("/outlook/30d", tags=["Intelligence"])
@@ -1095,11 +1114,7 @@ def outlook_30d():
         "avg_pct_change":      outlook.get("avg_pct_change"),
         "direction":           outlook.get("direction"),
         "signal":              outlook.get("signal"),
-        "interpretation":      (
-            f"On average, commodity prices are expected to "
-            f"{'rise' if outlook.get('avg_pct_change', 0) > 0 else 'fall'} "
-            f"by {abs(outlook.get('avg_pct_change', 0)):.1f}% over the next 30 days."
-        ),
+        "interpretation":      outlook_sentence(outlook.get("avg_pct_change") or 0),
         "per_commodity":       outlook.get("per_commodity", {}),
     }
 
@@ -1158,8 +1173,10 @@ def early_warning_alerts(
     level: Optional[str] = Query(None, description="Filter: Severe|High|Watch|Normal")
 ):
     """
-    WFP ALPS-style early warning alert status per commodity.
-    Thresholds: Severe >25%, High >15%, Watch >5% above 3-month average.
+    Early warning per commodity: the latest real price against the average of
+    the real prices in the last 3 months. Severe >25%, High >15%, Watch >5%
+    above it (WFP's alert thresholds; not WFP's ALPS method). Commodities with
+    no recent real price are in not_assessed.
     """
     intel, fname = load_latest_intelligence()
     ewa   = intel.get("early_warning_alerts", {})
@@ -1173,8 +1190,9 @@ def early_warning_alerts(
         "as_of":       intel.get("run_date", ""),
         "summary":     ewa.get("summary", {}),
         "thresholds":  ewa.get("thresholds", {}),
-        "methodology": "WFP ALPS (Acute Livelihoods and Price Surveillance)",
+        "methodology": ewa.get("basis", "Latest real price vs its 3-month average"),
         "alerts":      alerts,
+        "not_assessed": ewa.get("not_assessed", {}),
     }
 
 
@@ -1183,9 +1201,10 @@ def shortage_surplus(
     commodity: Optional[str] = Query(None, description="Filter by commodity")
 ):
     """
-    Shortage/surplus score per commodity (0-100).
+    Shortage/surplus score per commodity (0-100), from real prices.
     0 = severe shortage, 50 = balanced, 100 = strong surplus.
-    Combines price signal (40%), seasonality (30%), and trend direction (30%).
+    Price vs 3-month average (40%), crop calendar (30%), 4-week trend (30%).
+    Commodities without a recent real price are in not_scored.
     """
     intel, fname = load_latest_intelligence()
     scores = intel.get("shortage_surplus", {}).get("per_commodity", {})
@@ -1199,8 +1218,10 @@ def shortage_surplus(
     return {
         "as_of":          intel.get("run_date", ""),
         "scoring_note":   "0=severe shortage, 50=balanced, 100=strong surplus",
-        "methodology":    "Price signal 40% + Seasonality 30% + Trend 30%",
+        "methodology":    intel.get("shortage_surplus", {}).get(
+                              "methodology", "Price signal 40% + Seasonality 30% + Trend 30%"),
         "per_commodity":  scores,
+        "not_scored":     intel.get("shortage_surplus", {}).get("not_scored", {}),
     }
 
 
@@ -1244,7 +1265,7 @@ def seasonality_profile(commodity: str):
                 detail=f"Commodity '{commodity}' not found. "
                        f"Available: {list(BUILTIN_SEASONALITY.keys())}")
         profile_data = {str(k): v for k, v in BUILTIN_SEASONALITY[key].items()}
-        data_source = "built-in seasonal estimates (season_calendar.csv not yet loaded)"
+        data_source = "hand-set estimates of the Nigerian crop calendar (not measured from prices)"
     else:
         profile_data = profiles[key]
         data_source = "season_calendar.csv"
@@ -1292,7 +1313,9 @@ def state_price_spreads(
 
     return {
         "as_of":   intel.get("run_date", ""),
-        "note":    "spread_pct = (high_price - low_price) / low_price * 100",
+        "note":    ("spread_pct = (high_price - low_price) / low_price * 100, across all 12 states. "
+                    "Most state prices use an estimated gap to the national price (high_is_estimate, "
+                    "low_is_estimate, states_estimated); measured_spread_pct uses measured states only."),
         "spreads": spreads,
     }
 
@@ -1302,9 +1325,10 @@ def all_arbitrage(
     viable_only: bool = Query(False, description="Return only routes with positive net arbitrage")
 ):
     """
-    Net arbitrage per kg after freight for all commodities.
-    Shows best source state, best destination state, gross and net margin.
-    Freight: NGN 12 per kg per 100km (diesel haulage rate June 2026).
+    Net arbitrage per kg after freight, between the cheapest and dearest
+    state whose price gap to the national price is measured (not estimated).
+    Road distance as /routes. Freight is an estimate (freight_rate).
+    Commodities without 2 measured states are in not_computed.
     """
     intel, fname = load_latest_intelligence()
     arb = intel.get("arbitrage", {})
@@ -1312,10 +1336,12 @@ def all_arbitrage(
         arb = {k: v for k, v in arb.items() if v.get("viable", False)}
     return {
         "as_of":             intel.get("run_date", ""),
-        "freight_rate":      "NGN 12/kg per 100km (diesel haulage)",
+        "freight_rate":      FREIGHT_LABEL,
         "note":              "Net arbitrage = gross price spread/kg minus freight cost/kg",
+        "basis":             intel.get("arbitrage_basis"),
         "viable_routes":     sum(1 for v in arb.values() if v.get("viable")),
         "per_commodity":     arb,
+        "not_computed":      intel.get("arbitrage_not_computed", {}),
     }
 
 
@@ -1405,11 +1431,12 @@ def supply_availability(
         for commodity, score_data in scores.items():
             # Get the zone-specific price to adjust the national score
             zone_states = zone_data.get("states", {})
-            zone_prices = []
+            zone_prices, measured = [], 0
             for state_data in zone_states.values():
                 p = state_data.get(commodity, {}).get("state_price", 0)
                 if p > 0:
                     zone_prices.append(p)
+                    measured += state_data.get(commodity, {}).get("factor_source", "estimated") != "estimated"
 
             national_score = score_data.get("score", 50)
 
@@ -1438,6 +1465,10 @@ def supply_availability(
                 "score":          zone_score,
                 "label":          zone_label,
                 "national_score": national_score,
+                # the zone adjustment rests on state prices; most use an
+                # estimated gap to the national price (audit 12 Dec 2026, P8)
+                "zone_price_basis": ("measured" if zone_prices and measured == len(zone_prices)
+                                     else "estimated" if measured == 0 else "partly estimated"),
                 "color":          "#4CAF50" if zone_label == "Surplus"
                                   else "#FF8C00" if zone_label == "Tight"
                                   else "#2196F3",
@@ -1457,9 +1488,11 @@ def supply_availability(
 
     return {
         "as_of":        intel.get("run_date", ""),
-        "methodology":  "Score 0-30=Tight, 31-64=Balanced, 65-100=Surplus. "
-                        "Combines price signal, seasonality, and trend direction.",
+        "methodology":  "Score 0-30=Tight, 31-64=Balanced, 65-100=Surplus. National score from real "
+                        "prices (see /shortage-surplus), adjusted by the zone's price vs the national "
+                        "price; zone_price_basis says whether the zone's state prices are measured.",
         "zones":        result,
+        "not_scored":   intel.get("shortage_surplus", {}).get("not_scored", {}),
     }
 
 
@@ -1473,85 +1506,18 @@ def supply_by_zone(zone: str):
 def route_distances():
     """
     All state-to-state route distances and freight cost estimates.
-    Freight rate: NGN 12 per kg per 100km (diesel haulage, July 2026).
+    Distances: pipeline/routes_table.py (the same table /arbitrage uses).
+    Freight: an estimate (freight_rate_basis).
     Useful for the route cost calculator on the trade tools page.
     """
-    # State capital coordinates and distances from major hubs
-    STATES = {
-        "Kano":    {"zone": "North West",    "lat": 12.00, "lng": 8.52,  "hub": True},
-        "Kaduna":  {"zone": "North West",    "lat": 10.52, "lng": 7.44,  "hub": False},
-        "Plateau": {"zone": "North Central", "lat": 9.93,  "lng": 8.89,  "hub": False},
-        "Kogi":    {"zone": "North Central", "lat": 7.80,  "lng": 6.74,  "hub": False},
-        "Adamawa": {"zone": "North East",    "lat": 9.33,  "lng": 12.39, "hub": False},
-        "Borno":   {"zone": "North East",    "lat": 11.85, "lng": 13.16, "hub": False},
-        "Oyo":     {"zone": "South West",    "lat": 7.85,  "lng": 3.93,  "hub": False},
-        "Lagos":   {"zone": "South West",    "lat": 6.52,  "lng": 3.38,  "hub": True},
-        "Anambra": {"zone": "South East",    "lat": 6.21,  "lng": 7.07,  "hub": False},
-        "Imo":     {"zone": "South East",    "lat": 5.49,  "lng": 7.03,  "hub": False},
-        "Rivers":  {"zone": "South South",   "lat": 4.82,  "lng": 7.03,  "hub": True},
-        "Delta":   {"zone": "South South",   "lat": 5.70,  "lng": 5.95,  "hub": False},
-    }
+    from pipeline.routes_table import STATES, road_distance
 
-    # Road distances (km) between state pairs - from FMWORKS Nigeria road atlas
-    DISTANCES = {
-        ("Kano",    "Kaduna"):  185,
-        ("Kano",    "Plateau"): 420,
-        ("Kano",    "Kogi"):    560,
-        ("Kano",    "Adamawa"): 680,
-        ("Kano",    "Borno"):   580,
-        ("Kano",    "Oyo"):     870,
-        ("Kano",    "Lagos"):   1050,
-        ("Kano",    "Anambra"): 890,
-        ("Kano",    "Imo"):     950,
-        ("Kano",    "Rivers"):  1100,
-        ("Kano",    "Delta"):   950,
-        ("Kaduna",  "Plateau"): 235,
-        ("Kaduna",  "Kogi"):    375,
-        ("Kaduna",  "Lagos"):   865,
-        ("Kaduna",  "Rivers"):  915,
-        ("Plateau", "Kogi"):    340,
-        ("Plateau", "Lagos"):   750,
-        ("Plateau", "Rivers"):  780,
-        ("Kogi",    "Lagos"):   490,
-        ("Kogi",    "Anambra"): 310,
-        ("Kogi",    "Rivers"):  590,
-        ("Adamawa", "Borno"):   410,
-        ("Adamawa", "Lagos"):   1150,
-        ("Borno",   "Lagos"):   1380,
-        ("Oyo",     "Lagos"):   130,
-        ("Oyo",     "Rivers"):  590,
-        ("Lagos",   "Anambra"): 530,
-        ("Lagos",   "Imo"):     590,
-        ("Lagos",   "Rivers"):  650,
-        ("Lagos",   "Delta"):   500,
-        ("Anambra", "Imo"):     90,
-        ("Anambra", "Rivers"):  180,
-        ("Anambra", "Delta"):   220,
-        ("Imo",     "Rivers"):  130,
-        ("Rivers",  "Delta"):   160,
-    }
-
-    FREIGHT_RATE = 12.0  # NGN per kg per 100km
-
-    # Build complete route table (both directions)
     routes = []
     all_states = list(STATES.keys())
     for i, origin in enumerate(all_states):
         for dest in all_states[i+1:]:
-            key1 = (origin, dest)
-            key2 = (dest, origin)
-            dist = DISTANCES.get(key1) or DISTANCES.get(key2)
-            if not dist:
-                # Estimate via Kano hub if direct not available
-                d1 = DISTANCES.get(("Kano", origin)) or DISTANCES.get((origin, "Kano")) or 500
-                d2 = DISTANCES.get(("Kano", dest))   or DISTANCES.get((dest, "Kano"))   or 500
-                dist = d1 + d2
-                method = "estimated_via_hub"
-            else:
-                method = "direct"
-
-            freight_per_kg = round(FREIGHT_RATE * dist / 100, 2)
-
+            dist, method = road_distance(origin, dest)
+            freight_per_kg = round(FREIGHT_NGN_PER_KG_PER_100KM * dist / 100, 2)
             routes.append({
                 "origin":           origin,
                 "origin_zone":      STATES[origin]["zone"],
@@ -1564,9 +1530,9 @@ def route_distances():
             })
 
     return {
-        "freight_rate_basis": "NGN 12 per kg per 100km (diesel haulage, July 2026)",
-        "note":               "Distances are road km between state capitals. "
-                              "Actual routes may vary by commodity type and season.",
+        "freight_rate_basis": FREIGHT_LABEL,
+        "note":               "Distances are road km between state capitals; pairs not in the table "
+                              "are estimated through Kano (method). Actual routes may vary.",
         "total_routes":       len(routes),
         "states":             STATES,
         "routes":             routes,
@@ -1598,25 +1564,42 @@ def route_detail(origin: str, destination: str):
                    f"Available states: {list(all_routes['states'].keys())}"
         )
 
-    # Get arbitrage data and filter to this route
+    # Margin per commodity on THIS route, from the two states' prices. It used
+    # to list any commodity whose best trade merely touched one of the two
+    # states, with that other trade's margin: Kano-Kaduna showed ginger
+    # "viable" on the Kaduna-to-Lagos margin (audit 12 Dec 2026, P2). Only
+    # states whose price gap to the national price is measured are used.
+    viable_on_route, not_compared = [], []
     try:
-        intel, _ = load_latest_intelligence()
-        arb_data  = intel.get("arbitrage", {})
-        viable_on_route = []
-        for commodity, arb in arb_data.items():
-            src = arb.get("source_state", "")
-            dst = arb.get("destination_state", "")
-            # Check if this route is relevant (either direction)
-            route_states = {origin.title(), destination.title()}
-            arb_states   = {src.split(" (")[0], dst.split(" (")[0]}
-            if route_states & arb_states:  # any overlap
-                viable_on_route.append({
-                    "commodity":              commodity,
-                    "net_arbitrage_ngn_kg":   arb.get("net_arbitrage_ngn_kg", 0),
-                    "gross_arbitrage_ngn_kg": arb.get("gross_arbitrage_ngn_kg", 0),
-                    "route_freight_ngn_kg":   route["freight_ngn_per_kg"],
-                    "viable":                 arb.get("net_arbitrage_ngn_kg", 0) > 0,
-                })
+        zonal, _ = load_latest_zonal()
+        o_name, d_name = route["origin"], route["destination"]
+        state_data = {}
+        for zone_data in zonal.get("zones", {}).values():
+            for st, sd in zone_data.get("states", {}).items():
+                if st in (o_name, d_name):
+                    state_data[st] = sd
+        for commodity in COMMODITIES:
+            if commodity == "Eggs":
+                continue    # per crate: no per-kg freight basis
+            o = state_data.get(o_name, {}).get(commodity, {})
+            d = state_data.get(d_name, {}).get(commodity, {})
+            if not o.get("state_price") or not d.get("state_price"):
+                continue
+            if "estimated" in (o.get("factor_source", "estimated"), d.get("factor_source", "estimated")):
+                not_compared.append(commodity)
+                continue
+            cheap, dear = (o_name, d_name) if o["state_price"] <= d["state_price"] else (d_name, o_name)
+            gross = abs(d["state_price"] - o["state_price"]) / 1000
+            net = gross - route["freight_ngn_per_kg"]
+            viable_on_route.append({
+                "commodity":              commodity,
+                "buy_in":                 cheap,
+                "sell_in":                dear,
+                "gross_arbitrage_ngn_kg": round(gross, 2),
+                "route_freight_ngn_kg":   route["freight_ngn_per_kg"],
+                "net_arbitrage_ngn_kg":   round(net, 2),
+                "viable":                 net > 0,
+            })
         viable_on_route.sort(key=lambda x: x["net_arbitrage_ngn_kg"], reverse=True)
     except Exception:
         viable_on_route = []
@@ -1624,6 +1607,9 @@ def route_detail(origin: str, destination: str):
     return {
         "route":            route,
         "commodities_to_trade": viable_on_route,
+        "not_compared":     not_compared,
+        "not_compared_note": ("Prices in one or both states use an estimated gap to the national price, "
+                              "so no margin is shown."),
         "interpretation":   (
             f"Transporting goods from {route['origin']} to {route['destination']} "
             f"costs NGN {route['freight_ngn_per_kg']:.2f}/kg over {route['distance_km']}km."
@@ -2419,11 +2405,18 @@ def compare_commodities(
     }
 
 
+# First intelligence file on real 2025 base prices (build_fpi_base.py)
+FPI_SERIES_START = datetime(2026, 10, 16)
+
+
 @app.get("/history/fpi", tags=["Historical Data"])
 def fpi_history(days: int = Query(90, ge=1, le=3650, description="Days of FPI history")):
     """
     Historical Food Price Index series from saved intelligence files.
-    Returns daily FPI values for the requested period.
+    Returns daily FPI values for the requested period, from FPI_SERIES_START:
+    the index before 16 Oct 2026 used hand-typed base prices, so joining the
+    two showed a fall from 143.6 to 100.6 that was a method change, not a
+    price move (audit 12 Dec 2026, P3).
     """
     files = sorted(glob.glob(os.path.join(BASE_DIR, "outputs", "intelligence",
                                            "intelligence_*.json")))
@@ -2437,7 +2430,7 @@ def fpi_history(days: int = Query(90, ge=1, le=3650, description="Days of FPI hi
             file_date = datetime.strptime(date_str, "%Y-%m-%d")
         except Exception:
             continue
-        if file_date < cutoff:
+        if file_date < cutoff or file_date < FPI_SERIES_START:
             continue
         try:
             with open(f) as fh:
@@ -2450,7 +2443,11 @@ def fpi_history(days: int = Query(90, ge=1, le=3650, description="Days of FPI hi
 
     return {
         "base":        "2025=100",
-        "methodology": "Weighted basket of 17 commodities using NBS 2023/24 consumption weights",
+        "methodology": ("Weighted basket of 18 commodities against their real 2025 average prices; "
+                        "weights set by hand, guided by NBS 2023/24 household spending shares"),
+        "series_start": FPI_SERIES_START.strftime("%Y-%m-%d"),
+        "series_note": ("Starts 16 Oct 2026, when the index moved to real 2025 base prices; "
+                        "earlier values are not comparable."),
         "data_points": len(series),
         "series":      series,
         "latest":      series[-1] if series else None,
@@ -2800,32 +2797,32 @@ def platform_meta():
         },
         "shortage_surplus_methodology": {
             "price_signal":  (
-                "0-100. Measures current price vs reference price. "
-                "100 = well below reference (cheap/surplus). "
-                "0 = far above reference (expensive/shortage). "
-                "Formula: 100 - ((current_price/reference_price - 1) * 200), clamped 0-100."
+                "0-100. Latest real price vs the average of real prices in the last 3 months. "
+                "50 = at the average; higher = below it (surplus), lower = above it (shortage). "
+                "Formula: 50 - ((latest_real / average_3m - 1) * 200), clamped 0-100."
             ),
             "season_signal": (
-                "0-100. From Agrolinking season calendar. "
-                "100 = peak harvest month (prices historically lowest). "
-                "0 = peak lean season (prices historically highest). "
-                "Source: data/external/season_calendar.csv"
+                "0-100. From the Agrolinking crop calendar (main harvest months): 80 in a harvest "
+                "month, 20 in the lean months (June-August) before it, 50 otherwise and for "
+                "livestock, imported rice and wheat."
             ),
             "trend_signal":  (
-                "0-100. Based on day-on-day price movement direction. "
-                "100 = price falling strongly (surplus signal). "
-                "50 = flat/stable. "
-                "0 = price rising strongly (shortage signal). "
-                "Formula: 50 - (day_change_pct * 10), clamped 0-100."
+                "0-100. Change in real prices over about 4 weeks. 50 = flat; higher = falling "
+                "(surplus signal), lower = rising (shortage signal). "
+                "Formula: 50 - (change_pct * 5), clamped 0-100."
             ),
             "composite_score": (
                 "Weighted average: price_signal*0.40 + season_signal*0.30 + trend_signal*0.30. "
-                "0=severe shortage, 50=balanced, 100=strong surplus."
+                "0=severe shortage, 50=balanced, 100=strong surplus. Commodities without a real "
+                "price in the last 45 days are not scored."
             ),
         },
         "food_price_index_methodology": {
             "base_period":    "2025 average of real prices = 100",
-            "basket":         "18 commodities weighted by NBS 2023/24 household consumption share",
+            "basket":         ("18 commodities, mostly wholesale prices (beef, goat, dried fish and eggs "
+                               "are shop prices); weights set by hand, guided by NBS 2023/24 household "
+                               "spending shares"),
+            "history_starts": "2026-10-16 (move to real 2025 base prices)",
             "endpoint":       "/index/food",
             "history":        "/history/fpi",
             "top_weights": {
@@ -2847,8 +2844,12 @@ def forecast_factor_drivers(
     commodity: Optional[str] = Query(None, description="Filter by commodity e.g. Rice")
 ):
     """
-    Superseded by /drivers (real data, measured effects only, sources and
-    dates on every reading). Kept for existing frontend calls.
+    DEPRECATED - use /drivers (real data, measured effects only, sources and
+    dates on every reading). Kept, in the same shape, for existing frontend
+    calls; fixed 12 Dec 2026 (audit P9): the season now comes from the crop
+    calendar, fuel is the petrol price (there has been no separate diesel
+    price since Jan 2023), only export crops are called export commodities,
+    and the policy notes say they date from July 2026.
 
     Forecast factor drivers per commodity.
     Each factor rated High / Mid / Low with a direction signal.
@@ -2882,7 +2883,7 @@ def forecast_factor_drivers(
 
     # ── Factor 2: Fuel price signal ───────────────────────────────────────
     fuel_signal = "Mid"
-    fuel_note   = "Fuel prices stable"
+    fuel_note   = "No fuel price data"
     fuel_pct    = 0.0
     try:
         fuel_path = os.path.join(BASE_DIR, "data", "external", "fuel_prices.csv")
@@ -2890,8 +2891,9 @@ def forecast_factor_drivers(
             fuel_df = pd.read_csv(fuel_path, parse_dates=["date"])
             fuel_df = fuel_df.sort_values("date")
             # Auto-detect column name
+            # Petrol: the diesel column has copied petrol since Jan 2023 (no WFP diesel)
             price_col = next(
-                (c for c in ["fuel_diesel_ngn_litre","price","diesel","fuel_price"]
+                (c for c in ["fuel_petrol_ngn_litre","fuel_diesel_ngn_litre","price","fuel_price"]
                  if c in fuel_df.columns), fuel_df.columns[1]
             )
             latest_fuel = fuel_df[price_col].iloc[-1]
@@ -2899,13 +2901,13 @@ def forecast_factor_drivers(
             fuel_pct    = (latest_fuel - avg_3m_fuel) / avg_3m_fuel * 100
             if fuel_pct > 10:
                 fuel_signal = "High"
-                fuel_note   = f"Fuel {fuel_pct:+.1f}% above 3-month avg — transport costs elevated"
+                fuel_note   = f"Petrol {fuel_pct:+.1f}% vs 3-month avg — transport costs elevated"
             elif fuel_pct < -5:
                 fuel_signal = "Low"
-                fuel_note   = f"Fuel {fuel_pct:+.1f}% below 3-month avg — transport costs easing"
+                fuel_note   = f"Petrol {fuel_pct:+.1f}% vs 3-month avg — transport costs easing"
             else:
                 fuel_signal = "Mid"
-                fuel_note   = f"Fuel {fuel_pct:+.1f}% vs 3-month avg — transport costs stable"
+                fuel_note   = f"Petrol {fuel_pct:+.1f}% vs 3-month avg — transport costs about steady"
     except Exception:
         pass
 
@@ -2940,27 +2942,17 @@ def forecast_factor_drivers(
     except Exception:
         pass
 
-    # ── Seasonality scores (built-in) ─────────────────────────────────────
-    SEASONALITY = {
-        "Maize (white)":  {1:35,2:30,3:40,4:55,5:65,6:75,7:80,8:85,9:90,10:75,11:55,12:40},
-        "Maize (yellow)": {1:35,2:30,3:40,4:55,5:65,6:75,7:80,8:85,9:90,10:75,11:55,12:40},
-        "Sorghum":        {1:55,2:45,3:40,4:35,5:30,6:35,7:40,8:50,9:70,10:85,11:80,12:65},
-        "Rice (local)":   {1:45,2:40,3:35,4:40,5:50,6:60,7:65,8:70,9:80,10:85,11:75,12:55},
-        "Rice (foreign)": {1:45,2:40,3:35,4:40,5:50,6:60,7:65,8:70,9:80,10:85,11:75,12:55},
-        "Wheat":          {1:70,2:75,3:80,4:85,5:70,6:55,7:45,8:40,9:35,10:40,11:55,12:65},
-        "Beans (white)":  {1:50,2:45,3:40,4:50,5:60,6:70,7:75,8:80,9:85,10:80,11:65,12:55},
-        "Beans (red)":    {1:50,2:45,3:40,4:50,5:60,6:70,7:75,8:80,9:85,10:80,11:65,12:55},
-        "Soybeans":       {1:55,2:50,3:45,4:40,5:45,6:55,7:65,8:75,9:85,10:90,11:75,12:60},
-        "Ginger":         {1:60,2:55,3:50,4:45,5:40,6:35,7:30,8:35,9:45,10:65,11:75,12:70},
-        "Hibiscus":       {1:65,2:60,3:55,4:50,5:45,6:35,7:30,8:35,9:45,10:60,11:75,12:70},
-        "Sesame":         {1:50,2:45,3:40,4:35,5:40,6:50,7:60,8:70,9:85,10:90,11:75,12:60},
-        "Cocoa":          {1:45,2:40,3:35,4:30,5:35,6:45,7:55,8:65,9:75,10:85,11:90,12:70},
-        "Cashew Nuts":    {1:30,2:35,3:50,4:80,5:90,6:85,7:70,8:55,9:45,10:35,11:30,12:30},
-        "Meat (beef)":    {1:55,2:50,3:55,4:60,5:55,6:50,7:45,8:50,9:55,10:60,11:65,12:60},
-        "Meat (goat)":    {1:55,2:50,3:55,4:60,5:55,6:50,7:45,8:50,9:55,10:60,11:65,12:60},
-        "Fish (dried)":   {1:60,2:65,3:70,4:65,5:55,6:45,7:40,8:45,9:50,10:60,11:65,12:62},
-        "Eggs":           {1:55,2:50,3:55,4:60,5:65,6:60,7:55,8:55,9:55,10:60,11:65,12:60},
-    }
+    # ── Season: the crop calendar, as the shortage/surplus score uses ─────
+    def season_score_of(comm):
+        months_h = HARVEST_MONTHS.get(comm)
+        if not months_h:
+            return 50
+        return 80 if current_month in months_h else 20 if current_month in LEAN_MONTHS else 50
+
+    try:
+        groups = {c: e.get("group") for c, e in load_latest_drivers().get("commodities", {}).items()}
+    except Exception:
+        groups = {}
 
     # ── Policy signals (rule-based, July 2026) ────────────────────────────
     POLICY_SIGNALS = {
@@ -2992,7 +2984,7 @@ def forecast_factor_drivers(
     }
 
     # ── Build per-commodity factor drivers ────────────────────────────────
-    COMMODITIES_LIST = list(SEASONALITY.keys())
+    COMMODITIES_LIST = list(COMMODITIES)
 
     def get_rating(score_or_pct, high_threshold, low_threshold, invert=False):
         """Convert a numeric score to High/Mid/Low rating."""
@@ -3008,16 +3000,19 @@ def forecast_factor_drivers(
     result = {}
     for comm in COMMODITIES_LIST:
         # Factor 1: Rainfall & Season
-        season_score = SEASONALITY.get(comm, {}).get(current_month, 50)
-        if season_score < 35:
+        season_score = season_score_of(comm)
+        if comm not in HARVEST_MONTHS:
+            rain_rating = "Mid"
+            rain_note   = "No crop season used for this commodity"
+        elif season_score < 35:
             rain_rating = "High"
-            rain_note   = f"Lean season ({months[current_month]}) — low supply, potential drought stress"
+            rain_note   = f"Lean months ({months[current_month]}) before the harvest — stocks run low"
         elif season_score > 65:
             rain_rating = "Low"
-            rain_note   = f"Harvest season ({months[current_month]}) — good supply availability"
+            rain_note   = f"Main harvest month ({months[current_month]}) — more of the crop reaches markets"
         else:
             rain_rating = "Mid"
-            rain_note   = f"Transitional season ({months[current_month]}) — mixed supply signals"
+            rain_note   = f"Between harvest and lean season ({months[current_month]})"
 
         # Factor 2: Fuel (same for all, transport cost is universal)
         comm_fuel_signal = fuel_signal
@@ -3032,23 +3027,31 @@ def forecast_factor_drivers(
                 comm_fx_note = f"Import cost reducing — {fx_note}"
             else:
                 comm_fx_note = f"Import parity stable — {fx_note}"
-        else:
-            # Export commodities benefit from weak NGN (higher export earnings)
+        elif groups.get(comm) == "export crop":
+            # Sold abroad in dollars: a weaker naira raises the local price
             if fx_pct > 5:
-                comm_fx_signal = "Low"    # weak NGN = good for exporters
-                comm_fx_note   = f"Weak NGN boosts export competitiveness — price support likely"
+                comm_fx_signal = "High"
+                comm_fx_note   = f"Export crop — {fx_note}: dollar sales are worth more in naira"
             elif fx_pct < -5:
-                comm_fx_signal = "Mid"
-                comm_fx_note   = f"Stronger NGN reduces export incentive slightly"
-            else:
                 comm_fx_signal = "Low"
-                comm_fx_note   = "Export commodity — FX impact minimal at domestic level"
+                comm_fx_note   = f"Export crop — {fx_note}: dollar sales are worth less in naira"
+            else:
+                comm_fx_signal = "Mid"
+                comm_fx_note   = f"Export crop — {fx_note}"
+        else:
+            # Maize, beans, sorghum, local rice, livestock, eggs: grown and sold
+            # at home. They used to be called "Export commodity" (audit P9).
+            comm_fx_signal = "Low"
+            comm_fx_note   = "Domestic commodity — the exchange rate acts only indirectly (inputs, fuel)"
 
         # Factor 4: Harvest Supply from shortage_surplus scores
         supply_data   = shortage_scores.get(comm, {})
         supply_score  = supply_data.get("score", 50)
-        supply_label  = supply_data.get("label", "Balanced")
-        if supply_score < 35:
+        supply_label  = supply_data.get("label", "Not scored")
+        if not supply_data:
+            supply_rating = "Mid"
+            supply_note   = "Not scored: no real price in the last 45 days"
+        elif supply_score < 35:
             supply_rating = "High"
             supply_note   = f"Tight supply ({supply_label}, score={supply_score:.0f}) — upward price pressure"
         elif supply_score > 65:
@@ -3060,6 +3063,7 @@ def forecast_factor_drivers(
 
         # Factor 5: Policy & Tariffs
         policy_rating, policy_note = POLICY_SIGNALS.get(comm, ("Low", "Minimal policy impact"))
+        policy_note = f"{policy_note} (as typed July 2026; not reviewed since)"
 
         # Overall pressure score (how many factors are High)
         ratings = [rain_rating, comm_fuel_signal, comm_fx_signal, supply_rating, policy_rating]
@@ -3123,18 +3127,23 @@ def forecast_factor_drivers(
                 detail=f"Commodity '{commodity}' not found. Available: {list(result.keys())}")
         return {
             "as_of":     run_date.strftime("%Y-%m-%d"),
+            "deprecated": True,
+            "use_instead": f"/drivers/{key}",
             "commodity": key,
             **result[key],
         }
 
     return {
         "as_of":       run_date.strftime("%Y-%m-%d"),
+        "deprecated":  True,
+        "use_instead": "/drivers",
         "methodology": {
-            "rainfall_season":  "Based on Nigerian agricultural season calendar. High=lean season, Low=harvest season.",
-            "fuel_transport":   "Based on fuel_prices.csv vs 3-month rolling average.",
-            "fx_import_parity": "Based on fx_rates.csv NGN/USD vs 3-month avg. Import-dependent commodities amplified.",
-            "harvest_supply":   "Based on shortage/surplus composite score from intelligence layer.",
-            "policy_tariffs":   "Rule-based scoring from known Nigerian trade policy as of July 2026.",
+            "rainfall_season":  "Agrolinking crop calendar (main harvest months). High=lean months, Low=harvest.",
+            "fuel_transport":   "Petrol price (WFP) vs its 3-month average; no separate diesel price since Jan 2023.",
+            "fx_import_parity": ("NGN/USD vs 3-month avg. Imported: weaker naira = upward pressure. Export crops: "
+                                 "weaker naira = upward pressure. Domestic: indirect only."),
+            "harvest_supply":   "Shortage/surplus score from real prices (/shortage-surplus).",
+            "policy_tariffs":   "Rule-based notes typed in July 2026; not reviewed since.",
         },
         "rating_scale": "High=upward price pressure, Mid=neutral, Low=downward pressure",
         "commodities":  result,
