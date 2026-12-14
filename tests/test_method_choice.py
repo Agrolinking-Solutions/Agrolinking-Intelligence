@@ -37,9 +37,10 @@ def test_price_holds_unless_approved(monkeypatch):
         sel.published_method("Sesame")
 
 
-def test_nothing_is_approved_yet():
+def test_only_reviewed_methods_are_switched_on():
     from config.settings import MOVING_METHODS
-    assert MOVING_METHODS == {}, "a moving method is switched on only after John's review"
+    approved = {"Meat (beef)": "infl@0.5", "Meat (goat)": "infl@0.5", "Eggs": "infl@0.5"}   # John, 14 Dec 2026
+    assert MOVING_METHODS == approved, "a moving method is switched on only after John's review"
 
 
 def rising_pairs(weekly_growth=0.01):

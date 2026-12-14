@@ -125,7 +125,7 @@ All additions; nothing existing was removed or renamed.
 | `day_change_note` | /commodities | text or `null` | Tooltip for a revision, e.g. "the real price the last update was built from (N1,352,040, week of 2026-10-19) has been withdrawn". |
 | `validation.status` | /forecasts/latest, /forecasts/{c} | `"validated"`, `"unchecked"` | For `"unchecked"`, `within_target` is `null`: show "Not checked - no recent real price", not "No". `validation.note` says how old the newest real price is. Also `validation_status` on /commodities. |
 | `fair_test` | /accuracy, per commodity | `1_month` ... `6_months`, `price_holds_1_month`, `in_range_pct_1_month`, `test_points_1_month`, `verdict`, `issues` | The honest accuracy figure (weekly replay of history as forecasts are really made). Quote this rather than `backtest`. `fair_test_summary` / `fair_test_updated` sit at the top level. |
-| `in_range_pct`, `ranges_scored`, `price_holds_pct`, `direction_scored` | /accuracy `live` blocks | numbers | How often the real price fell inside the range we showed (aim 80%). `direction_hit_pct` now counts only forecasts that called a move, so it is `null` while every forecast is "price holds". |
+| `in_range_pct`, `ranges_scored`, `price_holds_pct`, `direction_scored` | /accuracy `live` blocks | numbers | How often the real price fell inside the range we showed (aim 80%). `direction_hit_pct` now counts only forecasts that called a move, so it is `null` for commodities whose forecast is "price holds". |
 
 ### Field added 5 Nov 2026
 
@@ -176,7 +176,7 @@ Second batch (the goal is now 95% at **1 week and 1 month**; every test forecast
 | `last_known_date`, `last_known_price` | /forecasts* | the Monday of this week and the forecast's value then | today (the run date) and today's price on the forecast line, the same as `today_price` |
 | horizon `dates`, `forecast_end.date` | /forecasts* | counted from that Monday: on Saturday 12 Dec "daily" was 8 Dec, "weekly" 14 Dec, "monthly" 6 Jan | counted from today: "daily" is tomorrow, "weekly" today + 7 days, "monthly" + 30, "3_months" + 90, "6_months" + 180 |
 | `pct_change_from_today` | /forecasts* | change from that Monday's value | change from today's price |
-| `forecast_basis`, `method` (/accuracy) | /forecasts*, /accuracy | sloped lines for most commodities | "Price holds at the latest real price" / `naive` for all 18: no tested method beat holding the price on later prices (audit F3). Lines are flat; show the range band prominently, it is the forecast's message. A method comes back for a commodity only after John's review. |
+| `forecast_basis`, `method` (/accuracy) | /forecasts*, /accuracy | sloped lines for most commodities | "Price holds at the latest real price" / `naive` for 15 of 18: no tested method beat holding the price on later prices (audit F3). Their lines are flat; show the range band prominently, it is the forecast's message. Beef, goat and eggs keep "Rises with food inflation" / `infl@0.5` (half of food inflation, about +0.7% a month), approved by John on 14 Dec 2026. Any other method comes back only after his review. |
 
 Nothing to change in the page if it reads these fields; a page that labels the first forecast point "today" should label it "tomorrow".
 

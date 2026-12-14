@@ -143,7 +143,15 @@ PUBLICATION_LAG_DAYS = {"Agricome": 14, "WFP": 28, "WFP_provisional": 0, "FEWS_N
 # old rules as a "challenger" and flags a commodity where they beat holding
 # the price by CHALLENGER_MARGIN points at 1 week and 1 month on later data.
 # A method goes in here only after John has reviewed that. {commodity: method}
-MOVING_METHODS = {}
+# Beef, goat, eggs (approved 14 Dec 2026): half of food inflation. In the fair
+# test since 2016 it beat holding the price by 0.5-0.7 points at 1 week and
+# 1 month for these retail series (eggs 1 month 95.4 vs 94.7%); over the last
+# 2 years the two were level or price holds was slightly ahead.
+MOVING_METHODS = {
+    "Meat (beef)": "infl@0.5",
+    "Meat (goat)": "infl@0.5",
+    "Eggs":        "infl@0.5",
+}
 CHALLENGER_MARGIN = 0.5
 # Websites a dedicated daily reader already covers, so the web search neither
 # uses them nor has its copies promoted or cross-checked. A web copy skipped
