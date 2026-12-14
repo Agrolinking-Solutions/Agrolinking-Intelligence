@@ -26,12 +26,13 @@ def load(path, name):
     return mod
 
 
-def test_price_holds_unless_approved(monkeypatch):
+def test_published_line_unless_approved(monkeypatch):
     sel = load("pipeline/13_select_forecaster.py", "sel")
-    assert sel.published_method("Beans (white)") == "naive"
+    assert sel.published_method("Beans (white)") == "trend+season"
+    assert sel.published_method("Eggs") == "infl+season"
     monkeypatch.setattr(sel, "MOVING_METHODS", {"Beans (white)": "infl@0.5"})
     assert sel.published_method("Beans (white)") == "infl@0.5"
-    assert sel.published_method("Sesame") == "naive"
+    assert sel.published_method("Sesame") == "trend+season"
     monkeypatch.setattr(sel, "MOVING_METHODS", {"Sesame": "magic"})
     with pytest.raises(ValueError):
         sel.published_method("Sesame")
@@ -39,7 +40,8 @@ def test_price_holds_unless_approved(monkeypatch):
 
 def test_only_reviewed_methods_are_switched_on():
     from config.settings import MOVING_METHODS
-    approved = {"Meat (beef)": "infl@0.5", "Meat (goat)": "infl@0.5", "Eggs": "infl@0.5"}   # John, 14 Dec 2026
+    approved = {"Meat (beef)": "infl+season", "Meat (goat)": "infl+season", "Eggs": "infl+season",
+                "Fish (dried)": "infl+season"}                  # shop prices: inflation + season, 14 Dec 2026
     assert MOVING_METHODS == approved, "a moving method is switched on only after John's review"
 
 
@@ -53,7 +55,7 @@ def rising_pairs(weekly_growth=0.01):
             held = actual / (1 + weekly_growth) ** h
             row = {"commodity": "X", "target": t, "h": h, "origin": t - pd.Timedelta(weeks=h), "actual": actual,
                    "naive_leaky": held, "start_was_filled": False, "real_age_weeks": 0.0}
-            row.update({f"p_{m}": held for m in audit.CANDIDATES})
+            row.update({f"p_{m}": held for m in audit.CANDIDATES + audit.SHAPE_METHODS})
             row["p_infl@1.0"] = actual
             rows.append(row)
     return audit, pd.DataFrame(rows)
@@ -62,8 +64,8 @@ def rising_pairs(weekly_growth=0.01):
 def test_fair_test_scores_what_is_published_and_flags_a_better_challenger():
     audit, pairs = rising_pairs()
     d = audit.nested(pairs, audit.PUBLISHED)
-    assert set(d["method"]) == {"naive"}
-    assert (d["pred"] == d["p_naive"]).all()
+    assert set(d["method"]) == {"trend+season"}         # config PUBLISHED_METHOD
+    assert (d["pred"] == d["p_trend+season"]).all()
     ch = audit.challenger(pairs, d)
     assert ch["ahead"] is True and ch["4w"] > ch["published_4w"] + 0.5
     assert "infl@1.0" in ch["methods_used"]

@@ -15,10 +15,12 @@ Output: outputs/backtest/model_selection.json — read by 05_forecast.py.
   { commodity: { method, accuracy_1w, accuracy_4w, accuracy_8w, naive_accuracy_1w,
                  naive_accuracy_4w, direction_hit_4w, n_1w, n_4w, mape_4w, mape_8w, updated } }
 
-PUBLISHED METHOD (from Dec 2026): "naive" - the latest real price held -
-unless config MOVING_METHODS names an approved method for the commodity
-(audit F3: replayed fairly, the rules below lost to holding the price at
-every horizon). The rules below still run and their pick is written as
+PUBLISHED METHOD (from 14 Dec 2026): config PUBLISHED_METHOD ("trend+season",
+drift_models.SHAPE_METHODS: recent trend for up to 3 months + half the usual
+seasonal pattern) unless config MOVING_METHODS names another approved method
+(shop prices: "infl+season"). 12-14 Dec: "naive", the latest real price held
+(audit F3: replayed fairly, the per-commodity rules below lost to holding the
+price at every horizon). The rules below still run and their pick is written as
 "challenger" (scored on the same data it was picked on, so not a reason to
 switch by itself); the weekly fair test is what tests it on later data.
 
@@ -43,8 +45,9 @@ import pandas as pd
 from loguru import logger
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from config.settings import PATHS, COMMODITIES, SCORED_SOURCES, MOVING_METHODS
-from pipeline.drift_models import CANDIDATES, point_forecasts, arrival_dates, known_at
+from config.settings import PATHS, COMMODITIES, SCORED_SOURCES, MOVING_METHODS, PUBLISHED_METHOD
+from pipeline.drift_models import (CANDIDATES, SHAPE_METHODS, point_forecasts, arrival_dates, known_at,
+                                   seasonal_pattern)
 
 logger.remove()
 logger.add(sys.stdout,
@@ -126,9 +129,9 @@ def score_commodity(commodity):
                 continue
             last = float(hist["price_ngn_mt"].iloc[-1])
             last_date = hist["date"].iloc[-1]
-            preds = point_forecasts(hist, last, last_date, t["date"])
+            preds = point_forecasts(hist, last, last_date, t["date"], commodity=commodity)
             age = (o - last_real).days / 7.0
-            for m in CANDIDATES:
+            for m in CANDIDATES + SHAPE_METHODS:
                 rows.append({"method": m, "h": h, "actual": float(t["price_ngn_mt"]),
                              "pred": float(preds[m]), "origin": last, "age_weeks": age,
                              "target_date": t["date"]})
@@ -228,11 +231,19 @@ def choose_long(summ, short):
 
 
 def published_method(commodity):
-    """"naive" unless John approved a moving method for it (config MOVING_METHODS)."""
-    m = MOVING_METHODS.get(commodity, "naive")
-    if m not in CANDIDATES:
-        raise ValueError(f"MOVING_METHODS[{commodity!r}] = {m!r} is not one of {CANDIDATES}")
+    """config PUBLISHED_METHOD unless John approved another for it (config MOVING_METHODS)."""
+    m = MOVING_METHODS.get(commodity, PUBLISHED_METHOD)
+    if m not in CANDIDATES + SHAPE_METHODS:
+        raise ValueError(f"method for {commodity!r} = {m!r} is not one of {CANDIDATES + SHAPE_METHODS}")
     return m
+
+
+def pattern_source(commodity):
+    """"own", "eu", "calendar" (an estimate) or None: the seasonal part of today's line."""
+    path = os.path.join(FEATURES_DIR, f"features_{safe_name(commodity)}.csv")
+    df = pd.read_csv(path, parse_dates=["date"]).sort_values("date")
+    df = df[[c for c in ("date", "price_ngn_mt", "data_source") if c in df.columns]]
+    return seasonal_pattern(df, commodity)[1]
 
 
 def run_selection():
@@ -248,12 +259,13 @@ def run_selection():
             logger.info(f"  {c}: no real observations, skipped")
             continue
         summ = summarise(res)
+        old_rules = summ[summ.method.isin(CANDIDATES)]       # the challenger chooses among these only
         n4 = int(summ[(summ.method == "naive") & (summ.h == 4)].n.sum())
         normal = res[res["age_weeks"] <= GAP_WEEKS]
-        summ_choice = summarise(normal) if len(normal) else summ
+        summ_choice = summarise(normal[normal.method.isin(CANDIDATES)]) if len(normal) else old_rules
         if (summ_choice[(summ_choice.method == "naive") & (summ_choice.h == 4)].n.sum() < MIN_TARGETS
                 or not set(HORIZONS) <= set(summ_choice.h)):
-            summ_choice = summ
+            summ_choice = old_rules
         if n4 < MIN_TARGETS:
             logger.warning(f"  {c}: only {n4} real targets — keeping naive, low confidence")
             best, scores, tie_break = "naive", {}, False
@@ -295,6 +307,8 @@ def run_selection():
                                      for h in REPORT_HORIZONS},
             "tie_break": tie_break,
             "challenger": challenger,
+            # where the line's ups and downs come from (drift_models.seasonal_pattern)
+            "pattern_source": pattern_source(c) if best in SHAPE_METHODS else None,
             "updated": today,
         }
         last_real = res["target_date"].max()

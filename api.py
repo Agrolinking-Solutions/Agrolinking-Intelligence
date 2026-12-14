@@ -58,6 +58,11 @@ except ImportError:
 import db
 from config.settings import COMMODITIES, DIRECTION_FLAT_PCT, FREIGHT_LABEL, FREIGHT_NGN_PER_KG_PER_100KM, HARVEST_MONTHS, LEAN_MONTHS
 from pipeline.state_factors import load_factors, zone_defaults, factor_for, MEASURED
+from pipeline.outlook import outlook as curve_outlook
+
+# drift_models.PATTERN_SOURCE_WORDS (not imported: it pulls in the forecasting code)
+PATTERN_WORDS = {"own": "its own real prices", "eu": "EU import prices from Nigeria (Eurostat)",
+                 "calendar": "the crop calendar (estimated)"}
 
 # ── Path configuration ─────────────────────────────────────────────────────
 BASE_DIR       = os.path.dirname(os.path.abspath(__file__))
@@ -235,7 +240,20 @@ FORECAST_BASIS = {
     "mix": "Half the recent price trend, half food inflation",
     "season": "Follows the usual seasonal pattern",
     "season+infl": "Usual seasonal pattern plus food inflation",
+    # published from 14 Dec 2026 (pipeline/drift_models.py SHAPE_METHODS)
+    "trend+season": "Recent price trend, then the usual seasonal rises and falls",
+    "infl+season": "Rises with food inflation, with the usual seasonal rises and falls",
 }
+
+
+def forecast_outlook(data: dict):
+    """Rising/falling phases, expected high and low of the published curve (pipeline/outlook.py)."""
+    champ = data.get("champion") or {}
+    src = champ.get("pattern_source")
+    try:
+        return curve_outlook(data, PATTERN_WORDS.get(src))
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None
 
 
 def forecast_basis(data: dict):
@@ -666,6 +684,7 @@ def latest_forecast(
                 "today_price":      today_price,
                 "today_date":       today_date,
                 "forecast_basis":   forecast_basis(data),
+                "outlook":          forecast_outlook(data),
                 "validation":       {
                     "reference_price":  vld.get("reference_price", 0),
                     "error_before_pct": vld.get("error_pct_before", 0),
@@ -745,6 +764,8 @@ def commodity_forecast(commodity: str):
         "today_date":             today_date,
         "currency":         "NGN",
         "forecast_basis":   forecast_basis(data),
+        # rising/falling phases with dates, expected high and low (Dec 2026)
+        "outlook":          forecast_outlook(data),
         "models_used":      data.get("models_used", []),
         "weights":          data.get("weights", {}),
         "validation":       {
@@ -2451,6 +2472,80 @@ def fpi_history(days: int = Query(90, ge=1, le=3650, description="Days of FPI hi
         "data_points": len(series),
         "series":      series,
         "latest":      series[-1] if series else None,
+    }
+
+
+@app.get("/history/{commodity}/candles", tags=["Historical Data"])
+def commodity_candles(
+    commodity: str,
+    period: str = Query("week", description="week or month: the time each candle covers"),
+    days: int = Query(365, ge=7, le=3650, description="Number of days back (default 365)"),
+    state: Optional[str] = Query(None, description="One state's prices, e.g. Lagos (national x that state's price gap)"),
+):
+    """
+    Price candles (open, high, low, close) built ONLY from observed prices:
+    real partner prices, WFP's provisional month and cross-checked web prices.
+    No estimate, filled-in or model price goes into a candle.
+
+    - A period with no observed price has no candle (a gap, not a made-up one).
+    - open = the previous candle's close, as on a market chart, so each candle
+      shows the move from the last observed price to this period's prices
+      (gap_before is true when periods with no price lie in between). The
+      first candle opens at its first price. high/low = the highest/lowest of
+      the open and this period's prices; n_obs says how many prices it has.
+    - Each candle uses one source - the one with most prices that period -
+      so two sources at different price levels can't draw a fake high or low.
+
+    How often prices are observed differs by commodity: Agricome's crops have
+    about one a week, WFP's commodities one a month, so ask period=month for
+    beans, rice, meat, fish and eggs.
+    """
+    import pandas as pd
+    key = next((c for c in COMMODITIES if c.lower() == commodity.lower()), None)
+    if not key:
+        raise HTTPException(status_code=404, detail=f"Commodity '{commodity}' not found. Available: {COMMODITIES}")
+    if period not in ("week", "month"):
+        raise HTTPException(status_code=400, detail="period must be week or month")
+    factor, basis = 1.0, "national"
+    if state:
+        found = factor_for(state, key)
+        if found is None:
+            raise HTTPException(status_code=404, detail=f"State '{state}' not found. Available: {sorted(zone_defaults())}")
+        factor, basis = found[0], price_basis(found[1])
+        state = next(s for s in zone_defaults() if s.lower() == state.lower())
+    end = datetime.now()
+    sub = load_master_history(commodities=[key], start=end - timedelta(days=days), end=end)
+    sub = sub[sub["data_source"].map(source_category).isin(OBSERVED) & (sub["price_ngn_mt"] > 0)]
+    sub = sub.sort_values("date")
+    candles = []
+    if len(sub):
+        sub = sub.assign(bucket=sub["date"].dt.to_period("W-SUN" if period == "week" else "M"))
+        prev_close, prev_bucket = None, None
+        for b, g in sub.groupby("bucket"):
+            src = g["data_source"].value_counts().idxmax()
+            g = g[g["data_source"] == src]
+            p = g["price_ngn_mt"] * factor
+            o = float(p.iloc[0]) if prev_close is None else prev_close
+            cl = float(p.iloc[-1])
+            candles.append({
+                "period_start": str(b.start_time.date()), "period_end": str(b.end_time.date()),
+                "open": round(o, 0), "high": round(max(o, float(p.max())), 0),
+                "low": round(min(o, float(p.min())), 0), "close": round(cl, 0),
+                "direction": "up" if cl > o else "down" if cl < o else "flat",
+                "gap_before": bool(prev_bucket is not None and (b - prev_bucket).n > 1),
+                "n_obs": int(len(p)), "first_date": str(g["date"].iloc[0].date()),
+                "last_date": str(g["date"].iloc[-1].date()),
+                "source": SOURCE_DISPLAY.get(src) or SOURCE_INFO.get(src, {}).get("name", src),
+                "kind": source_category(src),
+                "change_pct": round((cl / o - 1) * 100, 2) if o else None,
+            })
+            prev_close, prev_bucket = cl, b
+    return {
+        "commodity": key, "location": state or "National", "price_basis": basis,
+        "price_basis_note": PRICE_BASIS_NOTE[basis], "period": period, "currency": "NGN", "unit": "NGN/MT",
+        "candles_count": len(candles),
+        "periods_without_prices_note": "Periods with no observed price have no candle.",
+        "candles": candles,
     }
 
 

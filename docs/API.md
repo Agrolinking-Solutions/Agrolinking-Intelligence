@@ -74,6 +74,7 @@ All responses are JSON. All prices in NGN/MT unless otherwise stated. CORS is cu
 | GET | /history/{commodity} | Historical price series from 2016. ?days=90 or ?from_date= |
 | GET | /history/compare | Multi-commodity comparison with indexed values |
 | GET | /history/fpi | Historical Food Price Index series, from 16 Oct 2026 (real 2025 base prices) |
+| GET | /history/{commodity}/candles | Price candles (open/high/low/close) from observed prices only. ?period=week or month, ?days=365, ?state= |
 | GET | /alerts/saved | List all saved price threshold alerts |
 | POST | /alerts/saved | Create a price threshold alert |
 | DELETE | /alerts/saved/{alert_id} | Delete a saved alert |
@@ -169,7 +170,7 @@ Second batch (the goal is now 95% at **1 week and 1 month**; every test forecast
 |---|---|---|---|
 | `forecast_basis` | /forecasts/latest, /forecasts/{c} | text or `null`: "Price holds at the latest real price", "Rises with food inflation", "Follows the recent price trend", "Half the recent price trend, half food inflation", "Follows the usual seasonal pattern", "Usual seasonal pattern plus food inflation"; a long-range blend adds "; after 3 months, moving to: ..." | A short label under the forecast chart, e.g. "Forecast basis: rises with food inflation". Most sloped lines are an inflation drift, not a call on that market, and the label says so. `null` when the forecast isn't from the live method. From 17 Nov, Sesame and Hibiscus use a sloped line when it is as accurate as a flat one ("Half the recent price trend, half food inflation"). |
 
-### Change from the first run after it is pushed (Dec 2026): forecast dates count from today; every line holds the latest real price
+### Change 12-14 Dec 2026: forecast dates count from today (the flat lines below were replaced on 14 Dec - next section)
 
 | Field | Where | Before | Now |
 |---|---|---|---|
@@ -179,6 +180,22 @@ Second batch (the goal is now 95% at **1 week and 1 month**; every test forecast
 | `forecast_basis`, `method` (/accuracy) | /forecasts*, /accuracy | sloped lines for most commodities | "Price holds at the latest real price" / `naive` for 15 of 18: no tested method beat holding the price on later prices (audit F3). Their lines are flat; show the range band prominently, it is the forecast's message. Beef, goat and eggs keep "Rises with food inflation" / `infl@0.5` (half of food inflation, about +0.7% a month), approved by John on 14 Dec 2026. Any other method comes back only after his review. |
 
 Nothing to change in the page if it reads these fields; a page that labels the first forecast point "today" should label it "tomorrow".
+
+### Change 14 Dec 2026: forecast lines rise and fall; new `outlook` field; history candles
+
+The flat lines of 12-14 Dec are replaced (John: a flat line gives no decision). Every forecast line now follows the recent real-price trend for up to 3 months plus the commodity's usual seasonal rises and falls; shop prices (beef, goat, eggs, dried fish) follow half of food inflation plus their seasonal pattern. In the fair test since 2016 this is more accurate than holding the price: 1 week 91.7% vs 91.4%, 1 month 89.2% vs 89.0%, 6 months 77.2% vs 76.6%. Week-to-week zig-zags are NOT forecast - nobody can know them, and drawing them would invent highs and lows; the range band shows how far prices usually stray.
+
+| Field | Where | Values | Show |
+|---|---|---|---|
+| `forecast_basis` | /forecasts/latest, /forecasts/{c} | "Recent price trend, then the usual seasonal rises and falls" (14 commodities) or "Rises with food inflation, with the usual seasonal rises and falls" (beef, goat, eggs, dried fish) | Label under the chart, as before. |
+| `outlook.overall_direction`, `overall_label`, `overall_change_pct` | same | "up" / "down" / "flat"; "Bullish (rising)" / "Bearish (falling)" / "Steady"; % change over 6 months | Headline badge, e.g. "6-month outlook: Bullish (+9.2%)". |
+| `outlook.now` | same | `{direction, label, until}` | "Rising until 3 Mar" next to today's price. |
+| `outlook.phases` | same | list of `{from, to, from_price, to_price, change_pct, direction, label}` covering today to 6 months | Colour the forecast line by phase (rising green, falling red, steady grey) and mark each turn. |
+| `outlook.expected_high`, `outlook.expected_low` | same | `{date, price, pct_from_today}` | Markers on the line: "Expected high: Aug, N1.05M". |
+| `outlook.pattern_from` | same | "its own real prices", "EU import prices from Nigeria (Eurostat)", "the crop calendar (estimated)" or `null` | Small print: "Seasonal pattern from ...". When it says "estimated" (hibiscus, soybeans) show it as an estimate. `null` = no seasonal pattern (wheat: trend only). |
+| `outlook.note` | same | text | Tooltip on the phases. |
+
+**GET /history/{commodity}/candles?period=week|month&days=365&state=** - market-style candles for the history part of the chart, built only from observed prices (real, WFP provisional, cross-checked web). Each candle: `period_start`, `period_end`, `open` (the previous candle's close, as on a market chart), `high`, `low`, `close`, `direction`, `change_pct`, `n_obs`, `gap_before` (periods with no price in between), `source`, `kind`. No candle where no price was observed - draw a gap, not a made-up candle. Use `period=week` for the Agricome crops, sorghum and white maize (about one price a week), `period=month` for beans, rice, meat, fish and eggs (WFP: one a month). Draw the forecast as the line + band from /forecasts/{c} after the last candle.
 
 ### GET /export-prices/{commodity} (new, 5 Nov 2026)
 

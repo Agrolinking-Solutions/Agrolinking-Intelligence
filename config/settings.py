@@ -133,24 +133,33 @@ PUBLICATION_LAG_DAYS = {"Agricome": 14, "WFP": 28, "WFP_provisional": 0, "FEWS_N
                         "AFEX": 5, "Agrolinking_primary": 7}
 
 # ── WHICH FORECAST METHOD IS PUBLISHED ──────────────────────────────────────
-# Every forecast holds the latest real price ("naive") unless a commodity is
-# listed here. Replaying the method choice fairly (chosen only from results
-# known at the time, scored on later prices, last 2 years, 18 commodities),
-# the old rules lost to holding the price at every horizon: 1 week 90.8 vs
-# 91.5%, 1 month 87.9 vs 88.8, 3 months 78.4 vs 81.0, 6 months 66.8 vs 73.4
-# (audit 12 Dec 2026, F3; John chose "price holds" the same day).
+# Since 14 Dec 2026 (John: a flat line gives no decision) every forecast is
+# PUBLISHED_METHOD - the recent real-price trend for up to 3 months plus half
+# the commodity's usual seasonal pattern, so it shows rises and falls (see
+# pipeline/drift_models.py SHAPE_METHODS) - unless a commodity is listed in
+# MOVING_METHODS. Before that (12-14 Dec) every forecast held the latest real
+# price ("naive"), because the old per-commodity method choice lost to it on
+# later prices at every horizon (audit 12 Dec 2026, F3): picking a method per
+# commodity from its own backtest chases noise, so the line is now one rule
+# for crops and one for shop (retail) prices.
+# Fair test since 2016, 16 commodities, 1 week / 1 month / 3 / 6 months:
+#   price holds (+ beef/goat/eggs inflation, 14 Dec)  91.4 / 89.0 / 82.7 / 76.6
+#   this                                              91.7 / 89.2 / 82.7 / 77.2
+#   (last 2 years: 91.8 / 88.8 / 80.9 / 72.4 -> 92.2 / 89.3 / 81.4 / 72.9)
 # The weekly fair test (scripts/research/forecast_audit.py) still replays the
-# old rules as a "challenger" and flags a commodity where they beat holding
-# the price by CHALLENGER_MARGIN points at 1 week and 1 month on later data.
-# A method goes in here only after John has reviewed that. {commodity: method}
-# Beef, goat, eggs (approved 14 Dec 2026): half of food inflation. In the fair
-# test since 2016 it beat holding the price by 0.5-0.7 points at 1 week and
-# 1 month for these retail series (eggs 1 month 95.4 vs 94.7%); over the last
-# 2 years the two were level or price holds was slightly ahead.
+# old rules as a "challenger" and flags a commodity where they beat the
+# published line by CHALLENGER_MARGIN points at 1 week and 1 month on later
+# data. A method goes in here only after John's review. {commodity: method}
+# Shop prices (config RETAIL_ONLY): half of food inflation (approved for
+# beef/goat/eggs 14 Dec 2026) with their usual seasonal pattern. Momentum
+# scored worse on these monthly retail series (dried fish 1 month 81.6% vs
+# 83.3%).
+PUBLISHED_METHOD = "trend+season"
 MOVING_METHODS = {
-    "Meat (beef)": "infl@0.5",
-    "Meat (goat)": "infl@0.5",
-    "Eggs":        "infl@0.5",
+    "Meat (beef)":  "infl+season",
+    "Meat (goat)":  "infl+season",
+    "Eggs":         "infl+season",
+    "Fish (dried)": "infl+season",
 }
 CHALLENGER_MARGIN = 0.5
 # Websites a dedicated daily reader already covers, so the web search neither

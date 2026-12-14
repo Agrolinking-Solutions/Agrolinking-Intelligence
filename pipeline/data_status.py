@@ -187,7 +187,7 @@ def build():
 def challenger_lines(path=None):
     """
     Commodities where the weekly fair test found the old method rules beating
-    the published "price holds" forecast on later prices (config
+    the published forecast line on later prices (config
     MOVING_METHODS, CHALLENGER_MARGIN): for John to review. Nothing changes
     on its own.
     """
@@ -200,7 +200,7 @@ def challenger_lines(path=None):
     ahead = (audit.get("summary") or {}).get("challenger_ahead") or []
     if not ahead:
         return []
-    out = ["", f"**A moving forecast method beat 'price holds' on later prices (fair test {audit.get('updated')}) - "
+    out = ["", f"**The old method rules beat the published forecast line on later prices (fair test {audit.get('updated')}) - "
                f"review before switching it on (config MOVING_METHODS):**"]
     for c in ahead:
         ch = ((audit.get("commodities") or {}).get(c) or {}).get("challenger") or {}

@@ -12,9 +12,10 @@ actually used:
      Interpolated rows after it were drawn towards the NEXT real price, so
      they are dropped (and model rows), and the result is compared with the
      leaky start (filled-in, instant data) the selection step once used.
-  2. What is published (from Dec 2026): the latest real price held, unless
-     config MOVING_METHODS names an approved method - that is the headline
-     score. The old method rules are replayed beside it as "challenger" and
+  2. What is published (from 14 Dec 2026): config PUBLISHED_METHOD (recent
+     real-price trend + half the usual seasonal pattern), unless config
+     MOVING_METHODS names another approved method - that is the headline
+     score. (12-14 Dec: the latest real price held.) The old method rules are replayed beside it as "challenger" and
      flagged ("challenger_ahead") where they beat it on later prices.
      Challenger: at every forecast date the method is picked with
      the same rules as 13_select_forecaster (weighted error over 4/8/13/26
@@ -39,8 +40,9 @@ import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
-from config.settings import PATHS, COMMODITIES, SCORED_SOURCES, MOVING_METHODS, CHALLENGER_MARGIN
-from pipeline.drift_models import CANDIDATES, point_forecasts, range_halfwidth, arrival_dates, known_at, NOT_KNOWN_YET
+from config.settings import (PATHS, COMMODITIES, SCORED_SOURCES, MOVING_METHODS, CHALLENGER_MARGIN,
+                             PUBLISHED_METHOD)
+from pipeline.drift_models import CANDIDATES, SHAPE_METHODS, point_forecasts, range_halfwidth, arrival_dates, known_at, NOT_KNOWN_YET
 
 FEATURES_DIR = os.path.join(os.path.dirname(PATHS["master"]), "features")
 OUT = os.path.join(ROOT, "outputs", "backtest", "forecast_audit.json")
@@ -83,22 +85,40 @@ def pairs_for(commodity):
             clean, last_real = known_at(df, o)
             if last_real is None or len(clean) < 20:
                 continue
-            p_clean = point_forecasts(clean, float(clean["price_ngn_mt"].iloc[-1]), clean["date"].iloc[-1], t["date"])
+            p_clean = point_forecasts(clean, float(clean["price_ngn_mt"].iloc[-1]), clean["date"].iloc[-1], t["date"],
+                                      commodity=commodity)
             leaky_start = float(leaky["price_ngn_mt"].iloc[-1])
             row = {"commodity": commodity, "target": t["date"], "h": h, "origin": o, "actual": float(t["price_ngn_mt"]),
                    "naive_leaky": leaky_start, "start_was_filled": bool(leaky["data_source"].iloc[-1] in NOT_KNOWN_YET),
                    "real_age_weeks": (o - last_real).days / 7}
-            row.update({f"p_{m}": float(p_clean[m]) for m in CANDIDATES})
+            row.update({f"p_{m}": float(p_clean[m]) for m in CANDIDATES + SHAPE_METHODS})
             rows.append(row)
     return pd.DataFrame(rows)
 
 
 BASELINE = {"min_gain": MIN_GAIN, "tie": True, "long": True, "band": ("calibrated", None), "gap": True, "tie_1m": True,
             "slope_tie": True}
-# What is published from Dec 2026 (13_select_forecaster.published_method):
-# the latest real price held, unless config MOVING_METHODS names an approved
-# method. BASELINE (the old rules) is replayed next to it as the "challenger".
+# What is published (13_select_forecaster.published_method): config
+# PUBLISHED_METHOD unless config MOVING_METHODS names another approved method.
+# BASELINE (the old rules) is replayed next to it as the "challenger".
+# A variant may set "default" / "overrides" to replay another published rule.
 PUBLISHED = {**BASELINE, "published": True}
+
+
+def published_for(commodity, cfg=PUBLISHED):
+    return cfg.get("overrides", MOVING_METHODS).get(commodity, cfg.get("default", PUBLISHED_METHOD))
+
+
+def errors_by_h(avail):
+    """Mean % error by horizon of every method with forecasts in avail: {method: {h: error}}."""
+    out = {}
+    if avail.empty or (avail["h"] == 4).sum() < MIN_TARGETS:     # as choose(): too few to measure
+        return out
+    for m in CANDIDATES + SHAPE_METHODS:
+        if f"p_{m}" in avail.columns and len(avail):
+            ape = (avail[f"p_{m}"] - avail["actual"]).abs() / avail["actual"] * 100
+            out[m] = ape.groupby(avail["h"]).mean().to_dict()
+    return out
 
 
 def guard_6m(best, long, by26):
@@ -169,13 +189,13 @@ def nested(pairs, cfg=BASELINE):
         if r["origin"] not in by_origin:
             avail = pairs[(pairs["target"] <= r["origin"]) & (pairs["target"] > r["origin"] - pd.Timedelta(weeks=WINDOW_WEEKS))]
             if cfg.get("published"):
-                short, long = MOVING_METHODS.get(r["commodity"], "naive"), None
+                short, long = published_for(r["commodity"], cfg), None
             else:
                 normal = avail[avail["real_age_weeks"] <= GAP_WEEKS]
                 use_normal = (cfg.get("gap") and (normal["h"] == 4).sum() >= MIN_TARGETS
                               and all(h in set(normal["h"]) for h in HORIZONS))
                 short, long, _ = choose(normal if use_normal else avail, cfg, full=avail)
-            _, _, mape = choose(avail, {**cfg, "long": False})     # ranges use the error on all pairs, as the live step reports
+            mape = errors_by_h(avail)     # ranges use the error on all pairs, as the live step reports
             by_origin[r["origin"]] = (avail, short, long, mape, avail[avail["real_age_weeks"] <= FRESH_WEEKS])
         avail, short, long, mape, fresh_av = by_origin[r["origin"]]
         method = long if (long and r["h"] == 26) else short
@@ -321,7 +341,7 @@ if __name__ == "__main__":
                          "mean_1_week_accuracy_pct": round(float(np.mean(acc1)), 1) if acc1 else None,
                          "commodities_at_95_1_week": int(sum(a >= 95 for a in acc1)),
                          "passes": sum(v.get("verdict") == "passes" for v in counted.values()),
-                         "published": "latest real price held, except " + (", ".join(f"{k}: {m}" for k, m in MOVING_METHODS.items()) or "none"),
+                         "published": f"{PUBLISHED_METHOD}, except " + (", ".join(f"{k}: {m}" for k, m in MOVING_METHODS.items()) or "none"),
                          "challenger_ahead": sorted(c for c, v in counted.items() if (v.get("challenger") or {}).get("ahead")),
                          "left_out_no_recent_real_price": sorted(c for c, v in report["commodities"].items()
                                                                  if "horizons" in v and not v["in_summary"])}
@@ -335,7 +355,8 @@ if __name__ == "__main__":
 
     # Variants: the same history with one rule changed at a time
     variants = {
-        "published (price holds unless approved)": PUBLISHED,
+        "published (config PUBLISHED_METHOD / MOVING_METHODS)": PUBLISHED,
+        "price holds for all (12-14 Dec 2026)": {**PUBLISHED, "default": "naive", "overrides": {}},
         "old rules (challenger)": BASELINE,
         "old ranges (fixed 1.6 x error)": {**BASELINE, "band": ("mae", BAND_K)},
         "choose methods on all pairs (gaps included)": {**BASELINE, "gap": False},

@@ -240,9 +240,11 @@ def build_champion(commodity, hist_df, start_price, start_date, origin_date, fut
         hist = hist_df
         if "data_source" in hist_df:
             hist = hist_df[~(hist_df["data_source"].isin(NOT_KNOWN_YET) & (hist_df["date"] > start_date))]
-        values = blended_path(sel["method"], long_method, hist, start_price, start_date, future_df["date"])
+        values = blended_path(sel["method"], long_method, hist, start_price, start_date, future_df["date"],
+                              commodity=commodity)
         anchor_price = (float(blended_path(sel["method"], long_method, hist, start_price, start_date,
-                                           [origin_date])[0]) if origin_date > start_date else float(start_price))
+                                           [origin_date], commodity=commodity)[0])
+                        if origin_date > start_date else float(start_price))
         label = sel["method"] + (f">{long_method}" if long_method else "")
         weeks = np.maximum((pd.to_datetime(future_df["date"]) - origin_date).dt.days.values / 7.0, 0)
         # Interval half-width from the backtest's measured error at 1/4/8/13/26
@@ -295,7 +297,8 @@ def build_champion(commodity, hist_df, start_price, start_date, origin_date, fut
         hw = range_halfwidth(mape_w, weeks, max(age_weeks, 0.0))
         return {"method": label, "values": values.tolist(), "anchor_price": anchor_price,
                 "lower_ci": (values * (1 - hw)).tolist(), "upper_ci": (values * (1 + hw)).tolist(),
-                "accuracy_4w": sel.get("accuracy_4w"), "n_4w": sel.get("n_4w")}
+                "accuracy_4w": sel.get("accuracy_4w"), "n_4w": sel.get("n_4w"),
+                "pattern_source": sel.get("pattern_source")}
     except FileNotFoundError:
         logger.debug("  no model_selection.json yet — champion skipped")
         return None
@@ -908,6 +911,9 @@ def forecast_commodity(commodity, run_date):
             "method":      champion["method"],
             "accuracy_4w": champion["accuracy_4w"],
             "n_4w":        champion["n_4w"],
+            # where the line's seasonal rises and falls come from: "own" real
+            # prices, "eu" import prices, "calendar" (an estimate) or None
+            "pattern_source": champion.get("pattern_source"),
             "weekly_series": {
                 "dates":    [str(d.date()) for d in future_dates],
                 "values":   [round(v, 2) for v in champion["values"]],

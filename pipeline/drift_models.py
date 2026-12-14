@@ -25,6 +25,8 @@ They exist because the 12_backtest.py run showed the full ML ensemble loses
 to naive on real data; these are the bar any model must clear.
 """
 
+import os
+
 import numpy as np
 import pandas as pd
 
@@ -146,12 +148,195 @@ def seasonal_index(hist):
 _UNSET = object()
 
 
-def forecast_path(method, hist, last_price, last_date, target_dates, season_idx=_UNSET):
+# ── THE PUBLISHED LINE (Dec 2026) ───────────────────────────────────────────
+# John (14 Dec 2026): a flat line gives no decision; show when prices are
+# likely to rise and fall over the next 6 months. The published methods:
+#
+#   trend+season  the recent real-price trend (trend@0.5) for up to
+#                 SHAPE_TREND_WEEKS, then held, plus SHAPE_SEASON_K x the
+#                 commodity's usual seasonal pattern
+#   infl+season   half of food inflation (infl@0.5) plus the same seasonal part
+#
+# Replayed on the last 2 years (11 commodities with a real seasonal pattern),
+# trend for 13 weeks + half the season beat holding the price at every
+# horizon: 1 week 92.2 vs 91.8%, 1 month 90.3 vs 89.5, 3 months 83.4 vs 81.9,
+# 6 months 72.3 vs 71.7.
+#
+# The seasonal pattern is a smooth curve (two yearly harmonics fitted to the
+# 12 monthly values), not month steps (audit F2: white beans flat for weeks,
+# then +10.5% in one week). It comes from, in order:
+#   own   the commodity's own real prices (seasonal_index, 3+ years)
+#   eu    the EU's monthly import prices from Nigeria (Eurostat, in euros so
+#         naira devaluations don't distort it; 2015-), for export crops with
+#         under 3 years of their own real prices
+#   calendar  an ESTIMATE: the Agrolinking crop calendar (config
+#         HARVEST_MONTHS) puts the low at harvest, with the typical swing of
+#         the crops that have their own pattern (CALENDAR_SWING_PCT)
+# None of these and the line follows the trend part only.
+SHAPE_METHODS = ["trend+season", "infl+season"]
+SHAPE_TREND_WEEKS = 13
+SHAPE_SEASON_K = 0.5
+EU_LAG_DAYS = 70            # Eurostat publishes ~10 weeks after the month
+# Months with less traded than this are samples, not trade: soybeans' median
+# month is 0.3 t (a 50% "seasonal swing" from noise), ginger's 10th percentile
+# 0.2 t. Cocoa ~15,000 t, sesame ~1,700 t, cashew ~60 t a month (Dec 2026).
+EU_MIN_TONNES = 10.0
+# Median low-to-high swing of the 8 crops with their own real pattern
+# (sorghum 18, white beans 25, red beans 19, white/yellow maize 17/23, local/
+# imported rice 10/8, dried fish 19; 14 Dec 2026).
+CALENDAR_SWING_PCT = 18.0
+PATTERN_SOURCE_WORDS = {
+    "own": "its own real prices",
+    "eu": "EU import prices from Nigeria (Eurostat)",
+    "calendar": "the crop calendar (estimated)",
+}
+_pattern_cache = {}
+_eu_cache = {}
+
+
+def _harmonics(dates):
+    """Design matrix of two yearly harmonics for dates."""
+    d = pd.DatetimeIndex(pd.to_datetime(dates))
+    th = 2 * np.pi * (d.dayofyear.values - 0.5) / np.where(d.is_leap_year, 366.0, 365.0)
+    return np.column_stack([np.cos(th), np.sin(th), np.cos(2 * th), np.sin(2 * th)])
+
+
+def _fit_harmonics(idx):
+    """Smooth curve through a monthly index (Series 1..12): 4 coefficients."""
+    th = 2 * np.pi * (np.arange(1, 13) - 0.5) / 12
+    X = np.column_stack([np.cos(th), np.sin(th), np.cos(2 * th), np.sin(2 * th)])
+    y = idx.loc[list(range(1, 13))].values.astype(float)
+    coef, *_ = np.linalg.lstsq(X, y - y.mean(), rcond=None)
+    return coef
+
+
+def _monthly_index(log_monthly, min_years=MIN_SEASON_YEARS, how="mean"):
+    """Typical deviation from a centred 12-month average by calendar month, or None."""
+    log_monthly = log_monthly.interpolate(limit=2, limit_area="inside")
+    if log_monthly.notna().sum() < 12 * min_years:
+        return None
+    dev = (log_monthly - log_monthly.rolling(12, center=True, min_periods=12).mean()).dropna()
+    by_month = dev.groupby(dev.index.month)
+    if len(by_month) != 12 or by_month.size().min() < min_years:
+        return None
+    idx = by_month.median() if how == "median" else by_month.mean()
+    return idx - idx.mean()
+
+
+def _eu_prices(commodity):
+    if commodity not in _eu_cache:
+        s = None
+        try:
+            from config.settings import PATHS
+            path = os.path.join(os.path.dirname(os.path.dirname(PATHS["master"])), "raw", "export_prices.csv")
+            d = pd.read_csv(path, parse_dates=["period"])
+            d = d[(d["region"] == "EU") & (d["commodity"] == commodity) & (d["price_local_t"] > 0)
+                  & (d["quantity_t"] >= EU_MIN_TONNES)]
+            if len(d):
+                s = np.log(d.groupby("period")["price_local_t"].median()).sort_index()
+        except (FileNotFoundError, KeyError, ValueError):
+            s = None
+        _eu_cache[commodity] = s
+    return _eu_cache[commodity]
+
+
+def _eu_index(commodity, upto):
+    s = _eu_prices(commodity)
+    if s is None:
+        return None
+    s = s[s.index + pd.Timedelta(days=EU_LAG_DAYS) <= pd.Timestamp(upto)]
+    if s.empty:
+        return None
+    return _monthly_index(s.resample("MS").mean(), how="median")
+
+
+def _calendar_coef(commodity):
+    """ESTIMATE: low at the middle of harvest, high half a year later."""
+    from config.settings import HARVEST_MONTHS
+    months = HARVEST_MONTHS.get(commodity)
+    if not months:
+        return None
+    ang = 2 * np.pi * (np.asarray(months, dtype=float) - 0.5) / 12
+    low = np.arctan2(np.sin(ang).mean(), np.cos(ang).mean())     # circular mean
+    amp = np.log1p(CALENDAR_SWING_PCT / 100) / 2
+    # -amp * cos(theta - low) = -amp*cos(low)*cos(theta) - amp*sin(low)*sin(theta)
+    return np.array([-amp * np.cos(low), -amp * np.sin(low), 0.0, 0.0])
+
+
+def seasonal_pattern(hist, commodity=None, season_idx=_UNSET):
+    """(4 harmonic coefficients, source) for the published line, or (None, None).
+    season_idx: a precomputed seasonal_index(hist)."""
+    idx = seasonal_index(hist) if season_idx is _UNSET else season_idx
+    if idx is not None:
+        key = ("own", tuple(np.round(idx.values, 12)))
+        if key not in _pattern_cache:
+            _pattern_cache[key] = (_fit_harmonics(idx), "own")
+        return _pattern_cache[key]
+    last = hist["date"].max() if "date" in hist.columns and len(hist) else None
+    if not commodity or last is None:
+        return (None, None)
+    key = (commodity, pd.Timestamp(last).to_period("M"))      # EU data is monthly
+    if key not in _pattern_cache:
+        out = (None, None)
+        if (e := _eu_index(commodity, pd.Timestamp(last).to_period("M").start_time)) is not None:
+            out = (_fit_harmonics(e), "eu")
+        elif (c := _calendar_coef(commodity)) is not None:
+            out = (c, "calendar")
+        _pattern_cache[key] = out
+    return _pattern_cache[key]
+
+
+def season_curve(coef, dates):
+    """Smooth seasonal log-deviation on each date (zeros without a pattern)."""
+    if coef is None:
+        return np.zeros(len(pd.DatetimeIndex(pd.to_datetime(dates))))
+    return _harmonics(dates) @ coef
+
+
+def _shape(method, t5, i5, coef, last_date, target_dates):
+    target_dates = pd.DatetimeIndex(pd.to_datetime(target_dates))
+    last_date = pd.Timestamp(last_date)
+    weeks = np.maximum((target_dates - last_date).days.values / 7.0, 0)
+    seas = SHAPE_SEASON_K * (season_curve(coef, target_dates) - season_curve(coef, [last_date])[0])
+    if method == "trend+season":
+        return t5 * np.minimum(weeks, SHAPE_TREND_WEEKS) + seas
+    if method == "infl+season":
+        return i5 * weeks + seas
+    raise ValueError(f"unknown method {method}")
+
+
+def _season_one(coef, d):
+    if coef is None:
+        return 0.0
+    th = 2 * np.pi * (d.dayofyear - 0.5) / (366.0 if d.is_leap_year else 365.0)
+    return float(coef[0] * np.cos(th) + coef[1] * np.sin(th) + coef[2] * np.cos(2 * th) + coef[3] * np.sin(2 * th))
+
+
+def _shape_one(method, t5, i5, coef, last_date, target_date, weeks):
+    """_shape for one target date without pandas (the backtest's ~100k calls)."""
+    seas = SHAPE_SEASON_K * (_season_one(coef, target_date) - _season_one(coef, last_date))
+    if method == "trend+season":
+        return t5 * min(weeks, SHAPE_TREND_WEEKS) + seas
+    if method == "infl+season":
+        return i5 * weeks + seas
+    raise ValueError(f"unknown method {method}")
+
+
+def shape_log_shift(method, hist, last_date, target_dates, commodity=None):
+    """Log change from last_date to each target date for a SHAPE_METHODS method."""
+    coef, _ = seasonal_pattern(hist, commodity)
+    return _shape(method, _trend_g(hist, 0.5), _infl_g(hist, 0.5), coef, last_date, target_dates)
+
+
+def forecast_path(method, hist, last_price, last_date, target_dates, season_idx=_UNSET, commodity=None):
     """
     Forecast prices for each target date from last_price at last_date.
     season_idx: pass a precomputed seasonal_index(hist) to skip recomputing it
-    (the backtest calls this ~60k times).
+    (the backtest calls this ~60k times). commodity: for the SHAPE_METHODS'
+    pattern when the commodity has too little real history of its own.
     """
+    if method in SHAPE_METHODS:
+        return float(last_price) * np.exp(shape_log_shift(method, hist, last_date, target_dates, commodity))
     target_dates = pd.to_datetime(pd.Series(target_dates)).reset_index(drop=True)
     last_date = pd.Timestamp(last_date)
     weeks = np.maximum((target_dates - last_date).dt.days.values / 7.0, 0)
@@ -181,12 +366,12 @@ def blend_weight(weeks):
     return np.clip(w, 0.0, 1.0)
 
 
-def blended_path(short_method, long_method, hist, last_price, last_date, target_dates):
+def blended_path(short_method, long_method, hist, last_price, last_date, target_dates, commodity=None):
     """Short-range champion near term, long-range champion from 6 months; one path if no long method."""
-    short = forecast_path(short_method, hist, last_price, last_date, target_dates)
+    short = forecast_path(short_method, hist, last_price, last_date, target_dates, commodity=commodity)
     if not long_method or long_method == short_method:
         return short
-    longp = forecast_path(long_method, hist, last_price, last_date, target_dates)
+    longp = forecast_path(long_method, hist, last_price, last_date, target_dates, commodity=commodity)
     weeks = np.maximum((pd.to_datetime(pd.Series(target_dates)).reset_index(drop=True)
                         - pd.Timestamp(last_date)).dt.days.values / 7.0, 0)
     w = blend_weight(weeks)
@@ -240,7 +425,7 @@ def project(last_price, g, weeks):
     return float(last_price) * np.exp(g * weeks)
 
 
-def point_forecasts(hist, last_price, last_date, target_date, season_idx=_UNSET):
+def point_forecasts(hist, last_price, last_date, target_date, season_idx=_UNSET, commodity=None):
     """
     All CANDIDATES for one target date at once (scalar maths, no pandas per
     candidate) - same results as forecast_path, ~10x faster for the backtest.
@@ -250,6 +435,7 @@ def point_forecasts(hist, last_price, last_date, target_date, season_idx=_UNSET)
     i5, i10, t5 = _infl_g(hist, 0.5), _infl_g(hist, 1.0), _trend_g(hist, 0.5)
     idx = seasonal_index(hist) if season_idx is _UNSET else season_idx
     s = 0.0 if idx is None else float(idx.loc[target_date.month] - idx.loc[last_date.month])
+    coef, _ = seasonal_pattern(hist, commodity, season_idx=idx)
     p = float(last_price)
     return {
         "naive":       p,
@@ -260,4 +446,5 @@ def point_forecasts(hist, last_price, last_date, target_date, season_idx=_UNSET)
         "season@0.5":  p * np.exp(0.5 * s),
         "season@1.0":  p * np.exp(s),
         "season+infl": p * np.exp(i5 * w + 0.5 * s),
+        **{m: p * float(np.exp(_shape_one(m, t5, i5, coef, last_date, target_date, w))) for m in SHAPE_METHODS},
     }
