@@ -1,4 +1,4 @@
-## Real-data status - 14 December 2026
+## Real-data status - 15 December 2026
 
 **Run steps:** all 34 ran without an error.
 
@@ -6,15 +6,15 @@
 
 | Still waiting for real data | Last real price | Days ago |
 |---|---|---|
-| Maize (yellow) | 2023-01-09 | 1435 |
-| Wheat | 2026-04-13 | 245 |
+| Maize (yellow) | 2023-01-09 | 1436 |
+| Wheat | 2026-04-13 | 246 |
 
 **Web prices added today: 0**
-- Maize (yellow): 14 found, none used - 5x too far from our yardstick, 4x low confidence (forum, undated list or shop), 4x not a wholesale price (or level not recorded), 1x source too old
-- Wheat: 22 found, none used - 18x one state's price, no measured gap to national, 2x source too old, 1x big move, only one website, 1x low confidence (forum, undated list or shop)
+- Maize (yellow): 14 found, none used - 5x low confidence (forum, undated list or shop), 4x too far from our yardstick, 4x not a wholesale price (or level not recorded), 1x source too old
+- Wheat: 22 found, none used - 18x one state's price, no measured gap to national, 3x source too old, 1x low confidence (forum, undated list or shop)
 
-**Our prices vs independent web prices:** 6 agree, 1 check, 9 no web price, 2 our price is old
-- CHECK: Beans (red) - ours N1,090,638 (WFP_provisional), web N1,254,481 from 2 site(s), +15%
+**Our prices vs independent web prices:** 7 agree, 1 disagree, 8 no web price, 2 our price is old
+- DISAGREE: Sesame - ours N1,500,000 (Agricome), web N2,092,500 from 1 site(s), +40%
 
 **Still shop (retail) prices, waiting for a wholesale source:** Meat (beef), Meat (goat), Fish (dried), Eggs
 

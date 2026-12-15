@@ -1,5 +1,5 @@
 {
-  "run_date": "2026-12-14",
+  "run_date": "2026-12-15",
   "basis": "Wholesale, NGN per tonne (Eggs: NGN per crate of 30)",
   "thresholds": {
     "check_above_pct": 15.0,
@@ -8,9 +8,9 @@
     "max_source_age_days": 45
   },
   "summary": {
-    "no web price": 9,
-    "agree": 6,
-    "check": 1,
+    "no web price": 8,
+    "disagree": 1,
+    "agree": 7,
     "our price is old": 2
   },
   "commodities": {
@@ -33,18 +33,18 @@
       "our_source": "Agricome",
       "our_level": "wholesale",
       "our_coverage": "Agricome",
-      "web_prices": [],
-      "other_web_prices": [
+      "web_prices": [
         {
-          "price": 1843000,
+          "price": 2092500,
           "site": "commodity-board.com",
           "url": "https://commodity-board.com/tight-india-heavy-china-stocks-sesame-market-splits-ahead-of-2027",
           "source_date": "2026-11-27",
           "level": "wholesale",
-          "location": "national (export hubs including Kano)",
-          "confidence": "medium",
-          "not_compared": "one state's price, no measured gap to the national price"
-        },
+          "location": "national (Nigeria, FOB export reference)",
+          "confidence": "medium"
+        }
+      ],
+      "other_web_prices": [
         {
           "price": 2300000,
           "site": "mansamarkets.com",
@@ -55,13 +55,14 @@
           "confidence": "high"
         }
       ],
-      "status": "no web price",
-      "web_median": null,
-      "gap_pct": null,
+      "status": "disagree",
+      "web_median": 2092500,
+      "gap_pct": 39.5,
+      "compared_with": "web prices from 1 site(s)",
       "notes": [
         "AFEX's sesame price has not changed in 40 trading days (since 2026-10-14), although the page says it updates daily - likely a standing listing, so it is listed but not compared.",
         "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status.",
-        "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared."
+        "Only one website - treat the comparison as a hint, not proof."
       ]
     },
     "Ginger": {
@@ -227,15 +228,15 @@
           "confidence": "high"
         },
         {
-          "price": 500550,
+          "price": 486111,
           "site": "parrotnigeria.com",
           "url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
           "source_date": "2026-11-21",
           "level": "wholesale",
-          "location": "Markarfi market, Kaduna State",
+          "location": "Markarfi market, Katsina State",
           "confidence": "medium",
           "price_as_found": 455000,
-          "conversion": "Kaduna price N455,000 / 0.909 (measured Kaduna gap, measured_fews_2023_2026) = N500,550 national"
+          "conversion": "Katsina price N455,000 / 0.936 (measured Katsina gap, measured_wfp_2019_2023) = N486,111 national"
         },
         {
           "price": 500550,
@@ -338,21 +339,21 @@
           "conversion": "Lagos price N1,560,000 / 1.265 (measured Lagos gap, measured_wfp_2019_2023) = N1,233,202 national"
         },
         {
-          "price": 1275761,
+          "price": 1250000,
           "site": "parrotnigeria.com",
           "url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
           "source_date": "2026-11-21",
           "level": "wholesale",
-          "location": "Markarfi market, Kaduna State (agricultural produce hub referenced in the report)",
+          "location": "Katsina central market, Katsina",
           "confidence": "medium",
           "price_as_found": 1300000,
-          "conversion": "Kaduna price N1,300,000 / 1.019 (measured Kaduna gap, measured_wfp_2019_2023) = N1,275,761 national"
+          "conversion": "Katsina price N1,300,000 / 1.04 (measured Katsina gap, measured_wfp_2019_2023) = N1,250,000 national"
         }
       ],
       "other_web_prices": [],
-      "status": "check",
-      "web_median": 1254481,
-      "gap_pct": 15.0,
+      "status": "agree",
+      "web_median": 1241601,
+      "gap_pct": 13.8,
       "compared_with": "web prices from 2 site(s)",
       "notes": [
         "State prices are compared as national prices, converted with that state's measured price gap."
@@ -421,7 +422,7 @@
       "web_median": 883602,
       "gap_pct": null,
       "notes": [
-        "Our latest real price is 1435 days old - nothing current to compare against.",
+        "Our latest real price is 1436 days old - nothing current to compare against.",
         "State prices are compared as national prices, converted with that state's measured price gap.",
         "Only one website - treat the comparison as a hint, not proof."
       ]
@@ -459,10 +460,9 @@
       "web_median": 850000,
       "gap_pct": null,
       "notes": [
-        "Our latest real price is 245 days old - nothing current to compare against.",
+        "Our latest real price is 246 days old - nothing current to compare against.",
         "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared.",
-        "Only one website - treat the comparison as a hint, not proof.",
-        "1 web price(s) withdrawn after review are left out (web_prices_withdrawn.csv)."
+        "Only one website - treat the comparison as a hint, not proof."
       ]
     },
     "Rice (local)": {
@@ -643,6 +643,16 @@
           "not_compared": "one state's price, no measured gap to the national price"
         },
         {
+          "price": 6000,
+          "site": "withinnigeria.com",
+          "url": "https://www.withinnigeria.com/2026/12/02/lagos-food-prices-in-november-2026-cheapest-markets-for-rice-beans-pepper-and-tomatoes/",
+          "source_date": "2026-11-01",
+          "level": "retail",
+          "location": "Ile Epo, Lagos",
+          "confidence": "medium",
+          "not_compared": "one state's price, no measured gap to the national price"
+        },
+        {
           "price": 6149,
           "site": "turnetfinance.ng",
           "url": "https://turnetfinance.ng/save-business-idea/",
@@ -657,7 +667,7 @@
       "gap_pct": null,
       "notes": [
         "Our price is a shop (retail) price: WFP publishes no wholesale price for this. Wholesale should normally be below it.",
-        "2 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared."
+        "3 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared."
       ]
     }
   }
