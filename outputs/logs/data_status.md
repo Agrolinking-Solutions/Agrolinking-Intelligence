@@ -1,4 +1,4 @@
-## Real-data status - 17 December 2026
+## Real-data status - 18 December 2026
 
 **Run steps:** all 34 ran without an error.
 
@@ -6,12 +6,12 @@
 
 | Still waiting for real data | Last real price | Days ago |
 |---|---|---|
-| Maize (yellow) | 2023-01-09 | 1438 |
-| Wheat | 2026-04-13 | 248 |
+| Maize (yellow) | 2023-01-09 | 1439 |
+| Wheat | 2026-04-13 | 249 |
 
 **Web prices added today: 0**
-- Maize (yellow): 13 found, none used - 5x not a wholesale price (or level not recorded), 4x low confidence (forum, undated list or shop), 3x too far from our yardstick, 1x source too old
-- Wheat: 19 found, none used - 15x one state's price, no measured gap to national, 3x source too old, 1x low confidence (forum, undated list or shop)
+- Maize (yellow): 13 found, none used - 5x not a wholesale price (or level not recorded), 4x too far from our yardstick, 2x low confidence (forum, undated list or shop), 1x source too old, 1x no exact date on the source
+- Wheat: 20 found, none used - 17x one state's price, no measured gap to national, 2x source too old, 1x low confidence (forum, undated list or shop)
 
 **Our prices vs independent web prices:** 8 agree, 1 disagree, 7 no web price, 2 our price is old
 - DISAGREE: Sesame - ours N1,500,000 (Agricome), web N2,092,500 from 1 site(s), +40%
