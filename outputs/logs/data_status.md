@@ -1,21 +1,23 @@
-## Real-data status - 18 December 2026
+## Real-data status - 19 December 2026
 
-**Run steps:** all 34 ran without an error.
+**Steps that failed today (1 of 34) - see this run's page for the error:**
+- Tests
 
 **16 of 18 commodities have a real price from the last 45 days.**
 
 | Still waiting for real data | Last real price | Days ago |
 |---|---|---|
-| Maize (yellow) | 2023-01-09 | 1439 |
-| Wheat | 2026-04-13 | 249 |
+| Maize (yellow) | 2023-01-09 | 1440 |
+| Wheat | 2026-04-13 | 250 |
 
 **Web prices added today: 0**
-- Maize (yellow): 13 found, none used - 5x not a wholesale price (or level not recorded), 4x too far from our yardstick, 2x low confidence (forum, undated list or shop), 1x source too old, 1x no exact date on the source
+- Maize (yellow): 14 found, none used - 7x not a wholesale price (or level not recorded), 4x too far from our yardstick, 2x low confidence (forum, undated list or shop), 1x no exact date on the source
 - Wheat: 20 found, none used - 17x one state's price, no measured gap to national, 2x source too old, 1x low confidence (forum, undated list or shop)
 
-**Our prices vs independent web prices:** 8 agree, 1 disagree, 7 no web price, 2 our price is old
-- DISAGREE: Sesame - ours N1,500,000 (Agricome), web N2,092,500 from 1 site(s), +40%
+**Our prices vs independent web prices:** 7 agree, 1 check, 1 disagree, 7 no web price, 2 our price is old
+- DISAGREE: Sesame - ours N1,500,000 (Agricome), web N2,047,500 from 1 site(s), +36%
+- CHECK: Beans (white) - ours N974,930 (WFP_provisional), web N1,165,386 from 2 site(s), +20%
 
 **Still shop (retail) prices, waiting for a wholesale source:** Meat (beef), Meat (goat), Fish (dried), Eggs
 
-**Provisional (WFP's first markets this month, replaced when WFP completes it):** Beans (white) 09 Nov, Meat (beef) 09 Nov, Rice (foreign) 09 Nov, Eggs 09 Nov, Rice (local) 09 Nov, Beans (red) 09 Nov, Fish (dried) 09 Nov, Meat (goat) 09 Nov
+**Provisional (WFP's first markets this month, replaced when WFP completes it):** Meat (beef) 09 Nov, Meat (goat) 09 Nov, Eggs 09 Nov, Beans (red) 09 Nov, Fish (dried) 09 Nov, Rice (foreign) 09 Nov, Rice (local) 09 Nov, Beans (white) 09 Nov
