@@ -1,0 +1,228 @@
+{
+ "date": "2026-12-20",
+ "commodity": "Rice (local)",
+ "writer": "Claude (claude-opus-5-5)",
+ "claude_not_used_because": null,
+ "numbers_not_in_fact_sheet": [],
+ "usage": {
+  "input_tokens": 4639,
+  "output_tokens": 1231
+ },
+ "attempts": 1,
+ "script": "Local rice is forecast to edge up 0.3% this week, to about N1,135,000 a tonne by 27 December. That forecast starts from an estimate, so treat it as a guide. So why is this happening? First, the season. December is usually one of the cheapest times for rice. Prices usually rise about 4% from December to March. Our forecast follows that seasonal pattern, so it creeps up a little each day, to about 5% higher by 20 March. Second, real prices. The latest real price from WFP is about N1,127 a kilo, for the week of 9 November. It is provisional, and only 0.3% above October. So the market has been mostly steady. Third, transport. Petrol now sells for N1,452 a litre, up from N1,370 in August. Rice is bulky and travels far by road, so that adds to costs. Fourth, Christmas and New Year. Households and traders usually buy more food. But some things ease the pressure. The harvest only ended in November. This rainy season was 31% above normal. Food inflation also fell, from 19.1% to 17.9%. So, a small and slow rise, mostly from the season. Follow Agrolinking for tomorrow's prices.",
+ "facts": {
+  "date": "20 December 2026",
+  "commodity": {
+   "commodity": "Rice (local)",
+   "unit": "naira per tonne (wholesale unless noted)",
+   "latest_real_price": {
+    "price_ngn_per_tonne": 1127070,
+    "price_ngn_per_kg": 1127,
+    "week_of": "09 Nov 2026",
+    "source": "WFP (provisional)",
+    "days_old": 41
+   },
+   "previous_real_price": {
+    "price_ngn_per_tonne": 1123258,
+    "week_of": "12 Oct 2026",
+    "source": "WFP"
+   },
+   "real_change_pct": 0.3,
+   "labels": [
+    "provisional: WFP's first markets this month, replaced when WFP completes it"
+   ],
+   "forecast_start_price_ngn_per_tonne": 1132040,
+   "forecast_start_is_estimate": true,
+   "forecast_1_week": {
+    "price_ngn_per_tonne": 1135394,
+    "for_date": "27 Dec 2026",
+    "change_pct": 0.3
+   },
+   "forecast_1_month": {
+    "price_ngn_per_tonne": 1151465,
+    "for_date": "19 Jan 2027",
+    "change_pct": 1.7
+   },
+   "forecast_3_months": {
+    "price_ngn_per_tonne": 1191259,
+    "for_date": "20 Mar 2027",
+    "change_pct": 5.2
+   },
+   "forecast_method_accuracy_last_4_weeks_pct": 92.8,
+   "price_factors": [
+    {
+     "factor": "season",
+     "reading": "December is usually one of the cheapest times of the year",
+     "why_it_matters": "The harvest and lean-season cycle, measured on this commodity's real prices",
+     "price_effect": "up",
+     "price_effect_text": "Prices usually rise about 4% from December to March",
+     "measured": true,
+     "relevance": "high",
+     "status": "current",
+     "source": "Agrolinking real prices (seasonal pattern)"
+    },
+    {
+     "factor": "weather",
+     "reading": "Mostly dry across its 3 main growing zones: about 0 rain days and 1 mm over the next 9 days, highs around 32°C",
+     "vs_normal": "about normal for this time of year (normally 0 rain days, 3 mm)",
+     "outlook": "Mostly dry",
+     "why_it_matters": "Grown in Nigeria: rain and heat decide how big the harvest is",
+     "relevance": "high",
+     "status": "current",
+     "source": "MET Norway forecast (data from MET Norway); normal from NASA POWER 2018 onwards",
+     "as_of": "2026-12-20"
+    },
+    {
+     "factor": "climate",
+     "reading": "This rainy season (01 Apr to 31 Oct): 2132 mm, 31% above normal in its growing areas",
+     "change": "Pacific: very strong El Niño (NOAA index +2.7, SON 2026)",
+     "why_it_matters": "A dry or late rainy season shrinks the next harvest",
+     "relevance": "high",
+     "status": "current",
+     "source": "NASA POWER rainfall; NOAA Oceanic Niño Index",
+     "as_of": "2026-12-16"
+    },
+    {
+     "factor": "exchange_rate",
+     "reading": "N1,396 per US$ (official rate)",
+     "change": "Weaker naira: 2.5% in 30 days",
+     "why_it_matters": "Mostly grown and eaten locally",
+     "relevance": "low",
+     "status": "current",
+     "source": "Central Bank of Nigeria",
+     "as_of": "2026-12-18"
+    },
+    {
+     "factor": "fuel",
+     "reading": "Petrol N1,452/litre (November 2026, 12 markets)",
+     "change": "Up 6% in 3 months",
+     "why_it_matters": "Bulky and moved long distances by road, so transport is a big share of its price",
+     "relevance": "high",
+     "status": "current",
+     "source": "WFP market prices (North-East markets)",
+     "as_of": "2026-11-15"
+    },
+    {
+     "factor": "inflation",
+     "reading": "Food inflation 17.9% a year (November 2026); headline 13.9%",
+     "change": "Down 1.2 points on the month",
+     "why_it_matters": "Moves with general price levels over time",
+     "relevance": "medium",
+     "status": "current",
+     "source": "Central Bank of Nigeria (NBS figures)",
+     "as_of": "2026-12-15"
+    },
+    {
+     "factor": "world_price",
+     "reading": "World price $466/tonne, about N651,392/tonne at the official rate",
+     "change": "Steady over a month",
+     "why_it_matters": "Competes with imported rice",
+     "relevance": "medium",
+     "status": "current",
+     "source": "Mansa Markets global benchmark (monthly)",
+     "as_of": "2026-11-25"
+    }
+   ],
+   "factor_summary": "Prices usually rise about 4% from December to March. Next 9 days: mostly dry across its 3 main growing zones, about normal. Rainy season 32% above normal. Fuel: up 6% in 3 months.",
+   "recent_real_prices": {
+    "prices": [
+     {
+      "week_of": "13 Jul 2026",
+      "price_ngn_per_tonne": 1022203,
+      "source": "WFP"
+     },
+     {
+      "week_of": "10 Aug 2026",
+      "price_ngn_per_tonne": 1093152,
+      "source": "WFP"
+     },
+     {
+      "week_of": "14 Sep 2026",
+      "price_ngn_per_tonne": 1079314,
+      "source": "WFP"
+     },
+     {
+      "week_of": "05 Oct 2026",
+      "price_ngn_per_tonne": 1270000,
+      "source": "web search"
+     },
+     {
+      "week_of": "12 Oct 2026",
+      "price_ngn_per_tonne": 1123258,
+      "source": "WFP"
+     },
+     {
+      "week_of": "09 Nov 2026",
+      "price_ngn_per_tonne": 1127070,
+      "source": "WFP (provisional)"
+     }
+    ]
+   },
+   "why_our_forecast_moves": {
+    "rule": "a statistical rule",
+    "seasonal_pattern": "Prices usually rise about 4% from December to March",
+    "note": "The forecast starts from the latest real price and moves a little each day along this rule; when a new real price arrives, it starts again from that price.",
+    "accuracy_last_4_weeks_pct": 92.8
+   },
+   "crop_calendar": {
+    "this_month": "December",
+    "source": "Agrolinking crop calendar (main harvest months)",
+    "main_harvest": "September to November",
+    "harvest_now": false,
+    "festive_season": "Christmas and New Year: households and traders usually buy more food"
+   }
+  },
+  "national_factors": {
+   "fuel": {
+    "petrol_ngn_per_litre_now": 1452,
+    "month_now": "November 2026",
+    "petrol_ngn_per_litre_3_months_before": 1370,
+    "month_before": "August 2026",
+    "change_pct": 6.1,
+    "source": "WFP market prices (12 North-East markets)"
+   },
+   "exchange_rate": {
+    "naira_per_us_dollar_now": 1396,
+    "date_now": "18 Dec 2026",
+    "naira_per_us_dollar_30_days_before": 1363,
+    "date_before": "18 Nov 2026",
+    "change_pct": 2.5,
+    "source": "Central Bank of Nigeria (official rate)"
+   },
+   "food_inflation": {
+    "food_inflation_now_pct": 17.94,
+    "month_now": "November 2026",
+    "food_inflation_month_before_pct": 19.13,
+    "month_before": "October 2026",
+    "source": "NBS (via the Central Bank of Nigeria)",
+    "meaning": "how much more food costs than a year before"
+   },
+   "nbs_price_groups": {
+    "month": "November 2026",
+    "source": "NBS CPI and Inflation Report (Table 2)",
+    "meaning": "how much prices in each group changed in the month, and against a year before",
+    "farm_produce": {
+     "change_in_the_month_pct": 2.1,
+     "change_on_a_year_before_pct": 19.9
+    },
+    "imported_food": {
+     "change_in_the_month_pct": 1.8,
+     "change_on_a_year_before_pct": 9.7
+    },
+    "energy": {
+     "change_in_the_month_pct": 4.0,
+     "change_on_a_year_before_pct": 15.5
+    },
+    "transport": {
+     "change_in_the_month_pct": 0.9,
+     "change_on_a_year_before_pct": 9.2
+    },
+    "all_food": {
+     "change_in_the_month_pct": 0.1,
+     "change_on_a_year_before_pct": 17.9
+    },
+    "energy_covers": "fuel for cooking, lighting and generators, such as diesel, kerosene, gas and electricity"
+   }
+  }
+ }
+}
