@@ -58,13 +58,17 @@ the full inventory with what is real and what is estimated.
 
 ## The daily run
 
-1. **Fetch** (steps 00-00l): external factors, weather, web price
+1. **Fetch** (steps 00-00m): external factors, weather, web price
    search and promotion, WFP, CBN macro, NBS price groups, AFEX, FAO/FEWS
-   NET, produce and farm prices, export and neighbouring-market prices.
+   NET, FEWS NET's own data API (monthly, ~3 weeks after the month),
+   produce and farm prices, export and neighbouring-market prices.
 2. **Build the history** (01 ingest, 02 clean, 03 features): one row per
    commodity per week; partner prices beat web prices beat estimates; known
    bad data dropped (CFA-franc border markets before 2017, `WFP_MISDATED`,
    withdrawn web prices); filled-in weeks only between two real prices.
+   A week the lead source (Agricome, or WFP for beans and rice) has no
+   price for may be filled from AFEX, WFP or FEWS NET, put on the lead's
+   level first (01_ingest `LEVEL_MATCH`), so source switches don't zigzag.
 3. **Train** (04): the old ML models (ARIMA, Prophet, XGBoost). No longer
    part of the daily run since 10 Nov 2026; `pipeline/04_train.py` can be
    run locally for comparison. Not published.

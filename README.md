@@ -31,8 +31,9 @@ Daily wholesale price intelligence and forecasts for Nigerian agricultural commo
 | **Agricome Africa** | Wholesale prices for hibiscus, sesame, ginger, cocoa, soybeans, cashew and sorghum | Weekly, pasted from their Threads posts into `data/raw/agricome_raw.csv` | Real, highest priority |
 | **WFP Nigeria** (HDX) | Monthly shop prices from about 24 North-East markets (Borno, Yobe, Adamawa) for beans, rice, meat, fish, eggs and sorghum | Monthly, about 4 weeks late (step 00d) | Real. Beans, sorghum and rice are converted to wholesale-equivalent using measured wholesale/retail ratios |
 | **FEWS NET** (via FAO's price API) | Weekly wholesale prices for Kano (Dawanau), Ibadan, Kaura Namoda and Maiduguri | Weekly, about 7 weeks late (step 00f) | Real for White maize and Rice (foreign). Comparison only for the others |
-| **AFEX exchange** (via Mansa Markets) | Daily exchange prices: maize, sorghum, soybean, rice (paddy), cocoa, ginger, cashew, sesame | Daily (step 00e) | Real for White maize (Mansa Markets confirmed the grade, 3 Nov 2026). Comparison only for the others |
-| **Web price search** (Claude API with web search) | Named, dated wholesale prices found online | Every 3 hours, plus a daily sweep | Real only after vetting (step 00c), and only for commodities with no fresh partner price |
+| **FEWS NET data API** (fdw.fews.net, public) | Monthly wholesale prices for 9 markets (Kano Dawanau, Ibadan Bodija, Maiduguri, Biu, Damaturu, Potiskum, Mubi, Kaura Namoda, Dandume): cowpeas, milled and imported rice, sorghum, maize | Monthly, about 3 weeks after the month (step 00m) | Real, from 21 Dec 2026: carries both beans and both rices on from WFP's latest month, and fills sorghum weeks Agricome has no post for - always on the lead source's level (see "Gap filling" below) |
+| **AFEX exchange** (via Mansa Markets) | Daily exchange prices: maize, sorghum, soybean, rice (paddy), cocoa, ginger, cashew, sesame | Daily (step 00e) | Real for White maize (Mansa Markets confirmed the grade, 3 Nov 2026) and, from 21 Dec 2026, for Sorghum weeks Agricome hasn't posted (on Agricome's level). Comparison only for the others |
+| **Web price search** (Claude API with web search) | Named, dated prices found online | Twice a day, plus a daily sweep | Real only after vetting (step 00c), and only for commodities with no fresh partner price. Wholesale or exchange prices; for beef, goat, dried fish and eggs (priced as shop prices) retail prices |
 | **Agrolinking field collection** | Wheat, across 10 states | Stopped 13 April 2026 | Real |
 | **ColdHubs Market Weekly** | Bag prices by zone from ColdHubs' hub managers: tomatoes (50 kg), pepper (25 kg) | Weekly (step 00i) | Farm crop prices only (see below) |
 | **Business A.M.** | A weekly wholesale list with bag sizes: tomatoes, onions, tatashe/rodo/shombo pepper, sweet potatoes. Market not named | Weekly (step 00i) | Farm crop prices only |
@@ -44,6 +45,8 @@ Daily wholesale price intelligence and forecasts for Nigerian agricultural commo
 **Estimates, always labelled:** World Bank Real-Time Prices model rows, prices interpolated between two real prices, synthetic rows rebuilt from international prices × FX, and the platform's own daily model price.
 
 The list of sources that count as real lives in one place: `PARTNER_SOURCES` and `REAL_SOURCES` in `config/settings.py`.
+
+**Gap filling (from 21 Dec 2026).** Each commodity has a lead source (Agricome for sorghum, WFP for the beans and rices). Another source fills only the weeks the lead has no price for, and is first put on the lead's level: multiplied by the median of the lead's monthly average over that source's, across the last 6 months both have (`LEVEL_MATCH` in `pipeline/01_ingest.py`; the row's notes give the factor). With fewer than 3 shared months it is used as it is and says so. Raw WFP sorghum ran 6-25% above Agricome in 2026, so its fills put zigzags in the line (Apr-Aug 2026). Sorghum gaps are filled by AFEX first (daily), then WFP, then FEWS NET; the beans and rices are carried on by FEWS NET's monthly figure only after WFP's latest month.
 
 ---
 
@@ -60,6 +63,7 @@ The list of sources that count as real lives in one place: `PARTNER_SOURCES` and
 | 00d | `refresh_wfp_hdx.py` | Downloads and validates the latest WFP file |
 | 00e | `fetch_afex_prices.py` | AFEX exchange prices to `data/raw/afex_prices.csv` |
 | 00f | `fetch_fao_prices.py` | FEWS NET wholesale and NBS retail prices to `data/raw/fao_fpma_prices.csv` |
+| 00m | `fetch_fews_prices.py` | FEWS NET's monthly wholesale prices by market, from its own data API, to `data/raw/fews_prices.csv` |
 | 00g | `fetch_macro.py` | CBN inflation and exchange rate, WFP petrol: rebuilds `inflation.csv`, `fx_rates.csv` and `fuel_prices.csv` |
 | 00l | `fetch_nbs_cpi_groups.py` | NBS price groups, monthly and national (CPI report Table 2): farm produce, imported food, energy (diesel, kerosene, gas, electricity), transport, food. Into `nbs_cpi_groups.csv`; downloads only when a new month is on the NBS microdata catalog. NBS's separate diesel, petrol, food and transport-fare price watches stopped at May 2026 |
 | 00i | `fetch_produce_prices.py` | ColdHubs and Business A.M. fresh-produce prices to `data/raw/produce_prices.csv` |
@@ -142,6 +146,9 @@ The list of sources that count as real lives in one place: `PARTNER_SOURCES` and
 State price = national price × that state's price gap (`pipeline/state_factors.py`).
 - **Measured gaps** come from FEWS NET weekly wholesale prices for 2023–2026 where FEWS NET has the market (Lagos, Kano, Oyo, Borno, Kaduna). Elsewhere they come from WFP wholesale prices for 2019–2023.
 - **Estimated gaps** come from the fixed table `data/external/state_price_differentials.csv` for everything else.
+- A measured gap that compares different products is dropped (`EXCLUDE` in `state_factors.py`): Oyo red beans (WFP's Ibadan "brown cowpeas" ran below white cowpeas in the same market; it put Oyo at 880K/t against Lagos 1.38M on /arbitrage, while 2026 market reports put Ibadan at or above Lagos).
+
+Road distances (`pipeline/routes_table.py`, used by /routes and /arbitrage) cover all 66 pairs of the 12 states, from rome2rio's driving distance (checked 21 Dec 2026). Pairs used to be estimated through Kano, so Kaduna-Oyo was 1,055 km against a real 647.
 
 `/zonal/{commodity}` and `/history/{commodity}?state=Lagos` report which kind each price is (`price_basis`).
 

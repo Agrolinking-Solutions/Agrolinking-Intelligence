@@ -225,6 +225,11 @@ Mostly labels; one field's meaning is narrowed (`start_is_estimate`). Nothing wa
 | /history ?resolution=weekly/monthly, /history/compare weekly | Each point is dated by the period's first day (weekly points were dated the coming Sunday, so the newest was in the future) and averages only its strongest source (a "real" December point included today's model price). | No change needed. |
 | /shortage-surplus?commodity= | Returns the commodity's proper name as the key; a commodity without a recent real price returns its `not_scored` reason instead of 404. | - |
 | /alerts/latest text | "rising/falling" uses the same 0.5% threshold as everywhere else (it was 1.5%). | - |
+| /routes, /routes/{o}/{d}, /arbitrage `distance_km` | All 66 state pairs now have a real road distance (rome2rio driving distance); `method` is always `direct`. Pairs used to be estimated through Kano (`estimated_via_hub`), e.g. Kaduna-Oyo 1,055 km against a real 647, and 10 listed pairs were over 15% off. Freight and net margins change with them. | No change needed; `estimated_via_hub` no longer appears. |
+| /arbitrage, /zonal Beans (red) | Oyo's measured red-beans price gap is dropped (it compared two bean varieties): Oyo red beans are now an estimated state price, and the Oyo-to-Lagos "deal" (NGN 487/kg) is gone. | - |
+| Beans (white/red), Rice (local/foreign) `last_real_date`, `last_real_source` | Can now be a month-end FEWS NET price (`FEWS_NET`), about 3 weeks after the month and before WFP's: on 21 Dec, 30 Nov 2026. | Show the source name as given. |
+| /accuracy `backtest.test_points_1_month` (new) | Same number as `test_points` (kept), named like the fair-test block's `test_points_1_month`. | Optional. |
+| Source name for `FEWS_NET` (real-data summary, /history `source`) | "FEWS NET market monitor" (was "... (via FAO)"); the description covers both feeds (weekly via FAO, monthly from its own API). | - |
 
 ### GET /export-prices/{commodity} (new, 5 Nov 2026)
 

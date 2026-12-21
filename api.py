@@ -1359,8 +1359,8 @@ def route_distances():
 
     return {
         "freight_rate_basis": FREIGHT_LABEL,
-        "note":               "Distances are road km between state capitals; pairs not in the table "
-                              "are estimated through Kano (method). Actual routes may vary.",
+        "note":               "Distances are road km between state capitals (rome2rio driving distance, "
+                              "checked 21 Dec 2026); a truck trip can run 5-10% longer.",
         "total_routes":       len(routes),
         "states":             STATES,
         "routes":             routes,
@@ -2113,7 +2113,8 @@ def forecast_accuracy(
     commodity: Optional[str] = Query(None, description="One commodity, e.g. Rice (local). Omit for all."),
 ):
     """
-    Measured forecast accuracy against REAL market prices (Agricome / WFP).
+    Measured forecast accuracy against REAL market prices (Agricome, WFP,
+    FEWS NET, AFEX).
 
     - backtest: the current forecasting method replayed over the last two
       years of real prices (pipeline/13_select_forecaster.py), per horizon.
@@ -2160,7 +2161,9 @@ def forecast_accuracy(
                 "3_months": b.get("accuracy_13w"), "6_months": b.get("accuracy_26w"),
                 # the bar to beat: today's price, held
                 "price_holds_1_week": b.get("naive_accuracy_1w"), "price_holds_1_month": b.get("naive_accuracy_4w"),
-                "test_points": b.get("n_4w"), "test_points_1_week": b.get("n_1w"), "updated": b.get("updated"),
+                # test_points kept for existing callers; same number as test_points_1_month
+                "test_points": b.get("n_4w"), "test_points_1_month": b.get("n_4w"),
+                "test_points_1_week": b.get("n_1w"), "updated": b.get("updated"),
             },
             "live": (live.get("by_commodity") or {}).get(c),
             "fair_test": fair_test((audit.get("commodities") or {}).get(c)),
@@ -2594,8 +2597,10 @@ SOURCE_INFO = {
     "Web_search":          {"name": "Web price search", "type": "Named, dated wholesale prices found online twice a day, checked before use"},
     "AFEX":                {"name": "AFEX Commodities Exchange (via Mansa Markets)", "type": "Daily exchange prices",
                             "url": "mansamarkets.com/commodities"},
-    "FEWS_NET":            {"name": "FEWS NET market monitor (via FAO)", "type": "Weekly wholesale prices, named markets",
-                            "url": "fpma.fao.org"},
+    "FEWS_NET":            {"name": "FEWS NET market monitor",
+                            "type": "Wholesale prices, named markets: weekly via FAO, and monthly from FEWS NET's own "
+                                    "data API (carries beans and rice on from WFP's latest month)",
+                            "url": "fdw.fews.net"},
     "Agrolinking_primary": {"name": "Agrolinking field collection", "type": "Field price collection"},
 }
 ACTIVE_SOURCE_DAYS = 90
