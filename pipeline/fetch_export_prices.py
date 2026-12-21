@@ -43,7 +43,7 @@ OUT_PATH = os.path.join(BASE, "data", "raw", "export_prices.csv")
 EUR_PATH = os.path.join(BASE, "data", "external", "cbn_eur_daily.csv")
 EUROSTAT = "https://ec.europa.eu/eurostat/api/comext/dissemination/sdmx/2.1/data/DS-045409"
 FAO_API  = "https://fpma.fao.org/giews/v4/global/price_module/api/v1"
-HEADERS  = {"User-Agent": "Agrolinking-Intelligence/1.0 (daily price reader; contact: john@agrolinking.com)"}
+HEADERS  = {"User-Agent": "Agrolinking-Intelligence/1.0 (daily price reader; https://pis.agrolinking.com)"}
 SINCE    = "2015-01"
 COLUMNS  = ["period", "region", "country", "market", "commodity", "product", "product_code", "price_type",
             "price_local_t", "currency", "quantity_t", "ngn_per_currency", "price_ngn_t", "source_name",

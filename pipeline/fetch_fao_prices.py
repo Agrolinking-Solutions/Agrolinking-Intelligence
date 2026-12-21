@@ -35,7 +35,7 @@ logger.add(sys.stdout,
 BASE     = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_PATH = os.path.join(BASE, "data", "raw", "fao_fpma_prices.csv")
 API      = "https://fpma.fao.org/giews/v4/global/price_module/api/v1"
-HEADERS  = {"User-Agent": "Agrolinking-Intelligence/1.0 (daily price reader; contact: john@agrolinking.com)"}
+HEADERS  = {"User-Agent": "Agrolinking-Intelligence/1.0 (daily price reader; https://pis.agrolinking.com)"}
 SINCE    = "2015-01-01"
 
 # (FAO commodity name, price type) -> our commodity it describes

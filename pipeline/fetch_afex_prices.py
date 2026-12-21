@@ -40,7 +40,7 @@ logger.add(sys.stdout,
 BASE     = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_PATH = os.path.join(BASE, "data", "raw", "afex_prices.csv")
 URL      = "https://www.mansamarkets.com/commodities/{slug}"
-HEADERS  = {"User-Agent": "Agrolinking-Intelligence/1.0 (daily price reader; contact: john@agrolinking.com)"}
+HEADERS  = {"User-Agent": "Agrolinking-Intelligence/1.0 (daily price reader; https://pis.agrolinking.com)"}
 COLUMNS  = ["as_of_date", "mansa_commodity", "country", "price_type", "price_ngn_mt",
             "price_as_shown", "source", "url", "retrieved_on"]
 WORLD_PATH = os.path.join(BASE, "data", "raw", "world_prices.csv")

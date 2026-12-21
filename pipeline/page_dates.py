@@ -16,7 +16,7 @@ unrelated "latest news" story dated today, so "any date on the page" would
 have passed both misdated articles); else the first <time datetime>.
 
 A price may not be dated later than the page was last updated (plus
-TOLERANCE_DAYS). A page we can't open, or with no readable date, is not
+TOLERANCE_DAYS), nor more than MAX_UPDATE_DAYS after it was first published. A page we can't open, or with no readable date, is not
 confirmed - the price waits for human review rather than being trusted.
 """
 
@@ -25,8 +25,9 @@ from datetime import timedelta
 
 import requests
 
-HEADERS = {"User-Agent": "Agrolinking-Intelligence/1.0 (daily price reader; contact: john@agrolinking.com)"}
+HEADERS = {"User-Agent": "Agrolinking-Intelligence/1.0 (daily price reader; https://pis.agrolinking.com)"}
 TIMEOUT = 15
+MAX_UPDATE_DAYS = 365   # an update can't make an article over a year old carry today's price
 TOLERANCE_DAYS = 3     # a price may be dated a few days after the page's last update (time zones, weekly lists)
 
 PUBLISHED_META = ("article:published_time", "og:published_time", "datepublished",
@@ -37,11 +38,22 @@ _cache = {}
 
 
 def _to_date(text):
-    if not text:
+    """A date from markup text, or None. Strict: the text must hold a 4-digit
+    year, and nothing is guessed - fuzzy parsing read "2 days ago" as the 2nd
+    of this month and "November 2026" as 21 Nov (review 21 Dec 2026)."""
+    if not text or not re.search(r"(?<!\d)(19|20)\d{2}(?!\d)", str(text)):
         return None
     try:
         from dateutil import parser
-        return parser.parse(str(text), fuzzy=True).date()
+        from datetime import datetime, date as _date
+        t = str(text).strip()
+        if re.match(r"\d{4}-\d{2}-\d{2}", t):          # ISO, as in meta tags and JSON-LD
+            return _date.fromisoformat(t[:10])
+        # Nigerian pages write 05/11/2026 for 5 Nov; and a date with no day
+        # ("November 2026") is not a date: two defaults must agree
+        a = parser.parse(t, fuzzy=False, dayfirst=True, default=datetime(2000, 1, 1))
+        b = parser.parse(t, fuzzy=False, dayfirst=True, default=datetime(2000, 2, 2))
+        return a.date() if a.date() == b.date() else None
     except Exception:
         return None
 
@@ -146,8 +158,15 @@ def confirm_source_date(claimed, page):
     pub, mod = page.get("published"), page.get("modified")
     if pub is None and mod is None:
         return False, "no publication date on the page to confirm the price's date - needs human review"
+    # A price page updated since it was published can carry a newer price,
+    # but not one more than a year after publication: many sites refresh an
+    # old article's modified_time, and a 2023 article would then "confirm" a
+    # price dated today - the Daily Trust case again (review 21 Dec 2026).
     latest = max(d for d in (pub, mod) if d is not None)
     if claimed > latest + timedelta(days=TOLERANCE_DAYS):
         when = f"{pub or mod}" + (f", last updated {mod}" if pub and mod and mod != pub else "")
         return False, f"page is dated {when} but the search dated the price {claimed} - wrong date"
+    if pub is not None and claimed > pub + timedelta(days=MAX_UPDATE_DAYS):
+        return False, (f"page was published {pub}, over a year before the price's date {claimed}; "
+                       f"a later update date doesn't show the price is new - needs human review")
     return True, "page date confirms it"

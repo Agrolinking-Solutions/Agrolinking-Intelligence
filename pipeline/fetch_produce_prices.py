@@ -39,7 +39,7 @@ logger.add(sys.stdout,
 
 BASE     = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_PATH = os.path.join(BASE, "data", "raw", "produce_prices.csv")
-HEADERS  = {"User-Agent": "Agrolinking-Intelligence/1.0 (daily price reader; contact: john@agrolinking.com)"}
+HEADERS  = {"User-Agent": "Agrolinking-Intelligence/1.0 (daily price reader; https://pis.agrolinking.com)"}
 COLDHUBS_API = "https://coldhubs.com/wp-json/wp/v2/posts?search=market&per_page=20&_fields=date,link,title,content"
 BAM_API      = "https://businessamlive.com/wp-json/wp/v2/posts?search=kg%20bag&per_page=20&_fields=date,link,title,content"
 LOOKBACK_DAYS = 120          # older posts are not read again

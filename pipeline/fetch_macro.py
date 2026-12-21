@@ -49,7 +49,7 @@ logger.add(sys.stdout,
 
 EXT     = os.path.dirname(PATHS["inflation"])
 CBN     = "https://www.cbn.gov.ng/api"
-HEADERS = {"User-Agent": "Agrolinking-Intelligence/1.0 (daily data reader; contact: john@agrolinking.com)"}
+HEADERS = {"User-Agent": "Agrolinking-Intelligence/1.0 (daily data reader; https://pis.agrolinking.com)"}
 PUBLISH_DAY = 15            # CBN/NBS publish a month's CPI around the 15th of the next month
 THIN_MARKETS = 10           # WFP months with fewer petrol markets than this are dropped
 
