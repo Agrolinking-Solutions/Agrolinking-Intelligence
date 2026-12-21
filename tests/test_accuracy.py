@@ -1000,7 +1000,7 @@ def test_one_missing_afex_monday_is_not_a_stopped_feed():
     """8 Dec 2026: AFEX's last price was Fri 4 Dec (dated Mon 30 Nov) and there was no Monday file,
     so a 7-day limit opened issue #17 although AFEX was posting. A full week without prices still alerts."""
     f = load("19_feed_alerts")
-    f.FEEDS.pop("Fresh produce")        # a file feed, tested below; this test is about AFEX
+    f.FEEDS.pop("Fresh produce"); f.FEEDS.pop("FEWS NET API")   # file feeds, tested below; this test is about AFEX
     master = pd.DataFrame({"commodity": ["Maize (white)"], "date": pd.to_datetime(["2026-11-30"]),
                            "price_ngn_mt": [535_000.0], "data_source": ["AFEX"]})
     assert f.plan(f.feed_status(master, D("2026-12-08")), [], D("2026-12-08")) == []
@@ -1022,13 +1022,27 @@ def test_fresh_produce_feed_alerts_when_reports_stop(tmp_path):
     assert "Pepper, Tomato" in late[0]["body"] and "no forecast rests on them" in late[0]["body"]
 
 
+def test_fews_api_feed_alerts_when_months_stop(tmp_path):
+    f = load("19_feed_alerts")
+    path = tmp_path / "fews_prices.csv"
+    pd.DataFrame({"date": ["2026-11-30", "2026-11-30"], "our_commodity": ["Beans (white)", "Sorghum"]}).to_csv(path, index=False)
+    f.FEEDS = {"FEWS NET API": dict(f.FEEDS["FEWS NET API"], file=str(path))}
+    empty = pd.DataFrame(columns=["commodity", "date", "price_ngn_mt", "data_source"])
+    assert f.plan(f.feed_status(empty, D("2027-01-20")), [], D("2027-01-20")) == []      # 51 days: December not due yet
+    late = f.plan(f.feed_status(empty, D("2027-02-15")), [], D("2027-02-15"))
+    assert [(a["do"], a["feed"]) for a in late] == [("open", "FEWS NET API")]
+    assert "Beans (white), Sorghum" in late[0]["body"] and "no forecast rests on them" not in late[0]["body"]
+
+
 def test_afex_maize_is_white_and_yellow_is_a_labelled_estimate():
     """Mansa Markets, 3 Nov 2026: AFEX's maize is white maize. It had been yellow maize's real price
     since 15 Oct. Yellow maize (no real price since Jan 2023) is now white's real price x 1.023,
     labelled an estimate, and replaces World Bank's yellow proxy (691K in Jul 2026 vs real ~377K)."""
     from config.settings import SIBLING_PRICES, SIBLING_SOURCE
     from pipeline.fetch_afex_prices import MANSA_TO_OURS
-    assert load("01_ingest").AFEX_AS_REAL == {"maize": ["Maize (white)"]}
+    afex = load("01_ingest").AFEX_AS_REAL
+    assert afex["maize"] == ["Maize (white)"]
+    assert not any("Maize (yellow)" in ours for ours in afex.values())
     assert MANSA_TO_OURS["maize"] == ["Maize (white)"]
     assert SIBLING_SOURCE not in REAL_SOURCES
     ratio = SIBLING_PRICES["Maize (yellow)"][1]

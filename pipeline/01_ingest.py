@@ -278,8 +278,97 @@ def field_trial_report(master: pd.DataFrame, weeks: pd.DataFrame = None,
 # 3 Nov 2026: "white maize, not yellow or a mix"; no delivery location or
 # warehouse). It was used for yellow maize from 15 Oct 2026 while the grade
 # was unknown; yellow maize is now white x SIBLING_PRICES, labelled an estimate.
-AFEX_AS_REAL = {"maize": ["Maize (white)"]}
-AFEX_GRADE = {"maize": "white maize"}
+# Sorghum (21 Dec 2026, John): AFEX trades it daily, so it fills the weeks
+# Agricome hasn't posted - level-matched to Agricome first (LEVEL_MATCH).
+AFEX_AS_REAL = {"maize": ["Maize (white)"], "sorghum": ["Sorghum"]}
+AFEX_GRADE = {"maize": "white maize", "sorghum": "sorghum, grade not stated"}
+
+# A commodity's lead source, and the sources that may fill the weeks it has
+# no price for - each first put on the lead's level: times the median of the
+# lead's monthly average over that source's, across the last LEVEL_MONTHS
+# months both have up to that week. With fewer than LEVEL_MIN_MONTHS shared
+# months the row is used as it is, and says so.
+#   Sorghum: WFP (North East shop prices) ran 1.04-1.27x Agricome in 2025 and
+#     0.80-0.94x in 2026, so filling Agricome's gaps with raw WFP put 10-24%
+#     zigzags in the line (Apr-Aug 2026). AFEX (daily) fills first, then WFP,
+#     then FEWS NET's monthly figure.
+#   Beans, local and imported rice: WFP's month arrives ~5 weeks late; FEWS
+#     NET's own API (fetch_fews_prices.py) has the month ~3 weeks sooner, so it
+#     carries the line on from WFP's latest month (only after it: FEWS_DIRECT).
+LEAD_SOURCES = {"Agricome": {"Agricome"}, "WFP": {"WFP", "WFP_provisional"}}
+LEVEL_MATCH = {
+    "Sorghum":        ("Agricome", {"AFEX", "WFP", "FEWS_API"}),
+    "Beans (white)":  ("WFP", {"FEWS_API"}),
+    "Beans (red)":    ("WFP", {"FEWS_API"}),
+    "Rice (local)":   ("WFP", {"FEWS_API"}),
+    "Rice (foreign)": ("WFP", {"FEWS_API"}),
+}
+LEVEL_MONTHS, LEVEL_MIN_MONTHS = 6, 3
+# Which source fills a gap first, per commodity: AFEX prints daily, WFP's
+# month arrives ~5 weeks late, so AFEX is the one kept and WFP comes second.
+GAP_PRIORITY = {"Sorghum": {"AFEX": 0.5}}
+FEWS_DIRECT_SOURCE = "FEWS NET data API"
+
+
+def fill_group(df: pd.DataFrame) -> pd.Series:
+    """Which filling source each row is (LEVEL_MATCH), or None."""
+    g = df["data_source"].map({"AFEX": "AFEX", "WFP": "WFP", "WFP_provisional": "WFP"})
+    api = df["source"].astype(str).str.startswith(FEWS_DIRECT_SOURCE)
+    return g.where(~api, "FEWS_API")
+
+
+def level_match(combined: pd.DataFrame, chosen: pd.DataFrame) -> pd.DataFrame:
+    """
+    Put rows chosen from a filling source onto the lead source's level
+    (LEVEL_MATCH). combined: every source's rows before one is chosen per
+    week; chosen: the rows kept. Returns chosen with those rows rescaled.
+    """
+    chosen = chosen.copy()
+    chosen_group = fill_group(chosen)
+    for commodity, (lead, fillers) in LEVEL_MATCH.items():
+        rows = combined[combined["commodity"] == commodity]
+        month = rows["date"].dt.to_period("M")
+        is_lead = rows["data_source"].isin(LEAD_SOURCES[lead])
+        lead_m = rows[is_lead].groupby(month[is_lead])["price_ngn_mt"].mean()
+        if lead_m.empty:
+            continue
+        group = fill_group(rows)
+        shared = {g: pd.concat([lead_m, rows[group == g].groupby(month[group == g])["price_ngn_mt"].mean()],
+                               axis=1, keys=["lead", "src"]).dropna()
+                  for g in fillers}
+        # only gaps inside or after the lead's own record: before it there is no level to match
+        first_lead = rows.loc[is_lead, "date"].min()
+        idx = chosen.index[(chosen["commodity"] == commodity) & chosen_group.isin(fillers)
+                           & (chosen["date"] >= first_lead)]
+        for i in idx:
+            g = chosen_group[i]
+            m = chosen.at[i, "date"].to_period("M")
+            both = shared[g][shared[g].index <= m].tail(LEVEL_MONTHS)
+            if len(both) < LEVEL_MIN_MONTHS:
+                chosen.at[i, "notes"] = (f"{chosen.at[i, 'notes']} | not level-matched: only "
+                                         f"{len(both)} month(s) shared with {lead}")
+                continue
+            ratio = float((both["lead"] / both["src"]).median())
+            chosen.at[i, "price_ngn_mt"] = chosen.at[i, "price_ngn_mt"] * ratio
+            chosen.at[i, "notes"] = (f"{chosen.at[i, 'notes']} | level-matched to {lead}: x{ratio:.3f} "
+                                     f"(median of {len(both)} months both have, "
+                                     f"{both.index[0]} to {both.index[-1]})")
+        if len(idx):
+            logger.info(f"  {commodity}: {len(idx)} week(s) filled from other sources, put on {lead}'s level")
+    return chosen
+
+
+def after_lead_only(combined: pd.DataFrame) -> pd.DataFrame:
+    """FEWS NET API rows only for weeks after the lead source's latest price (LEVEL_MATCH)."""
+    api = combined["source"].astype(str).str.startswith(FEWS_DIRECT_SOURCE)
+    if not api.any():
+        return combined
+    keep = ~api
+    for commodity, (lead, _) in LEVEL_MATCH.items():
+        c = combined["commodity"] == commodity
+        last = combined.loc[c & combined["data_source"].isin(LEAD_SOURCES[lead]), "date"].max()
+        keep |= api & c & (combined["date"] > last if pd.notna(last) else True)
+    return combined[keep]
 
 
 def load_afex_prices() -> pd.DataFrame:
@@ -830,6 +919,41 @@ def place_legacy_wfp(agricome_df: pd.DataFrame, current: pd.DataFrame) -> pd.Dat
     return pd.concat(keep, ignore_index=True)
 
 
+# FEWS NET's own data API (fetch_fews_prices.py, data/raw/fews_prices.csv):
+# one national WHOLESALE price per commodity and month, the median per kg of
+# the markets reporting (Kano Dawanau, Ibadan Bodija, Maiduguri, Biu, Damaturu,
+# Potiskum, Mubi, Kaura Namoda, Dandume). Used only where LEVEL_MATCH lists it.
+FEWS_DIRECT_MIN_MARKETS = 4
+
+
+def load_fews_direct() -> pd.DataFrame:
+    cols = ["commodity", "date", "price_ngn_mt", "currency", "unit", "source", "market_type",
+            "region", "fx_rate", "rainfall_index", "data_quality_score", "is_validated",
+            "notes", "data_source"]
+    path = os.path.join(os.path.dirname(PATHS["raw_web_prices"]), "fews_prices.csv")
+    if not os.path.exists(path):
+        return pd.DataFrame(columns=cols)
+    f = pd.read_csv(path, parse_dates=["date"])
+    used = [c for c, (_, fillers) in LEVEL_MATCH.items() if "FEWS_API" in fillers]
+    f = f[f["our_commodity"].isin(used) & (f["price_ngn_mt"] > 0)]
+    if f.empty:
+        return pd.DataFrame(columns=cols)
+    g = f.groupby(["our_commodity", "date"])["price_ngn_mt"].agg(["median", "size"]).reset_index()
+    g = g[g["size"] >= FEWS_DIRECT_MIN_MARKETS]
+    rows = [{"commodity": r["our_commodity"], "date": r["date"], "price_ngn_mt": float(r["median"]),
+             "currency": "NGN", "unit": "NGN/MT",
+             "source": f"{FEWS_DIRECT_SOURCE} (monthly, median of {int(r['size'])} markets)",
+             "market_type": "wholesale", "region": "National", "fx_rate": np.nan, "rainfall_index": np.nan,
+             "data_quality_score": 0.85, "is_validated": True,
+             "notes": (f"FEWS NET wholesale prices, {r['date']:%b %Y} average, median per kg of "
+                       f"{int(r['size'])} markets - fdw.fews.net"),
+             "data_source": "FEWS_NET"} for _, r in g.iterrows()]
+    if not rows:
+        return pd.DataFrame(columns=cols)
+    logger.success(f"FEWS NET API prices loaded: {len(rows):,} months | {sorted(g['our_commodity'].unique())}")
+    return pd.DataFrame(rows)[cols]
+
+
 def merge_sources(agricome_df: pd.DataFrame, wfp_df: pd.DataFrame,
                   web_df: pd.DataFrame = None) -> pd.DataFrame:
     """
@@ -878,12 +1002,18 @@ def merge_sources(agricome_df: pd.DataFrame, wfp_df: pd.DataFrame,
     source_priority = {"Agricome": 0, "Agrolinking_primary": 0, "FEWS_NET": 0.8, "WFP": 1,
                        "WFP_provisional": 1.1, "AFEX": 1.5, "Web_search": 2, "WB_RTP_estimate": 3}
     combined["_priority"] = combined["data_source"].map(source_priority).fillna(9)
+    for commodity, override in GAP_PRIORITY.items():
+        for src, prio in override.items():
+            combined.loc[(combined["commodity"] == commodity) & (combined["data_source"] == src), "_priority"] = prio
     combined = combined.sort_values(["commodity", "date", "_priority", "_obs_date"],
                                     ascending=[True, True, True, False], kind="stable")
 
     # Drop duplicates: keep first (Agricome wins; within a source, its latest post that week)
     before = len(combined)
+    everything = combined                 # every source's history: the levels are measured on it
+    combined = after_lead_only(combined)
     combined = combined.drop_duplicates(subset=["commodity", "date"], keep="first")
+    combined = level_match(everything, combined)
     dupes_removed = before - len(combined)
     logger.info(f"  Deduplication: removed {dupes_removed:,} overlapping rows (Agricome priority)")
 
@@ -1102,7 +1232,7 @@ def run_ingestion() -> pd.DataFrame:
     except Exception as e:      # one source must not stop the run (a field-quote bug did, 24 Nov 2026)
         logger.error(f"  FIELD QUOTES NOT LOADED - today's forecasts run without them: {e!r}")
         field_df = None
-    web_df                = pd.concat([load_web_prices(), load_afex_prices(), load_fews_prices()]
+    web_df                = pd.concat([load_web_prices(), load_afex_prices(), load_fews_prices(), load_fews_direct()]
                                       + ([field_df] if field_df is not None else []), ignore_index=True)
     master_df             = merge_sources(agricome_df, wfp_commodity_df, web_df)
     save_outputs(master_df, fuel_df)

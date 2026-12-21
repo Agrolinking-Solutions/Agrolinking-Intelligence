@@ -66,6 +66,17 @@ FEEDS = {
                       "check": "Open step 00i of the latest daily run. If both sites are read but give no new "
                                "rows, they have stopped publishing market reports with bag sizes; AgLens then "
                                "falls back to older or WFP prices for these crops."},
+    # Monthly: November's average arrives about 3 weeks after the month ends,
+    # so the newest month-end is up to ~55 days old before the next one.
+    "FEWS NET API": {"max_days": 70,
+                     "file": os.path.join(os.path.dirname(PATHS["master"]), "..", "raw", "fews_prices.csv"),
+                     "date_col": "date", "name_col": "our_commodity", "forecast": True,
+                     "what": "FEWS NET's monthly wholesale prices from its own data API "
+                             "(pipeline/fetch_fews_prices.py), which carry beans and rice on from WFP's "
+                             "latest month and fill sorghum weeks Agricome has no post for",
+                     "check": "Open step 00m of the latest daily run. If the API answered but the newest "
+                              "month didn't move, FEWS NET hasn't published it yet; check "
+                              "https://fews.net/west-africa/nigeria for a delay notice."},
 }
 
 
@@ -80,7 +91,9 @@ def feed_status(master, today):
     out = {}
     for feed in FEEDS:
         if FEEDS[feed].get("file"):
-            out[feed] = file_feed_status(FEEDS[feed]["file"], today)
+            cfg = FEEDS[feed]
+            out[feed] = file_feed_status(cfg["file"], today, cfg.get("date_col", "price_date"),
+                                         cfg.get("name_col", "crop"))
             continue
         rows = real[real["data_source"] == feed]
         latest = rows["date"].max().date() if len(rows) else None
@@ -90,17 +103,17 @@ def feed_status(master, today):
     return out
 
 
-def file_feed_status(path, today):
-    """A feed kept in its own file (price_date, crop columns), not in the master."""
+def file_feed_status(path, today, date_col="price_date", name_col="crop"):
+    """A feed kept in its own file (a date column and a name column), not in the master."""
     try:
-        df = pd.read_csv(path, parse_dates=["price_date"])
+        df = pd.read_csv(path, parse_dates=[date_col])
     except (OSError, ValueError):
         return {"latest": None, "days": None, "resting": []}
-    if df.empty or df["price_date"].isna().all():
+    if df.empty or df[date_col].isna().all():
         return {"latest": None, "days": None, "resting": []}
-    latest = df["price_date"].max().date()
+    latest = df[date_col].max().date()
     return {"latest": latest, "days": (today - latest).days,
-            "resting": sorted(df["crop"].dropna().unique().tolist())}
+            "resting": sorted(df[name_col].dropna().unique().tolist())}
 
 
 def issue_body(feed, s, today):
@@ -110,7 +123,7 @@ def issue_body(feed, s, today):
             f"{cfg['what']}.\n\n"
             f"Resting on it: {', '.join(s['resting']) or 'none'}. "
             + ("Their prices get older until a new one arrives (no forecast rests on them).\n\n"
-               if FEEDS[feed].get("file") else
+               if FEEDS[feed].get("file") and not FEEDS[feed].get("forecast") else
                "Their forecasts carry the last price forward until a new one arrives, and their "
                "accuracy can't be measured meanwhile.\n\n")
             + 

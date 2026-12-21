@@ -15,7 +15,7 @@ from loguru import logger
 warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config.settings import (PATHS, COMMODITIES, REAL_SOURCES, SIBLING_PRICES, SIBLING_SOURCE,
-                             SIBLING_AFTER_DAYS)
+                             SIBLING_AFTER_DAYS, RETAIL_ONLY)
 
 logger.remove()
 logger.add(sys.stdout,
@@ -319,7 +319,8 @@ def run_cleaning():
                 new_rows.append({
                     "commodity":commodity,"date":d,"price_ngn_mt":np.nan,
                     "currency":"NGN","unit":"NGN/MT","source":"Gap-filled",
-                    "market_type":"wholesale","region":"National",
+                    # the commodity's price basis: shop prices for RETAIL_ONLY
+                    "market_type":"retail" if commodity in RETAIL_ONLY else "wholesale","region":"National",
                     "fx_rate":np.nan,"rainfall_index":np.nan,
                     "data_quality_score":0.60,"is_validated":False,
                     "notes":"Weekly gap-fill","data_source":"Interpolated",
@@ -351,9 +352,15 @@ def run_cleaning():
             (df["record_type"]=="historical")
         )
         if mask.sum()<3: continue
-        df.loc[mask,"price_ngn_mt"] = (
-            df.loc[mask,"price_ngn_mt"]
-            .rolling(window=3,min_periods=1,center=True).median()
+        # Only across weeks that follow each other. Rolling over every
+        # gap-filler row at once took "neighbours" from months away: Sorghum's
+        # 16 Feb 2026 fill (between 300,000 and 275,000) came out 320,000,
+        # the 19 Jan fill's value (21 Dec 2026).
+        rows = df.loc[mask].sort_values("date")
+        run  = (rows["date"].diff() != pd.Timedelta(weeks=1)).cumsum()
+        df.loc[rows.index,"price_ngn_mt"] = (
+            rows.groupby(run)["price_ngn_mt"]
+            .transform(lambda s: s.rolling(window=3,min_periods=1,center=True).median())
         )
 
     df = df.sort_values(["commodity","date"]).reset_index(drop=True)
