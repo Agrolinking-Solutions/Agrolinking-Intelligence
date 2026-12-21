@@ -143,8 +143,8 @@ def test_arbitrage_uses_road_distance_and_measured_gaps_only():
     arb, not_computed = i.compute_arbitrage(z, {})
     a = arb["Maize (white)"]
     assert (a["source_state"], a["destination_state"]) == ("Kogi", "Borno"), "Lagos is a guessed gap"
-    assert a["distance_km"] == 1140, "was 100: the difference of two distances from Kano"
-    assert a["freight_cost_ngn_kg"] == pytest.approx(136.8)
+    assert a["distance_km"] == 989, "was 100: the difference of two distances from Kano"
+    assert a["freight_cost_ngn_kg"] == pytest.approx(118.68)
     assert "Eggs" in not_computed and "Eggs" not in arb
     only_guesses = i.compute_arbitrage(zonal({"Kogi": (1.0, "estimated"), "Borno": (2.0, "estimated")}), {})
     assert only_guesses[0] == {} and "need 2" in only_guesses[1]["Maize (white)"]
@@ -162,11 +162,23 @@ def test_spreads_say_which_prices_are_guesses():
 def test_routes_and_arbitrage_share_one_distance_table():
     from pipeline.routes_table import road_distance
     import api
-    assert road_distance("Kogi", "Borno") == (1140, "estimated_via_hub")
-    assert road_distance("Lagos", "Oyo") == (130, "direct")
+    from pipeline.routes_table import STATES, DISTANCES
+    assert road_distance("Kogi", "Borno") == (989, "direct")
+    assert road_distance("Oyo", "Lagos") == (133, "direct")
     assert road_distance("Lagos", "Lagos") == (None, None)
     r = next(x for x in api.route_distances()["routes"] if {x["origin"], x["destination"]} == {"Kogi", "Borno"})
-    assert r["distance_km"] == 1140
+    assert r["distance_km"] == 989
+
+
+def test_every_state_pair_has_a_real_distance():
+    # 21 Dec 2026: unlisted pairs went through Kano (Kaduna-Oyo 1,055 km, real 647)
+    from pipeline.routes_table import STATES, DISTANCES, road_distance
+    names = list(STATES)
+    pairs = [(a, b) for i, a in enumerate(names) for b in names[i + 1:]]
+    assert len(DISTANCES) == len(pairs) == 66
+    assert all(road_distance(a, b)[1] == "direct" for a, b in pairs)
+    assert road_distance("Kaduna", "Oyo") == (647, "direct")
+    assert road_distance("Anambra", "Delta") == (13, "direct")
 
 
 # ── P4: an estimate's correction is not a market move ───────────────────────

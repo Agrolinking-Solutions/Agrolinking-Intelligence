@@ -61,6 +61,17 @@ MIN_MONTHS = 24
 # Outside this band the "factor" is a product or unit mismatch, not a price
 # gap (WFP's Lagos "Rice (local)" sits at 0.55 of other states every month).
 SANE_RANGE = (0.7, 1.5)
+# Factors inside that band that still compare different products. Checked
+# against dated market prices before being dropped.
+EXCLUDE = {
+    # WFP's Ibadan "Cowpeas (brown)" ran BELOW white cowpeas in the same market
+    # (Jan 2023: 32,000 vs 48,000 per 100 kg) and its ratio to Lagos swung from
+    # 0.57 to 1.78 across years - another variety. 2026 sources put Ibadan brown
+    # beans at or above Lagos (Bodija 1.44M vs Mile 12 1.50M/t, Jun 2026; NBS:
+    # Oyo dearest state for brown beans, Mar-Apr 2026), while this factor made
+    # Oyo 880K vs Lagos 1.38M on /arbitrage (21 Dec 2026).
+    ("Oyo", "Beans (red)"),
+}
 
 
 def build_measured(wfp_path=WFP_PATH, out_path=MEASURED_PATH):
@@ -81,6 +92,7 @@ def build_measured(wfp_path=WFP_PATH, out_path=MEASURED_PATH):
            .agg(price_factor="median", months="size").reset_index()
            .rename(columns={"admin1": "state"}))
     f = f[(f["months"] >= MIN_MONTHS) & f["price_factor"].between(*SANE_RANGE)]
+    f = f[[k not in EXCLUDE for k in zip(f["state"], f["commodity"])]]
     f["source"] = MEASURED
     fews = build_fews()
     if len(fews):
