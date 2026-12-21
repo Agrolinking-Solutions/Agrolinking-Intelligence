@@ -31,15 +31,22 @@ def test_horizons_end_at_run_date_plus_horizon():
     f = load("05_forecast")
     # the published forecast is the champion; the old ML models only slow this down
     f.forecast_arima = f.forecast_prophet = f.forecast_xgboost = lambda *a, **k: None
-    run = datetime(2026, 12, 12, 5, 0)          # a Saturday
+    # A Saturday after Hibiscus' latest weekly price. A fixed date (it was 12
+    # Dec) breaks as soon as a newer week reaches the master: a run can't be
+    # dated before the prices it reads (the Tests step failed 19-21 Dec).
+    master = pd.read_csv(os.path.join(ROOT, "data", "processed", "agrolinking_master.csv"),
+                         usecols=["commodity", "date", "data_source"])
+    real = master[(master.commodity == "Hibiscus") & (master.data_source == "Agricome")]
+    last = pd.Timestamp(real["date"].max())
+    run = (last + pd.Timedelta(days=(5 - last.weekday()) % 7)).to_pydatetime().replace(hour=5)
     fc = f.forecast_commodity("Hibiscus", run)
-    assert fc["last_known_date"] == "2026-12-12"    # today's price on the curve
+    assert fc["last_known_date"] == day(run)        # today's price on the curve
     for name, n in f.HORIZONS.items():
         h = fc["horizons"][name]
         assert h["dates"][0] == day(run, 1), name
         assert h["forecast_end"]["date"] == day(run, n), name
         assert len(h["dates"]) == n
-    assert fc["daily_series"]["dates"][0] == "2026-12-13"
+    assert fc["daily_series"]["dates"][0] == day(run, 1)
 
 
 def test_live_accuracy_scores_at_publication_date_plus_horizon():
