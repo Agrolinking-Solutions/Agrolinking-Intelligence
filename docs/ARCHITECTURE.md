@@ -1,6 +1,7 @@
 # System Architecture
 
-Rewritten 3 Nov 2026 to match the code. The earlier version described the
+Rewritten 3 Nov 2026 to match the code; forecasting, schedules and failure
+handling updated 21 Dec 2026. The earlier version described the
 ML ensemble, date-seeded "daily noise", correction towards typed-in prices
 and Render/Streamlit hosting; none of that is how the platform works now.
 
@@ -21,7 +22,7 @@ Sources ──► GitHub Actions ──► repository files ──► API server
 | Part | Where | Notes |
 |---|---|---|
 | Daily pipeline | `.github/workflows/daily_pipeline.yml` | 04:17 UTC (05:17 Lagos) plus backup slots; a gate skips a slot once the day's run has committed |
-| Web price search | `.github/workflows/web_price_stream.yml` | Every 3 hours; Claude (Anthropic API) writes candidates to Postgres; also runs the uptime check |
+| Web price stream | `.github/workflows/web_price_stream.yml` | Web price search twice a day (03:11 and 15:11 Lagos): Claude (Anthropic API) writes candidates to Postgres. Uptime check every 3 hours (:41 past every third hour UTC) |
 | API | `api.py` on a VPS, `https://pis-api.agrolinking.com` | FastAPI; the server pulls the repository on every push to `main` (~6 minutes) |
 | Website | `https://pis.agrolinking.com` | Same VPS; built by Victor |
 | Database | Postgres + TimescaleDB, address in the `TSDB_URL` secret | Second store; see Storage |
@@ -57,14 +58,16 @@ the full inventory with what is real and what is estimated.
 
 ## The daily run
 
-1. **Fetch** (steps 00-00j): external factors, weather, web price
-   promotion, WFP, CBN macro, AFEX, FAO/FEWS NET, produce and farm prices.
+1. **Fetch** (steps 00-00l): external factors, weather, web price
+   search and promotion, WFP, CBN macro, NBS price groups, AFEX, FAO/FEWS
+   NET, produce and farm prices, export and neighbouring-market prices.
 2. **Build the history** (01 ingest, 02 clean, 03 features): one row per
    commodity per week; partner prices beat web prices beat estimates; known
    bad data dropped (CFA-franc border markets before 2017, `WFP_MISDATED`,
    withdrawn web prices); filled-in weeks only between two real prices.
-3. **Train** (04): the old ML models (ARIMA, Prophet, XGBoost, LSTM). Still
-   run, not published.
+3. **Train** (04): the old ML models (ARIMA, Prophet, XGBoost). No longer
+   part of the daily run since 10 Nov 2026; `pipeline/04_train.py` can be
+   run locally for comparison. Not published.
 4. **Choose the method** (04b, `13_select_forecaster.py`) and **forecast**
    (05, `05_forecast.py`, `drift_models.py`), described below.
 5. **Validate** (06): compare with the newest real price from the last 45
@@ -81,19 +84,28 @@ the full inventory with what is real and what is estimated.
 
 ## Forecasting
 
-Eight explainable methods (`pipeline/drift_models.py`): `naive` (price
-holds), `infl@0.5`, `infl@1.0` (food-inflation drift), `trend@0.5` (half the
-last 26 weeks' movement, capped 1.5%/week), `season@0.5`, `season@1.0`
-(monthly pattern from at least 3 years of real prices), `mix`,
-`season+infl`.
+Since 14 Dec 2026 the published line (`PUBLISHED_METHOD` in
+`config/settings.py`) is `trend+season`: the latest real price, plus half the
+last 26 weeks' real-price movement per week (capped at 1.5% a week) for up
+to 13 weeks, then held, plus half the usual seasonal pattern. Shop-price
+series (beef, goat, eggs, dried fish; `MOVING_METHODS`) use `infl+season`:
+half of food inflation plus half the seasonal pattern. The seasonal pattern
+is a smooth 2-harmonic curve (`seasonal_pattern` in
+`pipeline/drift_models.py`) learned from the commodity's own real prices
+(3+ years), else EU import prices from Nigeria (Eurostat, months of at least
+10 t), else the crop calendar (labelled an estimate); wheat has none.
 
-`13_select_forecaster.py` replays each on the last 104 weeks of scored real
-prices at 4, 8, 13 and 26 weeks (weights 0.4/0.3/0.2/0.1). A challenger must
-beat `naive` by 0.3 points; at 26 weeks another method may take over
-gradually if at least 1 point better. The forecast starts from the latest
-real price carried to this week. Ranges come from measured errors
+The older methods (`naive` price holds, `infl@0.5`, `infl@1.0`, `trend@0.5`,
+`season@0.5`, `season@1.0`, `mix`, `season+infl`) are still scored.
+`13_select_forecaster.py` replays every method on the last 104 weeks of
+scored real prices; what the pre-Dec 2026 selection rules would pick is kept
+as the "challenger" (`model_selection.json`), and the Monday fair test
+reports when the challenger is ahead by `CHALLENGER_MARGIN`. The curve runs
+from the latest real price to today and on to 180 days; horizons are today +
+1, 7, 14, 30, 90 and 180 days. Ranges come from measured errors
 (`range_halfwidth`), aiming to hold the real price 8 times in 10 and widening
-with data age.
+with data age. `pipeline/outlook.py` describes the curve's rising and falling
+phases (API field `outlook`).
 
 Accuracy: weekly fair audit (`/accuracy` `fair_test`), the selection backtest
 (`backtest`), and live scoring of published forecasts (`live`, with
@@ -114,9 +126,12 @@ Accuracy: weekly fair audit (`/accuracy` `fair_test`), the selection backtest
 ## Failure handling
 
 - A failing core step stops the run; the API keeps serving the last good
-  files. GitHub emails the repository owner about failed runs.
+  files. GitHub's own failure email goes only to whoever last edited the
+  workflow's schedule, so the team-wide alarm is the uptime issue below
+  (the API serving old data).
 - Report-only steps (`continue-on-error`) never block publishing.
 - The quality gate (`pipeline/quality_gate.py`) blocks NaN/Infinity, merge
   markers or missing commodities from being committed.
 - `pipeline/uptime_check.py` (every 3 hours) opens an issue if the API or
-  website is down or the server stops picking up new runs.
+  website is down or the server stops picking up new runs. UptimeRobot also
+  watches the API and website (set up outside this repository).

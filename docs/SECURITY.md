@@ -15,7 +15,7 @@ Rewritten 3 Nov 2026 after a review against the code. Status is marked
 | Saved alerts | Done | Google ID token verified in `auth.py`; each user sees only their own; Postgres only |
 | Pinned packages | Done (3 Nov 2026) | `requirements.txt` exact pins; `constraints.txt` pins every package installed by the workflows; see "Updating packages" |
 | Pinned GitHub actions | Done (3 Nov 2026) | `uses:` references are commit SHAs with the version in a comment |
-| Uptime monitoring | Done (backstop, 3 Nov 2026) / Open (fast checks) | `pipeline/uptime_check.py` every 3 hours, issue label `uptime`. For 5-minute checks see "Uptime" - John to set up |
+| Uptime monitoring | Done (backstop 3 Nov 2026; UptimeRobot early Dec 2026) | `pipeline/uptime_check.py` every 3 hours, issue label `uptime`; UptimeRobot for fast checks, see "Uptime" |
 | Database connection and rights | Done (6-9 Nov 2026) | Victor ran `scripts/migration/least_privilege.sql` and moved the API to its own login. `pipeline/db_security_check.py` (daily, step 09g) confirms it: TLS 1.3 required, the pipeline login owns no tables and has no admin rights, no findings (20 Nov 2026) |
 | API server packages | Open | `requirements_api.txt` still has `>=` versions. Pin to the server's `pip freeze` - Victor |
 | Price data readable by anyone | Open - decision | No key on read endpoints; `/docs` public. Must be settled before FarmPaddy prices are served. See "API access" - John |
@@ -84,8 +84,8 @@ or while the server is serving forecasts older than the newest daily run 45
 minutes after it was committed (a broken deploy). It closes the issue when
 all is well.
 
-For checks every 5 minutes, add three monitors to a free outside service
-(e.g. UptimeRobot), with email alerts to the team:
+Fast checks run on UptimeRobot (set up early Dec 2026, outside this
+repository). The monitors it should hold, with email alerts to the team:
 
 - `https://pis-api.agrolinking.com/health`, keyword `operational`
 - `https://pis.agrolinking.com`

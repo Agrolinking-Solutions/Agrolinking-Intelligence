@@ -1,5 +1,11 @@
 # Fixes and Improvements (September 2026)
 
+> **Historical record, last edited 3 Oct 2026.** Kept for the reasoning behind
+> early fixes; much of it is out of date (it says 17 commodities - there are 18;
+> the staleness check, WFP refresh and version pinning listed as "next sprint"
+> are done; CORS is no longer open to all origins). For how the platform works
+> now see `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/SECURITY.md` and the README.
+
 ## Infrastructure Change Log
 
 ### October 2026 — Moved API hosting from Render to a VPS

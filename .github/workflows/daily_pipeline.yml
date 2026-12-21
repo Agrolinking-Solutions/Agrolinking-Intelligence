@@ -1,6 +1,6 @@
 name: Daily Forecast Pipeline
 
-# Runs the full 01→10 pipeline every day, unattended, and commits the
+# Runs the full pipeline (fetch, 01-08, checks) every day, unattended, and commits the
 # results back to the repo. This replaces manually running each step
 # by hand — the anchor/validated-actual cycle only advances daily if
 # something actually runs the pipeline every day; this is that "something".
@@ -93,8 +93,9 @@ jobs:
       # Same sequence as the manual runs this session established:
       # 01 (ingest) → 02 (clean) → 03 (features) → 13 (method choice) →
       # 05 (forecast) → 06 (validate) → 07 (zonal) → 08 (intelligence).
-      # 09 (staleness) and 10 (web price search) run after, both with
-      # continue-on-error: true since neither should block publishing
+      # The fetch steps (00-00l, including the web price search 00b)
+      # run before, and the checks (09-09g, tests, status) after, all
+      # with continue-on-error: true since none should block publishing
       # today's otherwise-valid forecasts.
       # Each step's failure stops the run rather than silently
       # continuing on bad/partial data.
