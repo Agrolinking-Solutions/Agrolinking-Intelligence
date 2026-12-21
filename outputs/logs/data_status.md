@@ -1,4 +1,4 @@
-## Real-data status - 20 December 2026
+## Real-data status - 21 December 2026
 
 **Steps that failed today (1 of 34) - see this run's page for the error:**
 - Tests
@@ -7,15 +7,15 @@
 
 | Still waiting for real data | Last real price | Days ago |
 |---|---|---|
-| Maize (yellow) | 2023-01-09 | 1441 |
-| Wheat | 2026-04-13 | 251 |
+| Maize (yellow) | 2023-01-09 | 1442 |
+| Wheat | 2026-04-13 | 252 |
 
 **Web prices added today: 0**
-- Maize (yellow): 15 found, none used - 7x not a wholesale price (or level not recorded), 5x too far from our yardstick, 2x no exact date on the source, 1x low confidence (forum, undated list or shop)
+- Maize (yellow): 16 found, none used - 8x not a wholesale price (or level not recorded), 5x too far from our yardstick, 2x no exact date on the source, 1x low confidence (forum, undated list or shop)
 - Wheat: 20 found, none used - 18x one state's price, no measured gap to national, 1x low confidence (forum, undated list or shop), 1x source too old
 
-**Our prices vs independent web prices:** 4 agree, 1 check, 2 disagree, 9 no web price, 2 our price is old
-- DISAGREE: Maize (white) - ours N516,570 (AFEX), web N809,902 from 2 site(s), +57%
+**Our prices vs independent web prices:** 3 agree, 1 check, 2 disagree, 10 no web price, 2 our price is old
+- DISAGREE: Maize (white) - ours N513,870 (AFEX), web N809,902 from 2 site(s), +58%
 - DISAGREE: Sesame - ours N1,500,000 (Agricome), web N2,047,500 from 1 site(s), +36%
 - CHECK: Beans (white) - ours N974,930 (WFP_provisional), web N1,235,154 from 1 site(s), +27%
 
