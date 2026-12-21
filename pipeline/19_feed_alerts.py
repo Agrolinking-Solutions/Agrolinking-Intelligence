@@ -2,8 +2,9 @@
 AGROLINKING COMMODITY INTELLIGENCE SYSTEM
 Feed alerts: a GitHub issue when a price feed we depend on stops
 
-Seven commodities rest on Agricome's weekly prices and yellow maize on AFEX's
-daily exchange price. When either stops, the forecasts quietly carry the last
+Seven commodities rest on Agricome's weekly prices and white maize on AFEX's
+daily exchange price (yellow maize is estimated from white maize); AgLens'
+fresh-produce prices come from ColdHubs and Business A.M. reports. When either stops, the forecasts quietly carry the last
 price forward and accuracy freezes - Agricome's last prices were for the week
 of 19 Oct 2026 and nothing said so. This keeps one open GitHub issue,
 labelled data-feed, per feed whose newest price is older than its limit:
@@ -56,6 +57,15 @@ FEEDS = {
                  "what": "AFEX exchange prices, read daily from Mansa Markets (pipeline/fetch_afex_prices.py)",
                  "check": "Open step 00e of the latest daily run: the Mansa Markets page may have changed "
                           "or stopped showing AFEX's price."},
+    # Not in the master: AgLens' farm crop prices (tomato, pepper, onion, sweet
+    # potato). Stopped 26 Oct 2026 and nothing said so (review 21 Dec 2026).
+    "Fresh produce": {"max_days": 21,
+                      "file": os.path.join(os.path.dirname(PATHS["master"]), "..", "raw", "produce_prices.csv"),
+                      "what": "Fresh-produce prices for AgLens, read weekly from ColdHubs' and Business A.M.'s "
+                              "market reports (pipeline/fetch_produce_prices.py)",
+                      "check": "Open step 00i of the latest daily run. If both sites are read but give no new "
+                               "rows, they have stopped publishing market reports with bag sizes; AgLens then "
+                               "falls back to older or WFP prices for these crops."},
 }
 
 
@@ -69,6 +79,9 @@ def feed_status(master, today):
     newest = real.sort_values("date").groupby("commodity").tail(1).set_index("commodity")["data_source"]
     out = {}
     for feed in FEEDS:
+        if FEEDS[feed].get("file"):
+            out[feed] = file_feed_status(FEEDS[feed]["file"], today)
+            continue
         rows = real[real["data_source"] == feed]
         latest = rows["date"].max().date() if len(rows) else None
         out[feed] = {"latest": latest, "days": (today - latest).days if latest else None,
@@ -77,13 +90,30 @@ def feed_status(master, today):
     return out
 
 
+def file_feed_status(path, today):
+    """A feed kept in its own file (price_date, crop columns), not in the master."""
+    try:
+        df = pd.read_csv(path, parse_dates=["price_date"])
+    except (OSError, ValueError):
+        return {"latest": None, "days": None, "resting": []}
+    if df.empty or df["price_date"].isna().all():
+        return {"latest": None, "days": None, "resting": []}
+    latest = df["price_date"].max().date()
+    return {"latest": latest, "days": (today - latest).days,
+            "resting": sorted(df["crop"].dropna().unique().tolist())}
+
+
 def issue_body(feed, s, today):
     cfg = FEEDS[feed]
     return (f"No new price from **{feed}** for **{s['days']} days**: the newest is for the week of "
             f"{s['latest']} (limit {cfg['max_days']} days). Checked {today}.\n\n"
             f"{cfg['what']}.\n\n"
-            f"Resting on it: {', '.join(s['resting']) or 'none'}. Their forecasts carry the last price "
-            f"forward until a new one arrives, and their accuracy can't be measured meanwhile.\n\n"
+            f"Resting on it: {', '.join(s['resting']) or 'none'}. "
+            + ("Their prices get older until a new one arrives (no forecast rests on them).\n\n"
+               if FEEDS[feed].get("file") else
+               "Their forecasts carry the last price forward until a new one arrives, and their "
+               "accuracy can't be measured meanwhile.\n\n")
+            + 
             f"**What to check:** {cfg['check']}\n\n"
             f"This issue closes by itself when a new {feed} price arrives.")
 

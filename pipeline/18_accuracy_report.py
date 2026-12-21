@@ -256,9 +256,18 @@ def run(month=None, issue=True):
             gh = _alerts.GitHub(token, repo)
             gh.call("POST", "/labels", json={"name": LABEL, "color": LABEL_COLOUR,
                                              "description": "Monthly forecast accuracy report"})
-            res = gh.call("POST", "/issues", json={"title": issue_title(month),
-                                                   "body": md, "labels": [LABEL]})
-            logger.info(f"  opened issue #{res.get('number')}")
+            # A backup run after a failed commit would open the same issue
+            # again: update the existing one instead (review 21 Dec 2026)
+            if (n := sync_issue(gh, month, md)) is not None:
+                logger.info(f"  issue #{n} already open for {month}: updated to this report")
+            elif any(i.get("title") == issue_title(month) and "pull_request" not in i
+                     for i in gh.call("GET", "/issues", params={"labels": LABEL, "state": "all",
+                                                                "per_page": 100})):
+                logger.info(f"  issue for {month} already open and up to date")
+            else:
+                res = gh.call("POST", "/issues", json={"title": issue_title(month),
+                                                       "body": md, "labels": [LABEL]})
+                logger.info(f"  opened issue #{res.get('number')}")
         else:
             logger.info("  no GITHUB_TOKEN/GITHUB_REPOSITORY (or --no-issue): report saved, no issue opened")
     except Exception as e:

@@ -1000,12 +1000,26 @@ def test_one_missing_afex_monday_is_not_a_stopped_feed():
     """8 Dec 2026: AFEX's last price was Fri 4 Dec (dated Mon 30 Nov) and there was no Monday file,
     so a 7-day limit opened issue #17 although AFEX was posting. A full week without prices still alerts."""
     f = load("19_feed_alerts")
+    f.FEEDS.pop("Fresh produce")        # a file feed, tested below; this test is about AFEX
     master = pd.DataFrame({"commodity": ["Maize (white)"], "date": pd.to_datetime(["2026-11-30"]),
                            "price_ngn_mt": [535_000.0], "data_source": ["AFEX"]})
     assert f.plan(f.feed_status(master, D("2026-12-08")), [], D("2026-12-08")) == []
     assert f.plan(f.feed_status(master, D("2026-12-09")), [], D("2026-12-09")) == []
     late = f.plan(f.feed_status(master, D("2026-12-11")), [], D("2026-12-11"))
     assert [(a["do"], a["feed"]) for a in late] == [("open", "AFEX")]
+
+
+def test_fresh_produce_feed_alerts_when_reports_stop(tmp_path):
+    """The AgLens fresh-produce reports stopped after 19 Oct 2026 and nothing said so (review 21 Dec 2026)."""
+    f = load("19_feed_alerts")
+    path = tmp_path / "produce_prices.csv"
+    pd.DataFrame({"price_date": ["2026-10-12", "2026-10-19"], "crop": ["Tomato", "Pepper"]}).to_csv(path, index=False)
+    f.FEEDS = {"Fresh produce": dict(f.FEEDS["Fresh produce"], file=str(path))}
+    empty = pd.DataFrame(columns=["commodity", "date", "price_ngn_mt", "data_source"])
+    assert f.plan(f.feed_status(empty, D("2026-11-05")), [], D("2026-11-05")) == []      # 17 days: fine
+    late = f.plan(f.feed_status(empty, D("2026-12-21")), [], D("2026-12-21"))
+    assert [(a["do"], a["feed"]) for a in late] == [("open", "Fresh produce")]
+    assert "Pepper, Tomato" in late[0]["body"] and "no forecast rests on them" in late[0]["body"]
 
 
 def test_afex_maize_is_white_and_yellow_is_a_labelled_estimate():

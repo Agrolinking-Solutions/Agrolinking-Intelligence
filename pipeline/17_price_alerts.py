@@ -249,7 +249,12 @@ def run_alerts(dry_run=False):
             logger.info(f"    {a['do']:<8} {a['commodity']:<16} gap {e.get('gap_pct')}%  {ref}")
             if a["do"] != "update":
                 verb = {"open": "opened", "comment": "gap moved", "close": "closed, back in line"}[a["do"]]
-                done.append(f"{a['commodity']}: {verb} {ref} (gap {e.get('gap_pct'):+.0f}%)")
+                # gap_pct is None when an issue closes for lack of a current
+                # price to compare; formatting None raised and skipped the
+                # rest of the run's actions (review 21 Dec 2026)
+                gap = e.get("gap_pct")
+                done.append(f"{a['commodity']}: {verb} {ref}"
+                            + (f" (gap {gap:+.0f}%)" if gap is not None else " (nothing current to compare)"))
         if not actions:
             logger.info("    no disagreements and nothing to close")
         write_summary(done)

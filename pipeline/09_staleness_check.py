@@ -12,8 +12,9 @@ months before anyone noticed.
 Run this as the LAST step of every pipeline run:
   python pipeline/09_staleness_check.py
 
-Exit code is non-zero if anything is stale, so it can also be used
-as a CI/cron failure signal (e.g. `python pipeline/09_staleness_check.py || echo FAILED`).
+Exit code is 0 (report-only) unless --strict is given; with --strict it is
+non-zero if anything is stale, so it can be used as a CI/cron failure signal
+(e.g. `python pipeline/09_staleness_check.py --strict || echo FAILED`).
 """
 
 import os, sys, json, smtplib

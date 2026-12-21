@@ -112,12 +112,14 @@ def real_history(master, commodity, upto):
 
 
 def commodity_facts(name, fc, master, drivers, run_date):
-    f = {"commodity": name, "unit": "naira per tonne (wholesale unless noted)"}
+    eggs = name == "Eggs"   # priced per crate of 30, not per tonne (review 21 Dec 2026)
+    f = {"commodity": name, "unit": ("naira per crate of 30 eggs (shop price)" if eggs
+                                     else "naira per tonne (wholesale unless noted)")}
     hist = real_history(master, name, run_date)
     if len(hist):
         last = hist.iloc[-1]
         f["latest_real_price"] = {"price_ngn_per_tonne": round(float(last.price_ngn_mt)),
-                                  "price_ngn_per_kg": round(float(last.price_ngn_mt) / 1000),
+                                  "price_ngn_per_kg": None if eggs else round(float(last.price_ngn_mt) / 1000),
                                   "week_of": last.date.strftime("%d %b %Y"),
                                   "source": SOURCE_NAMES.get(last.data_source, last.data_source),
                                   "days_old": int((run_date - last.date).days)}
@@ -225,7 +227,8 @@ def span(months):
 
 
 def recent_real_prices(name, master, run_date, n=6):
-    """The last few real prices, and how many weeks in a row they have moved the same way."""
+    """The last few real prices, and how many in a row have moved the same way (weekly or monthly
+    prices: WFP's are monthly, so "3 in a row" is three months, not three weeks)."""
     h = real_history(master, name, run_date).tail(n)
     if h.empty:
         return None
@@ -240,7 +243,10 @@ def recent_real_prices(name, master, run_date, n=6):
         way, run = sign, run + 1
     out = {"prices": rows}
     if run >= 2:
-        out["weeks_in_a_row"] = {"count": run, "direction": "rising" if way > 0 else "falling"}
+        gap_days = float(h["date"].diff().dt.days.tail(run).median())
+        period = "months" if gap_days >= 25 else "weeks"
+        out["weeks_in_a_row"] = {"count": run, "direction": "rising" if way > 0 else "falling",
+                                 "period": period}
     return out
 
 
@@ -501,7 +507,8 @@ market.
     forecast, include it: it is the real reason the forecast moves day to day. If the 1-week move and
     forecast_3_months go opposite ways, explain it (e.g. "a short dip before the usual climb to March"). You may say "our forecast follows
     the seasonal pattern" or "our forecast creeps up with food inflation" plainly - that is how it is built.
-  * recent_real_prices: what real prices have done in recent weeks (e.g. "falling 3 weeks in a row").
+  * recent_real_prices: what real prices have done recently (e.g. "falling 3 weeks in a row"; use the
+    "period" given - WFP prices are monthly, so say "months" when it says months).
   * crop_calendar: harvest time (more supply), lean season, Christmas and New Year demand.
   * national_factors: fuel, the naira and food inflation (with their from-to figures), and nbs_price_groups
     (farm produce, imported food, energy - diesel, kerosene, gas, electricity - and transport, from NBS).
@@ -623,7 +630,8 @@ def write_with_template(facts):
             s.append(f"Food inflation is {basis['food_inflation_used_pct']:.1f}%, so naira prices drift up slowly.")
     run = (f.get("recent_real_prices") or {}).get("weeks_in_a_row")
     if run:
-        s.append(f"Real prices have been {run['direction']} {run['count']} weeks in a row.")
+        s.append(f"Real prices have been {run['direction']} {run['count']} "
+                 f"{run.get('period', 'weeks')} in a row.")
     cal = f.get("crop_calendar") or {}
     if cal.get("harvest_now"):
         s.append(f"It is harvest time ({cal['main_harvest']}), so more of it usually reaches markets.")
