@@ -77,10 +77,11 @@ app = FastAPI(
     description = (
         "Nigerian agricultural commodity price forecasts, intelligence metrics, "
         "and zonal sourcing data across 18 commodities and 6 geopolitical zones. "
-        "Data validated daily against Agricome Africa, WFP Nigeria, NGX, and live "
-        "market sources. Base 2025=100 for index metrics."
+        "Built daily from real prices: Agricome, WFP, FEWS NET, the AFEX exchange, "
+        "Agrolinking field quotes and checked web prices; estimates are labelled. "
+        "Base 2025=100 for index metrics."
     ),
-    version     = "2.0.0",
+    version     = "2.1.0",
     contact     = {
         "name":  "Agrolinking Research and Data Team",
         "url":   "https://agrolinking.com",
@@ -190,7 +191,7 @@ def load_latest_zonal():
         os.path.join(ZONAL_DIR, "zonal_forecast_*.json"),
         "No zonal forecast files found.")
 
-def today_anchor(commodity_key: str):
+def today_anchor(commodity_key: str, zonal: Optional[dict] = None):
     """
     (price, date) for "today", interpolated along the model's own daily
     curve the same way 07_zonal_forecast.py's national_anchor_price
@@ -205,7 +206,8 @@ def today_anchor(commodity_key: str):
     optional, not a reason to fail the whole response.
     """
     try:
-        zonal, _ = load_latest_zonal()
+        if zonal is None:  # pass it in when looping over commodities (one read, one run)
+            zonal, _ = load_latest_zonal()
         anchor = zonal.get("national_anchors", {}).get(commodity_key)
         if not anchor or not anchor.get("price"):
             return None, None
@@ -414,7 +416,9 @@ def summary():
         if (error_after_pct(d.get("validation", {})) or 0) > 0
     ]
     total_validated = len(validated_commodities) if validated_commodities else len(forecast)
-    avg_error = round(sum(errors) / len(errors), 2) if errors else 0
+    # None when nothing was checked against a newer real price ("unchecked"),
+    # not 0, which reads as "checked and spot on" (review 21 Dec 2026)
+    avg_error = round(sum(errors) / len(errors), 2) if errors else None
 
     # Pull top-level intelligence if available
     intel_summary = {}
@@ -506,7 +510,7 @@ def list_commodities(
             "forecast_price":     detail.get("price", 0),
             "forecast_date":      detail.get("date", ""),
             "pct_change_daily":   detail.get("pct_change_from_today", 0),
-            "validation_error":   error_after_pct(vld) or 0,
+            "validation_error":   error_after_pct(vld),
             "validation_status":  vld.get("status", "unknown"),
             "within_target":      vld.get("within_target", False),
             "currency":           "NGN",
@@ -520,52 +524,6 @@ def list_commodities(
     }
 
 
-HORIZON_TO_DAYS = {"daily": 0, "weekly": 7, "2_weeks": 14, "monthly": 30, "3_months": 90, "6_months": 180}
-
-def _load_forecasts_latest_from_postgres(horizon_filter=None):
-    """
-    Raises on any failure — caller falls back to the JSON path. Reads the
-    single most recent national forecast run (one date shared across all
-    commodities, matching the original one-file-per-day JSON behaviour)
-    and reconstructs the exact same shape /forecasts/latest always
-    returned, down to within_target = error_pct_after <= 3.0 (confirmed
-    an exact identity by reading 06_validate.py's own computation, not
-    an approximation) and pct_change/direction computed against
-    last_known_price the same way 06_validate.py computes them.
-    """
-    days_wanted = [HORIZON_TO_DAYS[horizon_filter]] if horizon_filter else list(HORIZON_TO_DAYS.values())
-    with db.get_conn() as conn, conn.cursor() as cur:
-        cur.execute("""
-            WITH latest AS (
-                SELECT max(f.time) AS t FROM forecasts f
-                JOIN locations l ON l.location_id = f.location_id
-                WHERE l.state = 'National'
-            )
-            SELECT c.name, f.horizon_days, f.predicted_price, f.forecast_date,
-                   f.last_known_price, f.last_known_date, f.reference_price,
-                   f.error_pct_before, f.error_pct, f.correction_applied, f.time,
-                   f.national_anchor_price
-            FROM forecasts f
-            JOIN commodities c ON c.commodity_id = f.commodity_id
-            JOIN locations l ON l.location_id = f.location_id, latest
-            WHERE l.state = 'National' AND f.time = latest.t AND f.horizon_days = ANY(%s)
-        """, (days_wanted,))
-        rows = cur.fetchall()
-    if not rows:
-        raise RuntimeError("no national forecast rows found in Postgres")
-    return rows
-
-
-DAYS_TO_HORIZON = {v: k for k, v in HORIZON_TO_DAYS.items()}
-
-def _pct_and_direction(price, last_known_price):
-    if price is None or last_known_price is None or last_known_price <= 0:
-        return 0, ""
-    pct = round((price - last_known_price) / last_known_price * 100, 2)
-    # a move under DIRECTION_FLAT_PCT is "flat", not "down" (audit 12 Dec 2026, P5)
-    return pct, ("up" if pct >= DIRECTION_FLAT_PCT else "down" if pct <= -DIRECTION_FLAT_PCT else "flat")
-
-
 @app.get("/forecasts/latest", tags=["Forecasts"])
 def latest_forecast(
     horizon: Optional[str] = Query(None, description="Filter: daily|weekly|2_weeks|monthly|3_months|6_months")
@@ -574,76 +532,15 @@ def latest_forecast(
     if horizon and horizon not in VALID_HORIZONS:
         raise HTTPException(status_code=400, detail=f"Invalid horizon. Valid: {VALID_HORIZONS}")
 
-    if db.db_available():
-        try:
-            pg_rows = _load_forecasts_latest_from_postgres(horizon)
-            run_date = ""
-            by_commodity = {}
-            for name, h_days, price, fdate, last_known, lk_date, ref_price, err_before, err_after, action, time, anchor_price in pg_rows:
-                run_date = time.strftime("%Y-%m-%d")
-                by_commodity.setdefault(name, {})[h_days] = {
-                    "price": float(price), "date": fdate.strftime("%Y-%m-%d") if fdate else "",
-                    "last_known": float(last_known) if last_known is not None else None,
-                    "last_known_date": lk_date.strftime("%Y-%m-%d") if lk_date else "",
-                    "ref_price": float(ref_price) if ref_price is not None else 0,
-                    # No reference = 06_validate found no recent real price
-                    # ("unchecked"): within_target is None, not err 0 <= 3.
-                    "checked": ref_price is not None,
-                    "err_before": float(err_before) if err_before is not None else 0,
-                    "err_after": float(err_after) if err_after is not None else 0,
-                    "action": action or "",
-                    "anchor_price": float(anchor_price) if anchor_price is not None else None,
-                }
-            result = {}
-            for name, by_horizon in by_commodity.items():
-                if horizon:
-                    h = by_horizon.get(HORIZON_TO_DAYS[horizon])
-                    if not h:
-                        continue
-                    pct, direction = _pct_and_direction(h["price"], h["last_known"])
-                    err_after = h["err_after"]
-                    result[name] = {
-                        "horizon": horizon, "forecast_date": h["date"],
-                        "forecast_price_ngn": h["price"], "pct_change": pct, "direction": direction,
-                        "validation_error": err_after,
-                        "within_target": err_after <= 3.0 if h["checked"] else None,
-                    }
-                else:
-                    horizon_summary = {}
-                    for h_days, h in by_horizon.items():
-                        h_name = DAYS_TO_HORIZON.get(h_days)
-                        if not h_name:
-                            continue
-                        pct, direction = _pct_and_direction(h["price"], h["last_known"])
-                        horizon_summary[h_name] = {
-                            "date": h["date"], "price": h["price"], "pct_change": pct, "direction": direction,
-                        }
-                    any_h = next(iter(by_horizon.values()))
-                    # national_anchor_price only lives on the horizon_days=0
-                    # row (that's the one 07_zonal_forecast.py's national
-                    # write attaches to) — any_h could be any horizon, so
-                    # look it up by h_days=0 specifically, not any_h.
-                    daily_h = by_horizon.get(0)
-                    result[name] = {
-                        "last_known_price": any_h["last_known"] or 0,
-                        "last_known_date": any_h["last_known_date"],
-                        # Interpolated daily — see today_anchor() for why
-                        # last_known_date above only moves weekly.
-                        "today_price": daily_h["anchor_price"] if daily_h else None,
-                        "today_date": run_date,
-                        "validation": {
-                            "reference_price": any_h["ref_price"], "error_before_pct": any_h["err_before"],
-                            "error_after_pct": any_h["err_after"], "action": any_h["action"],
-                            "within_target": any_h["err_after"] <= 3.0 if any_h["checked"] else None,
-                            "status": "validated" if any_h["checked"] else "unchecked",
-                        },
-                        "horizons": horizon_summary,
-                    }
-            return {"run_date": run_date, "currency": "NGN", "unit": "NGN/MT", "unit_note": "NGN per tonne; Eggs NGN per crate of 30 eggs", "forecasts": result}
-        except Exception as e:
-            logger.warning(f"Postgres forecasts/latest query failed, falling back to JSON: {e}")
-
+    # Always the committed files (the main store), not Postgres: the Postgres
+    # rows lacked forecast_basis, outlook, latest_real_price, start_from and
+    # validation notes, and can hold a run that failed the quality gate and
+    # was never published (review 21 Dec 2026).
     forecast, fname = load_latest_validated()
+    try:
+        zonal_now, _ = load_latest_zonal()
+    except HTTPException:
+        zonal_now = {}
     run_date = run_date_from_file(fname)
     result = {}
     for name, data in forecast.items():
@@ -659,7 +556,7 @@ def latest_forecast(
                 "forecast_price_ngn": detail.get("price", vals[-1] if vals else 0),
                 "pct_change":         detail.get("pct_change_from_today", 0),
                 "direction":          detail.get("direction", ""),
-                "validation_error":   error_after_pct(vld) or 0,
+                "validation_error":   error_after_pct(vld),
                 "within_target":      vld.get("within_target", False),
             }
         else:
@@ -674,7 +571,7 @@ def latest_forecast(
                     "pct_change": detail.get("pct_change_from_today", 0),
                     "direction": detail.get("direction", ""),
                 }
-            today_price, today_date = today_anchor(name)
+            today_price, today_date = today_anchor(name, zonal_now)
             result[name] = {
                 "last_known_price": data.get("last_known_price", 0),
                 "last_known_date":  data.get("last_known_date", ""),
@@ -686,9 +583,9 @@ def latest_forecast(
                 "forecast_basis":   forecast_basis(data),
                 "outlook":          forecast_outlook(data),
                 "validation":       {
-                    "reference_price":  vld.get("reference_price", 0),
+                    "reference_price":  vld.get("reference_price"),
                     "error_before_pct": vld.get("error_pct_before", 0),
-                    "error_after_pct":  error_after_pct(vld) or 0,
+                    "error_after_pct":  error_after_pct(vld),
                     "action":           vld.get("correction_applied", ""),
                     "within_target":    vld.get("within_target", False),
                     # "unchecked" (within_target None) = no real price in the
@@ -769,9 +666,9 @@ def commodity_forecast(commodity: str):
         "models_used":      data.get("models_used", []),
         "weights":          data.get("weights", {}),
         "validation":       {
-            "reference_price":  vld.get("reference_price", 0),
+            "reference_price":  vld.get("reference_price"),
             "error_before_pct": vld.get("error_pct_before", 0),
-            "error_after_pct":  error_after_pct(vld) or 0,
+            "error_after_pct":  error_after_pct(vld),
             "action":           vld.get("correction_applied", ""),
             "within_target":    vld.get("within_target", False),
             "status":           vld.get("status"),
@@ -808,7 +705,7 @@ def commodity_horizon(commodity: str, horizon: str):
         "pct_change":         detail.get("pct_change_from_today", 0),
         "direction":          detail.get("direction", ""),
         "currency":           "NGN",
-        "validation_error":   error_after_pct(data.get("validation", {})) or 0,
+        "validation_error":   error_after_pct(data.get("validation", {})),
         "within_target":      data.get("validation", {}).get("within_target", False),
         "weekly_series": [
             {"date": d, "price": v,
@@ -851,113 +748,17 @@ def latest_zonal(
         result = {"zones": filtered}
     return {
         "source_file":      fname,
-        "run_date":         zonal.get("run_date", ""),
+        "run_date":         zonal.get("run_date", "")[:10],
         "national_anchors": zonal.get("national_anchors", {}),
         "best_sourcing":    zonal.get("best_sourcing", zonal.get("best_market", {})),
         **{k: v for k, v in result.items() if k != "national_anchors"},
     }
 
 
-def _load_zonal_commodity_from_postgres(commodity_key):
-    """
-    Raises on any failure — caller falls back to the JSON path. national_
-    anchor_price/yesterday_price are the only fields that aren't derivable
-    from what the rest of the migration already captured (confirmed
-    against real data for 4 commodities); day_change_pct, pct_vs_reference,
-    and best_sourcing are all computed from them here rather than stored,
-    exactly like the JSON pipeline computes them at write time.
-    """
-    with db.get_conn() as conn, conn.cursor() as cur:
-        cur.execute("""
-            WITH latest AS (
-                SELECT max(f.time) AS t
-                FROM forecasts f
-                JOIN commodities c ON c.commodity_id = f.commodity_id
-                JOIN locations l ON l.location_id = f.location_id
-                WHERE c.name = %s AND l.state = 'National' AND f.horizon_days = 0
-            )
-            SELECT l.state, l.zone, f.state_price, f.day_change_pct, f.is_primary,
-                   f.national_anchor_price, f.yesterday_price, f.reference_price, f.time
-            FROM forecasts f
-            JOIN commodities c ON c.commodity_id = f.commodity_id
-            JOIN locations l ON l.location_id = f.location_id, latest
-            WHERE c.name = %s AND f.horizon_days = 0 AND f.time = latest.t
-        """, (commodity_key, commodity_key))
-        rows = cur.fetchall()
-    if not rows:
-        raise RuntimeError(f"no zonal Postgres rows for {commodity_key}")
-    return rows
-
-
 @app.get("/zonal/{commodity}", tags=["Zonal Prices"])
 def commodity_zonal(commodity: str):
     """State-level prices for one commodity with best sourcing intelligence."""
     key = next((c for c in COMMODITIES if normalise(c) == normalise(commodity)), None)
-
-    if key and db.db_available():
-        try:
-            rows = _load_zonal_commodity_from_postgres(key)
-            factors, defaults = load_factors(), zone_defaults()
-            run_date = ""
-            national_row = None
-            state_prices = {}
-            for state, zone, state_price, day_chg, is_primary, anchor, yest, ref_price, time in rows:
-                run_date = time.strftime("%Y-%m-%d")
-                if state == "National":
-                    national_row = (anchor, yest, ref_price)
-                    continue
-                if state_price is None:
-                    continue
-                price = float(state_price)
-                per_kg, unit = price_per_kg(key, price)
-                state_prices[state] = {
-                    "zone":           zone,
-                    "price_ngn_mt":   price,
-                    "price_per_unit": per_kg,
-                    "unit_label":     unit,
-                    "day_change_pct": float(day_chg) if day_chg is not None else 0,
-                    "is_primary":     bool(is_primary),
-                    "price_basis":    price_basis(factor_for(state, key, factors, defaults)[1])
-                                      if state in defaults else "estimated",
-                }
-            if national_row is None or not state_prices:
-                raise RuntimeError("incomplete zonal Postgres data")
-
-            anchor_raw, yest_raw, ref_raw = national_row
-            nat_price = float(anchor_raw) if anchor_raw is not None else 0
-            yest      = float(yest_raw) if yest_raw is not None else nat_price
-            ref_price = float(ref_raw) if ref_raw is not None else 0
-            day_change_pct   = round((nat_price - yest) / yest * 100, 2) if yest else 0
-            pct_vs_reference = round((nat_price - ref_price) / ref_price * 100, 2) if ref_price else 0
-
-            all_prices = {f"{s} ({d['zone']})": d["price_ngn_mt"] for s, d in state_prices.items()}
-            cheapest = min(all_prices, key=all_prices.get)
-            dearest  = max(all_prices, key=all_prices.get)
-            best = {
-                "best_buy":            cheapest,
-                "best_buy_price":      all_prices[cheapest],
-                "highest_price":       dearest,
-                "highest_price_val":   all_prices[dearest],
-                "national_spread_pct": round((all_prices[dearest] - all_prices[cheapest]) / all_prices[cheapest] * 100, 1),
-                "all_state_prices":    all_prices,
-            }
-
-            per_kg_nat, unit_nat = price_per_kg(key, nat_price)
-            return {
-                "commodity":             key,
-                "run_date":              run_date,
-                "national_price_ngn_mt": nat_price,
-                "national_price_per_unit": per_kg_nat,
-                "unit_label":            unit_nat,
-                "day_change_pct":        day_change_pct,
-                "pct_vs_reference":      pct_vs_reference,
-                "currency":              "NGN",
-                "best_sourcing":         best,
-                "state_prices":          state_prices,
-                "price_basis_note":      PRICE_BASIS_NOTE,
-            }
-        except Exception:
-            pass  # fall through to JSON
 
     zonal, fname = load_latest_zonal()
     anchors = zonal.get("national_anchors", {})
@@ -980,12 +781,20 @@ def commodity_zonal(commodity: str):
                     "is_primary":     comm_data.get("is_primary", False),
                     "price_basis":    price_basis(comm_data.get("factor_source")),
                 }
-    best = zonal.get("best_sourcing", zonal.get("best_market", {})).get(key, {})
+    best = dict(zonal.get("best_sourcing", zonal.get("best_market", {})).get(key, {}))
+    if best:
+        # A "best buy" between two guessed state gaps is not a measured
+        # difference: say so, as /spreads does (review 21 Dec 2026).
+        state_of = lambda label: label.split(" (")[0] if label else None
+        basis = lambda label: state_prices.get(state_of(label), {}).get("price_basis")
+        best["best_buy_is_estimate"] = basis(best.get("best_buy")) != "measured"
+        best["highest_is_estimate"] = basis(best.get("highest_price")) != "measured"
+        best["states_measured"] = sum(1 for d in state_prices.values() if d.get("price_basis") == "measured")
     nat_price = anchors.get(key, {}).get("price", 0)
     per_kg_nat, unit_nat = price_per_kg(key, nat_price)
     return {
         "commodity":             key,
-        "run_date":              zonal.get("run_date", ""),
+        "run_date":              zonal.get("run_date", "")[:10],
         "national_price_ngn_mt": nat_price,
         "national_price_per_unit": per_kg_nat,
         "unit_label":            unit_nat,
@@ -1033,7 +842,7 @@ def all_prices_per_kg():
             "pct_vs_ref":     anchor.get("pct_vs_ref", 0),
         })
     return {
-        "as_of":       zonal.get("run_date", ""),
+        "as_of":       zonal.get("run_date", "")[:10],
         "note":        ("Eggs priced per crate (30 eggs); their price_ngn_mt field also holds the "
                         "crate price. All others per kg. Beef, goat, dried fish and eggs are shop prices."),
         "commodities": result,
@@ -1053,7 +862,7 @@ def commodity_price_per_kg(commodity: str):
     per_unit, unit = price_per_kg(key, price_mt)
     return {
         "commodity":        key,
-        "as_of":            zonal.get("run_date", ""),
+        "as_of":            zonal.get("run_date", "")[:10],
         "price_ngn_mt":     price_mt,
         "price_per_unit":   per_unit,
         "unit_label":       unit,
@@ -1085,9 +894,9 @@ def food_price_index():
         # and eggs are shop prices (audit 12 Dec 2026, P11). Not consumer
         # food prices.
         "interpretation": (
-            f"Our commodity basket costs {round(fpi.get('value', 100) - 100)}% more than its 2025 average"
+            f"Our commodity basket costs {fpi.get('value', 100) - 100:.1f}% more than its 2025 average"
             if fpi.get("value", 100) >= 100
-            else f"Our commodity basket costs {round(100 - fpi.get('value', 100))}% less than its 2025 average"
+            else f"Our commodity basket costs {100 - fpi.get('value', 100):.1f}% less than its 2025 average"
         ),
         "basket_note":    fpi.get("basket_note"),
         "weights_note":   fpi.get("weights_note", "Weights set by hand, guided by household spending "
@@ -1233,8 +1042,13 @@ def shortage_surplus(
     if commodity:
         key = next((k for k in scores if normalise(k) == normalise(commodity)), None)
         if not key:
+            # a commodity with no recent real price is listed with its reason
+            ns = intel.get("shortage_surplus", {}).get("not_scored", {})
+            nkey = next((k for k in ns if normalise(k) == normalise(commodity)), None)
+            if nkey:
+                return {"as_of": intel.get("run_date", ""), nkey: None, "not_scored": {nkey: ns[nkey]}}
             raise HTTPException(status_code=404, detail=f"'{commodity}' not found.")
-        return {"as_of": intel.get("run_date", ""), commodity: scores[key]}
+        return {"as_of": intel.get("run_date", ""), key: scores[key]}
 
     return {
         "as_of":          intel.get("run_date", ""),
@@ -1254,42 +1068,24 @@ def seasonality_profile(commodity: str):
     """
     intel, fname = load_latest_intelligence()
     profiles = intel.get("seasonality_profiles", {})
-    key = next((k for k in profiles if normalise(k) == normalise(commodity)), None)
-
-    # If no seasonality data from season_calendar.csv, use built-in estimates
-    # based on known Nigerian agricultural seasonal patterns
-    if not key or not profiles.get(key):
-        BUILTIN_SEASONALITY = {
-            "Maize (white)":  {1:35,2:30,3:40,4:55,5:65,6:75,7:80,8:85,9:90,10:75,11:55,12:40},
-            "Maize (yellow)": {1:35,2:30,3:40,4:55,5:65,6:75,7:80,8:85,9:90,10:75,11:55,12:40},
-            "Sorghum":        {1:55,2:45,3:40,4:35,5:30,6:35,7:40,8:50,9:70,10:85,11:80,12:65},
-            "Rice (local)":   {1:45,2:40,3:35,4:40,5:50,6:60,7:65,8:70,9:80,10:85,11:75,12:55},
-            "Rice (foreign)": {1:45,2:40,3:35,4:40,5:50,6:60,7:65,8:70,9:80,10:85,11:75,12:55},
-            "Wheat":          {1:70,2:75,3:80,4:85,5:70,6:55,7:45,8:40,9:35,10:40,11:55,12:65},
-            "Beans (white)":  {1:50,2:45,3:40,4:50,5:60,6:70,7:75,8:80,9:85,10:80,11:65,12:55},
-            "Beans (red)":    {1:50,2:45,3:40,4:50,5:60,6:70,7:75,8:80,9:85,10:80,11:65,12:55},
-            "Soybeans":       {1:55,2:50,3:45,4:40,5:45,6:55,7:65,8:75,9:85,10:90,11:75,12:60},
-            "Ginger":         {1:60,2:55,3:50,4:45,5:40,6:35,7:30,8:35,9:45,10:65,11:75,12:70},
-            "Hibiscus":       {1:65,2:60,3:55,4:50,5:45,6:35,7:30,8:35,9:45,10:60,11:75,12:70},
-            "Sesame":         {1:50,2:45,3:40,4:35,5:40,6:50,7:60,8:70,9:85,10:90,11:75,12:60},
-            "Cocoa":          {1:45,2:40,3:35,4:30,5:35,6:45,7:55,8:65,9:75,10:85,11:90,12:70},
-            "Cashew Nuts":    {1:30,2:35,3:50,4:80,5:90,6:85,7:70,8:55,9:45,10:35,11:30,12:30},
-            "Meat (beef)":    {1:55,2:50,3:55,4:60,5:55,6:50,7:45,8:50,9:55,10:60,11:65,12:60},
-            "Meat (goat)":    {1:55,2:50,3:55,4:60,5:55,6:50,7:45,8:50,9:55,10:60,11:65,12:60},
-            "Fish (dried)":   {1:60,2:65,3:70,4:65,5:55,6:45,7:40,8:45,9:50,10:60,11:65,12:62},
-            "Eggs":           {1:55,2:50,3:55,4:60,5:65,6:60,7:55,8:55,9:55,10:60,11:65,12:60},
-        }
-        # Find matching key case-insensitively
-        key = next((k for k in BUILTIN_SEASONALITY if normalise(k) == normalise(commodity)), None)
-        if not key:
-            raise HTTPException(status_code=404,
-                detail=f"Commodity '{commodity}' not found. "
-                       f"Available: {list(BUILTIN_SEASONALITY.keys())}")
-        profile_data = {str(k): v for k, v in BUILTIN_SEASONALITY[key].items()}
-        data_source = "hand-set estimates of the Nigerian crop calendar (not measured from prices)"
-    else:
+    sources = intel.get("seasonality_sources", {})
+    key = next((c for c in COMMODITIES if normalise(c) == normalise(commodity)), None)
+    if not key:
+        raise HTTPException(status_code=404,
+            detail=f"Commodity '{commodity}' not found. Available: {COMMODITIES}")
+    # The same seasonal pattern the forecast line uses (08_intelligence.py
+    # compute_seasonality_profile). The hand-typed table that used to be
+    # served here contradicted the forecasts and the crop calendar (review
+    # 21 Dec 2026). Wheat has no pattern: every month 50, said so.
+    meta = sources.get(key, {})
+    if profiles.get(key):
         profile_data = profiles[key]
-        data_source = "season_calendar.csv"
+        data_source = meta.get("source_text") or "seasonal pattern used by the forecast"
+    else:
+        profile_data = {str(m): 50 for m in range(1, 13)}
+        data_source = "none: no seasonal pattern for this commodity (too few years of real prices, no other source)"
+    swing = meta.get("usual_swing_pct")
+    small = swing is not None and swing < 5
     current_month = datetime.now().month
     months = {
         1:"Jan",2:"Feb",3:"Mar",4:"Apr",5:"May",6:"Jun",
@@ -1300,7 +1096,9 @@ def seasonality_profile(commodity: str):
         months[int(m)]: {
             "score":          v,
             "is_current":     int(m) == current_month,
-            "interpretation": "harvest" if v >= 65 else "lean" if v <= 35 else "normal",
+            # a 2% swing is not a harvest or lean season worth the name
+            "interpretation": ("normal" if small or not profiles.get(key) else
+                               "harvest" if v >= 65 else "lean" if v <= 35 else "normal"),
         }
         for m, v in profile.items()
     }
@@ -1308,9 +1106,12 @@ def seasonality_profile(commodity: str):
         "commodity":        key,
         "as_of":            intel.get("run_date", ""),
         "current_month":    months[current_month],
-        "current_score":    profile.get(str(current_month), 50),
-        "note":             "100=peak harvest (low prices), 0=lean season (high prices)",
+        "current_score":    profile.get(str(current_month), profile.get(current_month, 50)),
+        "note":             "100 = the usually cheapest month, 0 = the usually dearest; "
+                            "usual_swing_pct is how far apart they are",
         "data_source":      data_source,
+        "is_estimate":      meta.get("is_estimate", False),
+        "usual_swing_pct":  swing,
         "monthly_profile":  enriched,
     }
 
@@ -1474,13 +1275,17 @@ def supply_availability(
                 zone_score = national_score
 
             label = score_data.get("label", "Balanced")
-            # Recalculate label from zone-adjusted score
+            # Same bands as the national score in 08_intelligence.py
+            # (review 21 Dec 2026: they differed, so a national "Tight" was
+            # "Balanced" in every zone)
             if zone_score >= 65:
                 zone_label = "Surplus"
-            elif zone_score >= 31:
+            elif zone_score >= 45:
                 zone_label = "Balanced"
-            else:
+            elif zone_score >= 30:
                 zone_label = "Tight"
+            else:
+                zone_label = "Shortage"
 
             zone_commodities[commodity] = {
                 "score":          zone_score,
@@ -1492,6 +1297,7 @@ def supply_availability(
                                      else "estimated" if measured == 0 else "partly estimated"),
                 "color":          "#4CAF50" if zone_label == "Surplus"
                                   else "#FF8C00" if zone_label == "Tight"
+                                  else "#D32F2F" if zone_label == "Shortage"
                                   else "#2196F3",
             }
 
@@ -1500,6 +1306,7 @@ def supply_availability(
         result[zone_name] = {
             "commodities": zone_commodities,
             "summary": {
+                "shortage": labels.count("Shortage"),
                 "tight":    labels.count("Tight"),
                 "balanced": labels.count("Balanced"),
                 "surplus":  labels.count("Surplus"),
@@ -1509,7 +1316,7 @@ def supply_availability(
 
     return {
         "as_of":        intel.get("run_date", ""),
-        "methodology":  "Score 0-30=Tight, 31-64=Balanced, 65-100=Surplus. National score from real "
+        "methodology":  "Score 0-29=Shortage, 30-44=Tight, 45-64=Balanced, 65-100=Surplus (as /shortage-surplus). National score from real "
                         "prices (see /shortage-surplus), adjusted by the zone's price vs the national "
                         "price; zone_price_basis says whether the zone's state prices are measured.",
         "zones":        result,
@@ -1684,7 +1491,8 @@ def _latest_national_price(cur, commodity_id: int):
         ORDER BY p.time DESC LIMIT 1
     """, (commodity_id,))
     row = cur.fetchone()
-    return float(row[0]) if row else 0.0
+    # None, not 0.0: a 0 would fire every "below" alert (review 21 Dec 2026)
+    return float(row[0]) if row and row[0] is not None else None
 
 
 def _serialize_alert(row):
@@ -1912,11 +1720,18 @@ def commodity_history(
     raw_real = sub.loc[sub["source_rank"] <= SOURCE_RANK["web"], "date"]   # real, provisional or web
     last_real_date = raw_real.max().strftime("%Y-%m-%d") if len(raw_real) else None
 
-    # Resample (price averaged as before; source = strongest in the bucket)
+    # Resample: each bucket is the average of its strongest source's rows only
+    # (a "real" December point used to average in today's model price), dated
+    # by the period's first day (weekly points were dated the coming Sunday,
+    # so the latest one was in the future). Review 21 Dec 2026.
     if resolution in ("weekly", "monthly"):
-        g = sub.set_index("date").resample("W" if resolution == "weekly" else "ME")
-        sub = pd.DataFrame({"price_ngn_mt": g["price_ngn_mt"].mean(),
-                            "source_rank": g["source_rank"].min()}).dropna(subset=["price_ngn_mt"]).reset_index()
+        sub = sub.dropna(subset=["price_ngn_mt"]).copy()
+        sub["bucket"] = sub["date"].dt.to_period("W-SUN" if resolution == "weekly" else "M").dt.start_time
+        best = sub.groupby("bucket")["source_rank"].transform("min")
+        keep = sub[(sub["source_rank"] == best) | best.isna()]
+        sub = (keep.groupby("bucket")
+                   .agg(price_ngn_mt=("price_ngn_mt", "mean"), source_rank=("source_rank", "min"))
+                   .reset_index().rename(columns={"bucket": "date"}))
     rank_to_cat = {v: k for k, v in SOURCE_RANK.items()}
     sources = [rank_to_cat.get(int(r), "other") if pd.notna(r) else "other" for r in sub["source_rank"]]
 
@@ -2405,8 +2220,9 @@ def compare_commodities(
         sub = df[df["commodity"] == key].copy()
         sub = sub.sort_values("date")
         if resolution == "weekly":
-            sub = sub.set_index("date")["price_ngn_mt"].resample("W").mean().dropna().reset_index()
-            sub.columns = ["date", "price_ngn_mt"]
+            # weeks dated by their Monday, as /history and the candles are
+            sub = (sub.assign(date=sub["date"].dt.to_period("W-SUN").dt.start_time)
+                      .groupby("date", as_index=False)["price_ngn_mt"].mean())
         prices = sub["price_ngn_mt"].tolist()
         dates  = sub["date"].dt.strftime("%Y-%m-%d").tolist()
         # Normalise to 100 at start for comparison
@@ -2702,7 +2518,7 @@ def check_alerts(email: str = Depends(get_current_user_email)):
             for alert_id, commodity_id, commodity_name, direction, threshold, label in active_alerts:
                 threshold = float(threshold)
                 current_price = _latest_national_price(cur, commodity_id)
-                is_triggered = (
+                is_triggered = current_price is not None and (
                     (direction == "above" and current_price >= threshold) or
                     (direction == "below" and current_price <= threshold)
                 )

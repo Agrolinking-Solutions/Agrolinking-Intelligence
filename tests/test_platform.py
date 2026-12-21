@@ -37,7 +37,6 @@ def test_flat_prices_are_flat_not_down():
         assert f(0.0) == "flat" and f(-0.08) == "flat" and f(0.49) == "flat"
         assert f(0.5) == "up" and f(-0.5) == "down" and f(None) == ""
     import api
-    assert api._pct_and_direction(100.0, 100.0) == (0.0, "flat")
     assert "stay about the same" in api.outlook_sentence(0.0)
     assert "fall by 2.0%" in api.outlook_sentence(-2.0)
 

@@ -13,7 +13,7 @@
 > record of the move. Railway, used even earlier than Render, has been
 > fully decommissioned and no longer resolves at all.
 
-All responses are JSON. All prices in NGN/MT unless otherwise stated. CORS is currently open to all origins — see [SECURITY.md](SECURITY.md) for why this needs restricting.
+All responses are JSON. All prices in NGN/MT unless otherwise stated. CORS is limited to the Agrolinking websites (`CORS_ALLOWED_ORIGINS` in `api.py`); see [SECURITY.md](SECURITY.md).
 
 ---
 
@@ -24,7 +24,7 @@ All responses are JSON. All prices in NGN/MT unless otherwise stated. CORS is cu
 | API | VPS | pis-api.agrolinking.com | Live — HTTPS |
 | Web frontend | VPS | pis.agrolinking.com | Live |
 | Dashboard | Streamlit Cloud | agrolinking-intelligence-f8qq4uhupaax2qny8rpcpx.streamlit.app | Live |
-| Daily pipeline | GitHub Actions | Runs 05:00 UTC daily | Active |
+| Daily pipeline | GitHub Actions | Runs 04:17 UTC (05:17 Lagos) daily, backup slots 06:43, 08:23, 10:37 UTC | Active |
 
 **Deploy note:** the VPS auto-deploys on every push to `main`, same workflow as Render before it.
 
@@ -38,7 +38,7 @@ All responses are JSON. All prices in NGN/MT unless otherwise stated. CORS is cu
 | GET | / | Health check and full endpoint directory |
 | GET | /health | Dedicated health check for monitoring |
 | GET | /summary | Dashboard hero card — accuracy, error, run date |
-| GET | /commodities | All 17 live prices with daily change and validation |
+| GET | /commodities | All 18 live prices with daily change and validation |
 | GET | /forecasts/latest | Full forecast all commodities. Optional ?horizon= filter |
 | GET | /forecasts/{commodity} | Single commodity 6-horizon forecast with weekly series |
 | GET | /forecasts/{commodity}/{horizon} | Chart-ready weekly series with confidence bands |
@@ -49,7 +49,7 @@ All responses are JSON. All prices in NGN/MT unless otherwise stated. CORS is cu
 ### V2 — Intelligence Layer
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | /prices/kg | All 17 prices in NGN/kg (Eggs in NGN/crate) |
+| GET | /prices/kg | All 18 prices in NGN/kg (Eggs in NGN/crate) |
 | GET | /prices/kg/{commodity} | Single commodity NGN/kg |
 | GET | /index/food | Food Price Index (base 2025=100) with MoM change |
 | GET | /index/volatility | 30-day rolling volatility index per commodity |
@@ -58,12 +58,12 @@ All responses are JSON. All prices in NGN/MT unless otherwise stated. CORS is cu
 | GET | /movers | Biggest riser and faller today |
 | GET | /alerts/early-warning | Latest real price vs its 3-month average: Severe/High/Watch/Normal/Below Average (WFP alert thresholds, not the ALPS method) |
 | GET | /shortage-surplus | Shortage/surplus score 0-100 per commodity, from real prices (commodities without a recent real price in not_scored) |
-| GET | /seasonality/{commodity} | Monthly seasonality profile |
+| GET | /seasonality/{commodity} | Monthly seasonality profile: the same seasonal pattern the forecast line uses (100 = usually cheapest month, 0 = dearest) |
 | GET | /spreads | State price high/low spread per commodity |
 | GET | /arbitrage | Net arbitrage per kg after freight, between states with a measured price gap only; road distance as /routes (others in not_computed) |
 | GET | /arbitrage/{commodity} | Single commodity arbitrage detail |
 | GET | /intelligence/latest | Full intelligence bundle — all metrics in one call |
-| GET | /supply | Supply availability per zone (Tight/Balanced/Surplus) |
+| GET | /supply | Supply availability per zone (Shortage/Tight/Balanced/Surplus, same bands as /shortage-surplus) |
 | GET | /supply/{zone} | Supply availability for specific zone |
 | GET | /routes | All state-to-state distances and freight costs |
 | GET | /routes/{origin}/{destination} | Route detail with viable commodities |
@@ -81,6 +81,15 @@ All responses are JSON. All prices in NGN/MT unless otherwise stated. CORS is cu
 | GET | /alerts/check | Check all alerts against current prices |
 | GET | /factors | DEPRECATED - use /drivers. Kept in the same shape for existing calls |
 | GET | /meta | Platform metadata, source counts, field documentation |
+| GET | /drivers | Price-driver cards for every commodity (weather, season, fuel, exchange rate, inflation, world price) |
+| GET | /drivers/{commodity} | Price-driver cards for one commodity |
+| GET | /weather/today | Today's weather report |
+| GET | /weather/{commodity} | 7-day weather card for one commodity's growing areas |
+| GET | /farm-prices | NGN/kg for the AgLens farm crops (tomato, pepper, onion, sweet potato...) |
+| GET | /farm-prices/{crop} | One farm crop's price |
+| GET | /accuracy | Forecast accuracy: backtest, weekly fair test and live record, each next to "price holds" |
+| GET | /checks | Daily ok / check / problem checks for each commodity's data and forecast |
+| GET | /crosscheck | Our prices vs independent prices (AFEX, web wholesale): agree / check / disagree |
 | GET | /export-prices | What buyers abroad pay: EU import prices, West African market prices. ?region=EU or West Africa |
 | GET | /export-prices/{commodity} | One commodity abroad: 24 months' history and each zone state's cost to the port or border. ?state= |
 
@@ -96,11 +105,11 @@ GET https://pis-api.agrolinking.com/commodities
 ```
 ```json
 {
-  "count": 17,
+  "count": 18,
   "as_of": "2026-08-06",
   "commodities": [
     {
-      "commodity": "Rice",
+      "commodity": "Rice (local)",
       "price_ngn_mt": 1337074,
       "price_per_unit": 1337.07,
       "unit": "NGN/kg",
@@ -197,6 +206,26 @@ The flat lines of 12-14 Dec are replaced (John: a flat line gives no decision). 
 
 **GET /history/{commodity}/candles?period=week|month&days=365&state=** - market-style candles for the history part of the chart, built only from observed prices (real, WFP provisional, cross-checked web). Each candle: `period_start`, `period_end`, `open` (the previous candle's close, as on a market chart), `high`, `low`, `close`, `direction`, `change_pct`, `n_obs`, `gap_before` (periods with no price in between), `source`, `kind`. No candle where no price was observed - draw a gap, not a made-up candle. Use `period=week` for the Agricome crops, sorghum and white maize (about one price a week), `period=month` for beans, rice, meat, fish and eggs (WFP: one a month). Draw the forecast as the line + band from /forecasts/{c} after the last candle.
 
+### Changes 21 Dec 2026 (review fixes)
+
+Mostly labels; one field's meaning is narrowed (`start_is_estimate`). Nothing was removed.
+
+| Field / endpoint | What changed | Show |
+|---|---|---|
+| `start_is_estimate` | Now `true` only when the forecast starts from an estimate rather than the commodity's own real price - today only yellow maize (see `start_from`). It used to be `true` for every commodity every day (the latest real price is always older than today), so every price looked estimated. | Show "Estimated" only when it is `true`. |
+| `carried_forward_days` (new) | Days from the latest real price to today along the forecast line (0 = today's price is a real price). What `start_is_estimate` used to mean. | Optional: "Latest real price N days ago". |
+| `forecast_start` | Now the first forecast day (today + 1); it was next Monday. | - |
+| Forecast ranges (`lower_ci`/`upper_ci`) | Worked out for each day. Tomorrow's range used to depend on the weekday (on a Monday 1/7 of the week's range, on a Sunday all of it). The line itself moves by under 0.1%. | No change needed. |
+| `outlook` | Runs to 180 days, so `overall_change_pct` equals the 6_months horizon's change; `expected_low`/`expected_high` can be today's price (`pct_from_today` 0) when the line only rises/falls. | No change needed. |
+| /forecasts/latest, /zonal/{c} | Always read the published files. On the server they could come from the database, which lacked `forecast_basis`, `outlook`, `latest_real_price`, `start_from` and the validation `note`. | The yellow maize "estimated" label and the outlook now always arrive. |
+| `validation.reference_price`, `error_after_pct`, /commodities `validation_error`, /summary `validation_gap_pct` | `null` (not 0) when the forecast is "unchecked": 0 read as "checked and spot on". | Hide the error when `null`. |
+| /zonal/{c} `best_sourcing` | New `best_buy_is_estimate`, `highest_is_estimate`, `states_measured`. Today most "best buys" are between two guessed state gaps. | When `best_buy_is_estimate` is true, say "estimated" or hide the best-buy card. |
+| /seasonality/{c} | Now the same seasonal pattern the forecast line uses (own real prices, else EU import prices, else the crop calendar), with `data_source`, `is_estimate` and `usual_swing_pct`. The hand-typed table it served disagreed with the forecasts (e.g. beans "harvest" in June-August). Wheat has no pattern (all months 50). | Show `data_source`; when `usual_swing_pct` is under 5 the seasons barely matter. |
+| /supply | Labels use the /shortage-surplus bands: Shortage under 30, Tight 30-44, Balanced 45-64, Surplus 65+ (it had no "Shortage" and put 31-64 in Balanced). `summary.shortage` added. | Add a Shortage colour. |
+| /history ?resolution=weekly/monthly, /history/compare weekly | Each point is dated by the period's first day (weekly points were dated the coming Sunday, so the newest was in the future) and averages only its strongest source (a "real" December point included today's model price). | No change needed. |
+| /shortage-surplus?commodity= | Returns the commodity's proper name as the key; a commodity without a recent real price returns its `not_scored` reason instead of 404. | - |
+| /alerts/latest text | "rising/falling" uses the same 0.5% threshold as everywhere else (it was 1.5%). | - |
+
 ### GET /export-prices/{commodity} (new, 5 Nov 2026)
 
 Prices abroad for one commodity (unit NGN/t). The response has the commodity's `export_allowed` and `export_note`, its `national_price_ngn_t`, and a list of `destinations`. Each destination has these fields:
@@ -215,14 +244,14 @@ Prices abroad for one commodity (unit NGN/t). The response has the commodity's `
 
 ### GET /forecasts/{commodity}/{horizon}
 ```
-GET /forecasts/Rice/monthly
+GET /forecasts/Rice%20(local)/monthly
 GET /forecasts/Maize%20(white)/3_months
 GET /forecasts/Ginger/6_months
 ```
 Returns `weekly_series` array — drop directly into Chart.js, Recharts, or D3:
 ```json
 {
-  "commodity": "Rice",
+  "commodity": "Rice (local)",
   "horizon": "monthly",
   "forecast_price_ngn": 1351709,
   "pct_change": 1.1,
@@ -234,10 +263,10 @@ Returns `weekly_series` array — drop directly into Chart.js, Recharts, or D3:
 }
 ```
 
-### GET /factors?commodity=Rice
+### GET /factors?commodity=Rice%20(local) (deprecated - use /drivers)
 ```json
 {
-  "commodity": "Rice",
+  "commodity": "Rice (local)",
   "overall_pressure": "Neutral",
   "factors": {
     "rainfall_season":  {"rating": "Low",  "note": "Harvest season — good supply"},
@@ -251,21 +280,22 @@ Returns `weekly_series` array — drop directly into Chart.js, Recharts, or D3:
 
 ### GET /history/{commodity}?days=90
 ```
-GET /history/Rice?days=90
+GET /history/Rice%20(local)?days=90
 GET /history/Ginger?from_date=2026-01-01
-GET /history/compare?commodities=Rice,Wheat&days=180
+GET /history/compare?commodities=Rice%20(local),Wheat&days=180
 ```
 
 ### POST /alerts/saved
 ```
-POST /alerts/saved?commodity=Rice&threshold_price=1500000&direction=above&email=buyer@company.com
+POST /alerts/saved?commodity=Rice%20(local)&threshold_price=1500000&direction=above
+Authorization: Bearer <Google ID token of the signed-in user>
 ```
 ```json
 {
   "message": "Alert created successfully.",
   "alert": {
-    "id": "a3f2b1c4",
-    "commodity": "Rice",
+    "id": 42,
+    "commodity": "Rice (local)",
     "threshold_price": 1500000,
     "direction": "above",
     "active": true
@@ -291,7 +321,8 @@ POST /alerts/saved?commodity=Rice&threshold_price=1500000&direction=above&email=
 | Maize%20(white) | Maize (white) |
 | Maize%20(yellow) | Maize (yellow) |
 | Wheat | Wheat |
-| Rice | Rice |
+| Rice%20(local) | Rice (local) |
+| Rice%20(foreign) | Rice (foreign) |
 | Meat%20(beef) | Meat (beef) |
 | Meat%20(goat) | Meat (goat) |
 | Fish%20(dried) | Fish (dried) |
@@ -332,7 +363,7 @@ data.commodities.forEach(c => {
 
 ### Forecast chart
 ```javascript
-const res  = await fetch('https://pis-api.agrolinking.com/forecasts/Rice/monthly');
+const res  = await fetch('https://pis-api.agrolinking.com/forecasts/Rice%20(local)/monthly');
 const data = await res.json();
 const labels = data.weekly_series.map(p => p.date);
 const prices = data.weekly_series.map(p => p.price);
@@ -341,28 +372,28 @@ const prices = data.weekly_series.map(p => p.price);
 
 ### Nigeria map widget
 ```javascript
-const res  = await fetch('https://pis-api.agrolinking.com/zonal/Rice');
+const res  = await fetch('https://pis-api.agrolinking.com/zonal/Rice%20(local)');
 const data = await res.json();
 const states = data.state_prices;
 // states["Lagos"].price_ngn_mt, states["Kano"].price_ngn_mt
 ```
 
-### Factor drivers panel
+### Price drivers panel
 ```javascript
-const res  = await fetch('https://pis-api.agrolinking.com/factors?commodity=Rice');
+const res  = await fetch('https://pis-api.agrolinking.com/drivers/Rice%20(local)');
 const data = await res.json();
-// data.overall_pressure, data.factors.rainfall_season.rating, etc.
+// one card per factor (weather, season, fuel, exchange rate, inflation, world price); /factors is deprecated
 ```
 
 ### Price alert creation
 ```javascript
 const res = await fetch(
   'https://pis-api.agrolinking.com/alerts/saved' +
-  '?commodity=Rice&threshold_price=1500000&direction=above',
-  { method: 'POST' }
+  '?commodity=Rice%20(local)&threshold_price=1500000&direction=above',
+  { method: 'POST', headers: { Authorization: `Bearer ${googleIdToken}` } }
 );
 const alert = await res.json();
-// alert.alert.id — save this to check or delete later
+// alert.alert.id (a number) — save this to check or delete later
 ```
 
 ---

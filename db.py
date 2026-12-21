@@ -28,6 +28,7 @@ Usage:
 
 import os
 import threading
+import time
 
 try:
     import psycopg2
@@ -45,6 +46,8 @@ CONFIGURED = PSYCOPG2_AVAILABLE and (bool(DB_URL) or PG_DISCRETE_VARS_SET)
 _pool = None
 _pool_lock = threading.Lock()
 _pool_init_failed = False
+_pool_failed_at = 0.0
+POOL_RETRY_SECONDS = 300   # after a failed start, try again 5 minutes later
 
 
 def db_available() -> bool:
@@ -55,27 +58,33 @@ def db_available() -> bool:
     a briefly-unreachable DB shouldn't be distinguished from "not
     configured" by callers (both mean "use the file fallback").
     """
-    return CONFIGURED and not _pool_init_failed
+    if _pool_init_failed and time.monotonic() - _pool_failed_at < POOL_RETRY_SECONDS:
+        return False
+    return CONFIGURED
 
 
 def _get_pool():
-    global _pool, _pool_init_failed
+    global _pool, _pool_init_failed, _pool_failed_at
     if _pool is not None:
         return _pool
     with _pool_lock:
         if _pool is not None:
             return _pool
         try:
+            # Threaded: FastAPI runs these handlers in a thread pool, and
+            # SimpleConnectionPool must not be shared between threads.
             if PG_DISCRETE_VARS_SET:
-                _pool = pg_pool.SimpleConnectionPool(minconn=1, maxconn=5)
+                _pool = pg_pool.ThreadedConnectionPool(minconn=1, maxconn=5)
             else:
-                _pool = pg_pool.SimpleConnectionPool(minconn=1, maxconn=5, dsn=DB_URL)
+                _pool = pg_pool.ThreadedConnectionPool(minconn=1, maxconn=5, dsn=DB_URL)
+            _pool_init_failed = False
         except Exception:
             # Pool creation itself failed (bad credentials, unreachable host
             # at startup, etc.) — mark unavailable so db_available() short-
             # circuits future calls instead of retrying a broken pool on
             # every request.
             _pool_init_failed = True
+            _pool_failed_at = time.monotonic()
             raise
         return _pool
 
@@ -91,11 +100,12 @@ class _PooledConnection:
         return self._conn
 
     def __exit__(self, exc_type, exc, tb):
-        if exc_type is not None:
-            try:
-                self._conn.rollback()
-            except Exception:
-                pass
+        # Roll back whatever is still open (callers commit their own writes),
+        # so a read never leaves the connection "idle in transaction".
+        try:
+            self._conn.rollback()
+        except Exception:
+            pass
         self._pool.putconn(self._conn)
         return False
 

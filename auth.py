@@ -67,7 +67,10 @@ def verify_google_token(token: str) -> dict:
     return claims
 
 
-async def get_current_user_email(authorization: str = Header(None)) -> str:
+# A plain def, not async: verifying the token is blocking network I/O (it
+# fetches Google's certificates), and FastAPI runs plain defs in a thread
+# pool instead of stalling every other request on the event loop.
+def get_current_user_email(authorization: str = Header(None)) -> str:
     """
     FastAPI dependency: extracts and verifies the bearer token, returns
     the caller's verified email. Raises 401 if the header is missing,
