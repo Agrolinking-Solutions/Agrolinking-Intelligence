@@ -52,16 +52,6 @@ except Exception:
         "Meat (beef)","Meat (goat)","Fish (dried)","Eggs",
     ]
 
-# ── Unit configuration ────────────────────────────────────────────────────────
-UNIT_CONFIG = {
-    # commodity: (display_unit, divisor_from_MT, unit_label)
-    "Eggs":          ("crate",  1000/7.2,   "NGN/crate"),   # ~7.2 crates per kg equivalent
-    "Meat (beef)":   ("kg",     1000,        "NGN/kg"),
-    "Meat (goat)":   ("kg",     1000,        "NGN/kg"),
-    "Fish (dried)":  ("kg",     1000,        "NGN/kg"),
-    "default":       ("kg",     1000,        "NGN/kg"),
-}
-
 # ── Commodity basket weights for Food Price Index ─────────────────────────────
 # Based on Nigerian household consumption expenditure share (NBS 2023/2024)
 # Weights sum to 1.0 across all 18 commodities
@@ -226,8 +216,8 @@ def label_fpi_breakdown(breakdown, validated, run_date):
         fc = (validated or {}).get(commodity, {})
         item["price_type"] = "shop (retail)" if commodity in RETAIL_ONLY else "wholesale"
         # start_from is set only when the start price is an estimate (yellow maize
-        # from white maize); start_is_estimate also means "start date after the
-        # last real price", which is true of nearly every series.
+        # from white maize); forecast files before 21 Dec 2026 also set
+        # start_is_estimate whenever the start date was after the last real price.
         item["is_estimate"] = bool(fc.get("start_from"))
         real_date = str(fc.get("last_real_date") or "")[:10] or None
         item["real_price_date"] = real_date
@@ -596,32 +586,46 @@ def compute_shortage_surplus_scores(zonal_data, national_anchors, run_date, mast
 
 def compute_seasonality_profile():
     """
-    Output seasonality score per commodity per month (1-12).
-    Uses season_calendar.csv.
-    Score: 100 = peak harvest (cheapest), 0 = lean season (most expensive).
+    Seasonality score per commodity per month (1-12): the same smooth seasonal
+    pattern the forecast line uses (pipeline/drift_models.seasonal_pattern:
+    the commodity's own real prices, else EU import prices from Nigeria, else
+    the crop calendar, an estimate), rescaled so the cheapest month is 100
+    and the dearest 0. Returns (profiles, meta); meta says where each pattern
+    comes from and how large the usual swing is. Wheat has no pattern.
+
+    It used to read a "commodity" column that season_calendar.csv has never
+    had, so it was always empty and /seasonality served a hand-typed table
+    that contradicted the forecasts (review 21 Dec 2026).
     """
-    try:
-        season = pd.read_csv(SEASON_PATH)
-        profile = {}
-        for _, row in season.iterrows():
-            comm = row.get("commodity", "")
-            if not comm:
-                continue
-            monthly = {}
-            for m in range(1, 13):
-                col = str(m) if str(m) in season.columns else season.columns[m] if m < len(season.columns) else None
-                if col:
-                    try:
-                        monthly[m] = float(row[col])
-                    except Exception:
-                        monthly[m] = 50.0
-                else:
-                    monthly[m] = 50.0
-            profile[comm] = monthly
-        return profile
-    except Exception as e:
-        logger.warning(f"  Seasonality profile failed: {e}")
-        return {}
+    from pipeline.drift_models import seasonal_pattern, season_curve, PATTERN_SOURCE_WORDS
+    mid_months = pd.to_datetime([f"2025-{m:02d}-15" for m in range(1, 13)])
+    profile, meta = {}, {}
+    for comm in COMMODITIES:
+        path = os.path.join(FEATURES_DIR, "features_" + comm.lower().replace(" ", "_")
+                            .replace("(", "").replace(")", "") + ".csv")
+        try:
+            df = pd.read_csv(path, parse_dates=["date"]).sort_values("date")
+            df = df[[c for c in ("date", "price_ngn_mt", "data_source") if c in df.columns]]
+            coef, source = seasonal_pattern(df, comm)
+        except Exception as e:
+            logger.warning(f"  Seasonality profile failed for {comm}: {e}")
+            continue
+        if coef is None:
+            continue
+        curve = season_curve(coef, mid_months)
+        lo, hi = float(curve.min()), float(curve.max())
+        if hi - lo < 1e-9:
+            continue
+        profile[comm] = {m: round(100 * (hi - v) / (hi - lo), 1) for m, v in zip(range(1, 13), curve)}
+        meta[comm] = {
+            "source": source,
+            "source_text": PATTERN_SOURCE_WORDS.get(source, source),
+            "is_estimate": source == "calendar",
+            "usual_swing_pct": round((np.exp(hi - lo) - 1) * 100, 1),
+            "cheapest_month": int(np.argmin(curve)) + 1,
+            "dearest_month": int(np.argmax(curve)) + 1,
+        }
+    return profile, meta
 
 
 def state_prices_of(zonal_data, commodity):
@@ -945,7 +949,8 @@ def run_intelligence():
     def mover(name):
         return {"commodity": name,
                 "price_ngn_mt":   valid_anchors[name]["price"],
-                "price_ngn_kg":   round(valid_anchors[name]["price"] / 1000, 2),
+                # Eggs are priced per crate: no per-kg figure (review 21 Dec 2026)
+                "price_ngn_kg":   (None if name == "Eggs" else round(valid_anchors[name]["price"] / 1000, 2)),
                 "day_change_pct": valid_anchors[name]["day_change"],
                 "change_since":   valid_anchors[name].get("change_since")}
 
@@ -974,7 +979,7 @@ def run_intelligence():
 
     # ── 9. Seasonality profile ───────────────────────────────────────────────
     logger.info("  Computing seasonality profiles...")
-    seasonality = compute_seasonality_profile()
+    seasonality, seasonality_meta = compute_seasonality_profile()
 
     # ── 10. State spread ─────────────────────────────────────────────────────
     logger.info("  Computing state price spreads...")
@@ -1055,6 +1060,7 @@ def run_intelligence():
         },
 
         "seasonality_profiles": seasonality,
+        "seasonality_sources":  seasonality_meta,
 
         "state_spreads":   state_spreads,
 

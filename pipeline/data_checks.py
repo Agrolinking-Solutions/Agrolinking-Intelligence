@@ -191,7 +191,7 @@ def check_start(fc, rows):
         moved = (start / fc["last_real_price"] - 1) * 100
         msg = (f"Built from the latest real price N{fc['last_real_price']:,.0f} ({fc['last_real_date']}, "
                f"{fc.get('last_real_source')})" + (f", carried to N{start:,.0f} on {fc.get('last_known_date')} "
-               f"({moved:+.1f}%)" if fc.get("start_is_estimate") else ""))
+               f"({moved:+.1f}%)" if (fc.get("carried_forward_days") or fc.get("start_is_estimate")) else ""))
         if not same:
             return result("start", "problem", msg + f" - but the latest real price held is N{last['price_ngn_mt']:,.0f} "
                           f"({last['date']:%Y-%m-%d})")

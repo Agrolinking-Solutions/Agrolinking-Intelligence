@@ -295,8 +295,26 @@ def build_champion(commodity, hist_df, start_price, start_date, origin_date, fut
         mape_w = np.interp(weeks, pw, pm)
         mape_w = np.where(weeks < pw[0], pm[0] * np.sqrt(np.maximum(weeks, 1) / pw[0]), mape_w)
         hw = range_halfwidth(mape_w, weeks, max(age_weeks, 0.0))
+
+        # The published daily curve and its range, worked out for every day
+        # rather than interpolated between weekly points: the range used to
+        # run from zero width today to next Monday's band, so tomorrow's
+        # range depended on the weekday (1/7 of the week's band on a Monday,
+        # all of it on a Sunday). Under a week ahead the error scales with
+        # the square root of time from the 1-week error (review 21 Dec 2026).
+        d_days = np.arange(1, MAX_DAILY_DAYS + 1)
+        d_dates = [origin_date + pd.Timedelta(days=int(d)) for d in d_days]
+        d_vals = np.asarray(blended_path(sel["method"], long_method, hist, start_price, start_date,
+                                         d_dates, commodity=commodity), dtype=float)
+        d_weeks = d_days / 7.0
+        d_mape = np.interp(d_weeks, pw, pm)
+        d_mape = np.where(d_weeks < pw[0], pm[0] * np.sqrt(d_weeks / pw[0]), d_mape)
+        d_hw = range_halfwidth(d_mape, d_weeks, max(age_weeks, 0.0))
+        daily = {"dates": [str(d.date()) for d in d_dates], "values": d_vals.tolist(),
+                 "lower_ci": (d_vals * (1 - d_hw)).tolist(), "upper_ci": (d_vals * (1 + d_hw)).tolist()}
         return {"method": label, "values": values.tolist(), "anchor_price": anchor_price,
                 "lower_ci": (values * (1 - hw)).tolist(), "upper_ci": (values * (1 + hw)).tolist(),
+                "daily": daily,
                 "accuracy_4w": sel.get("accuracy_4w"), "n_4w": sel.get("n_4w"),
                 "pattern_source": sel.get("pattern_source")}
     except FileNotFoundError:
@@ -768,6 +786,13 @@ def forecast_commodity(commodity, run_date):
                 if start_price is not None else None)
     if champion and CHAMPION_MODE == "live":
         last_price = champion["anchor_price"]
+    # Live mode publishes the champion only. Without one, don't quietly fall
+    # back to the old ML ensemble (it would be published locally, where
+    # models/ exists): leave the commodity out, which the quality gate
+    # blocks, so the failure is seen (review 21 Dec 2026).
+    if CHAMPION_MODE == "live" and not champion:
+        logger.error(f"  [{commodity}] no champion forecast in live mode - commodity left out")
+        return None
     # The champion needs no trained models, so in live mode a commodity
     # without them (e.g. new Rice types before 04_train has run) still gets one.
     if ensemble is None and not (champion and CHAMPION_MODE == "live"):
@@ -814,12 +839,19 @@ def forecast_commodity(commodity, run_date):
     #    collapse onto the same point. ──────────────────────────────────
     future_dates = list(future_df["date"])
 
-    daily_curve = build_daily_curve(
-        last_date, last_price, future_dates, _rebase(ensemble["values"]))
-    daily_lower = build_daily_curve(
-        last_date, last_price, future_dates, _rebase(ensemble["lower_ci"]))
-    daily_upper = build_daily_curve(
-        last_date, last_price, future_dates, _rebase(ensemble["upper_ci"]))
+    if champion and CHAMPION_MODE == "live" and champion.get("daily"):
+        # the champion's own day-by-day curve and range (see build_champion)
+        cd = champion["daily"]
+        daily_curve = {"dates": cd["dates"], "values": [round(v, 2) for v in cd["values"]]}
+        daily_lower = {"dates": cd["dates"], "values": [round(v, 2) for v in cd["lower_ci"]]}
+        daily_upper = {"dates": cd["dates"], "values": [round(v, 2) for v in cd["upper_ci"]]}
+    else:
+        daily_curve = build_daily_curve(
+            last_date, last_price, future_dates, _rebase(ensemble["values"]))
+        daily_lower = build_daily_curve(
+            last_date, last_price, future_dates, _rebase(ensemble["lower_ci"]))
+        daily_upper = build_daily_curve(
+            last_date, last_price, future_dates, _rebase(ensemble["upper_ci"]))
 
     # Per-model daily curves, for the "which model said what" comparison.
     per_model_daily = {}
@@ -881,10 +913,18 @@ def forecast_commodity(commodity, run_date):
         "last_real_price":   round(real_price, 2) if real_price is not None else None,
         "last_real_date":    str(real_date.date()) if real_date is not None else None,
         "last_real_source":  real_source,
-        "start_is_estimate": bool(start_from) or bool(real_date is not None and last_date > real_date),
+        # true only when the forecast starts from an estimate (start_from),
+        # not this commodity's own real price. It used to be true whenever
+        # the latest real price was older than today, i.e. every day for every
+        # commodity, so everything was labelled an estimate (review 21 Dec 2026).
+        "start_is_estimate": bool(start_from),
+        # days from the latest real price to today, along the forecast curve
+        "carried_forward_days": (int((last_date - real_date).days)
+                                 if real_date is not None and last_date > real_date else 0),
         # set when the forecast starts from a sibling estimate, not a real price
         "start_from":        start_from,
-        "forecast_start":    str(forecast_start.date()),
+        # first forecast day (it was next Monday, the first weekly point)
+        "forecast_start":    str((pd.Timestamp(last_date) + pd.Timedelta(days=1)).date()),
         "currency":          "NGN",
         "unit":              "NGN/MT",
         "horizons":          horizons,
@@ -896,9 +936,11 @@ def forecast_commodity(commodity, run_date):
         "weekly_series": {
             "dates":  [str(d.date()) if hasattr(d, "date") else str(d)
                        for d in future_dates],
-            "values": [round(v, 2) for v in ensemble["values"]],
-            "lower_ci": [round(v, 2) for v in ensemble["lower_ci"]],
-            "upper_ci": [round(v, 2) for v in ensemble["upper_ci"]],
+            # on the published curve's scale (it held the values before
+            # _rebase, e.g. Wheat 706,833 vs 721,383 everywhere else)
+            "values": [round(v, 2) for v in _rebase(ensemble["values"])],
+            "lower_ci": [round(v, 2) for v in _rebase(ensemble["lower_ci"])],
+            "upper_ci": [round(v, 2) for v in _rebase(ensemble["upper_ci"])],
         },
         # Full 182-day daily curve — single source of truth for anything
         # that needs true daily resolution (dashboard charts, /history,

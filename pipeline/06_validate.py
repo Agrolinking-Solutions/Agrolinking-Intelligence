@@ -910,9 +910,11 @@ def generate_validated_alert(validated: dict, run_date: datetime) -> str:
         d_price = price
         m_price = m_vals[-1] if m_vals else d_price
         trend_pct = (m_price - d_price) / d_price * 100 if d_price > 0 else 0
-        if trend_pct > 1.5:
+        # same threshold as every other up/down/flat label (it was 1.5%, so the
+        # alert said "stable" where /forecasts said "up"; review 21 Dec 2026)
+        if trend_pct >= DIRECTION_FLAT_PCT:
             trend = "rising"
-        elif trend_pct < -1.5:
+        elif trend_pct <= -DIRECTION_FLAT_PCT:
             trend = "falling"
         else:
             trend = "stable"

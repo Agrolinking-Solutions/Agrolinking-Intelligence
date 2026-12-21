@@ -35,7 +35,7 @@ from config.settings import PATHS, COMMODITIES, REAL_SOURCES, PROVISIONAL_SOURCE
 LOGS = PATHS["logs_dir"]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_PATH = os.path.join(LOGS, "data_status.md")
-GAP_COMMODITIES_WATCH = ["Wheat"]   # Yellow maize closed 16 Oct 2026 (AFEX)
+GAP_COMMODITIES_WATCH = ["Wheat"]   # Yellow maize: no real price since Jan 2023; it starts from a labelled estimate (white maize x 1.023)
 
 # Step ids in .github/workflows/daily_pipeline.yml -> the step's name there.
 STEP_NAMES = {

@@ -16,6 +16,8 @@ import numpy as np
 
 from config.settings import DIRECTION_FLAT_PCT
 
+OUTLOOK_DAYS = 180   # the 6_months horizon
+
 WORDS = {"up": "Bullish (rising)", "down": "Bearish (falling)", "flat": "Steady"}
 
 
@@ -64,13 +66,17 @@ def outlook(data, pattern_words=None):
     6-month direction. None without a daily curve.
     """
     ds = data.get("daily_series") or {}
-    dates, values = ds.get("dates") or [], ds.get("values") or []
+    # to the 6-month horizon (180 days), not the curve's 182 stored days, so
+    # the outlook's change matches the 6_months figure (review 21 Dec 2026)
+    dates, values = (ds.get("dates") or [])[:OUTLOOK_DAYS], (ds.get("values") or [])[:OUTLOOK_DAYS]
     start_price, start_date = data.get("last_known_price"), data.get("last_known_date")
     if not dates or not values or not start_price or not start_date:
         return None
     ph = phases(dates, values, start_date, start_price)
     v = np.asarray(values, dtype=float)
     hi, lo = int(v.argmax()), int(v.argmin())
+    # today counts: if the curve only rises, the expected low is today's price
+    today_point = {"date": str(start_date)[:10], "price": round(float(start_price), 2), "pct_from_today": 0.0}
     total = (v[-1] - float(start_price)) / float(start_price) * 100
     overall = "flat" if abs(total) < DIRECTION_FLAT_PCT else ("up" if total > 0 else "down")
     now = ph[0] if ph else None
@@ -79,10 +85,12 @@ def outlook(data, pattern_words=None):
         "overall_label": WORDS[overall],
         "overall_change_pct": round(float(total), 2),
         "now": None if not now else {"direction": now["direction"], "label": now["label"], "until": now["to"]},
-        "expected_high": {"date": dates[hi], "price": round(float(v[hi]), 2),
-                          "pct_from_today": round((v[hi] / float(start_price) - 1) * 100, 2)},
-        "expected_low": {"date": dates[lo], "price": round(float(v[lo]), 2),
-                         "pct_from_today": round((v[lo] / float(start_price) - 1) * 100, 2)},
+        "expected_high": (today_point if v[hi] <= float(start_price) else
+                          {"date": dates[hi], "price": round(float(v[hi]), 2),
+                           "pct_from_today": round((v[hi] / float(start_price) - 1) * 100, 2)}),
+        "expected_low": (today_point if v[lo] >= float(start_price) else
+                         {"date": dates[lo], "price": round(float(v[lo]), 2),
+                          "pct_from_today": round((v[lo] / float(start_price) - 1) * 100, 2)}),
         "phases": ph,
         "pattern_from": pattern_words,
         "note": "Turning points follow the commodity's usual seasonal pattern and recent real-price "
