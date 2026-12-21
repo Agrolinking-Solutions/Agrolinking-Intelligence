@@ -32,7 +32,7 @@ from loguru import logger
 
 warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from config.settings import PATHS, COMMODITIES, REAL_SOURCES, DIRECTION_FLAT_PCT
+from config.settings import PATHS, COMMODITIES, REAL_SOURCES, DIRECTION_FLAT_PCT, REAL_PRICE_MAX_AGE_DAYS
 
 # Reference price is taken from the latest real/web-sourced price in master
 # when it is at most this many days old; otherwise the forecast is marked
@@ -42,7 +42,7 @@ from config.settings import PATHS, COMMODITIES, REAL_SOURCES, DIRECTION_FLAT_PCT
 # for older ones. They went stale - fish 1.2M against WFP's real 2.4M - and
 # showed "Within target: No" on the site for beans, beef, goat and fish
 # (removed Nov 2026).
-FRESH_REFERENCE_DAYS = 45
+FRESH_REFERENCE_DAYS = REAL_PRICE_MAX_AGE_DAYS
 
 logger.remove()
 logger.add(sys.stdout,

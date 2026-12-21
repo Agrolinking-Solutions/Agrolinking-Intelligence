@@ -225,6 +225,13 @@ LEAN_MONTHS = [6, 7, 8]            # before the main harvest: last year's stocks
 # Shop (retail) prices until a wholesale source exists; every other series is wholesale.
 RETAIL_ONLY = {"Meat (beef)", "Meat (goat)", "Fish (dried)", "Eggs"}
 
+# A real price older than this is not "current": it can't check a forecast
+# (06_validate), count in alerts and scores (08_intelligence), keep a WFP or
+# FEWS NET commodity off the web-search gap list (freshness.py), or pass the
+# staleness check (09). WFP is monthly and ~4 weeks late, so 45 days. One
+# setting since 21 Dec 2026 (it was typed in four places).
+REAL_PRICE_MAX_AGE_DAYS = 45
+
 # ─── DIRECTION LABELS ────────────────────────────────────────────────────────
 # A forecast or outlook change smaller than this (in %, either way) is "flat",
 # not "up" or "down". Flat prices used to show "down" (audit 12 Dec 2026, P5).

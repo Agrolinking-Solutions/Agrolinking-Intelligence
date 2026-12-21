@@ -30,7 +30,7 @@ from datetime import datetime
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from config.settings import PATHS, COMMODITIES, REAL_SOURCES, PROVISIONAL_SOURCES, FIELD_HOLD_RATIO
+from config.settings import PATHS, COMMODITIES, REAL_SOURCES, PROVISIONAL_SOURCES, FIELD_HOLD_RATIO, REAL_PRICE_MAX_AGE_DAYS
 
 LOGS = PATHS["logs_dir"]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -45,6 +45,7 @@ STEP_NAMES = {
     "refresh_wfp": "00d - Refresh WFP prices", "macro": "00g - Real macro data",
     "nbs_cpi_groups": "00l - NBS price groups",
     "afex": "00e - AFEX exchange prices", "fao_fews": "00f - FAO / FEWS NET market prices",
+    "fews_api": "00m - FEWS NET data API prices",
     "produce": "00i - Fresh-produce prices", "farm_prices": "00j - Farm crop prices for AgLens",
     "export_prices_fetch": "00k - Export and neighbouring-market prices",
     "ingest": "01 - Ingest", "clean": "02 - Clean", "features": "03 - Features",
@@ -123,7 +124,7 @@ def build():
     res = {r["commodity"]: r for r in stale.get("results", [])}
     gaps = [r for r in res.values() if r.get("status") in ("ALERT", "WARN", "NO_REAL_DATA")]
     ok = sum(1 for r in res.values() if r.get("status") == "OK")
-    lines.append(f"**{ok} of {len(res)} commodities have a real price from the last 45 days.**" if res
+    lines.append(f"**{ok} of {len(res)} commodities have a real price from the last {REAL_PRICE_MAX_AGE_DAYS} days.**" if res
                  else "**Freshness check did not run.**")
     if gaps:
         lines.append("")

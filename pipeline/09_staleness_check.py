@@ -25,7 +25,7 @@ import pandas as pd
 from loguru import logger
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from config.settings import PATHS, COMMODITIES, REAL_SOURCES
+from config.settings import PATHS, COMMODITIES, REAL_SOURCES, REAL_PRICE_MAX_AGE_DAYS
 
 logger.remove()
 logger.add(sys.stdout,
@@ -37,7 +37,7 @@ logger.add(sys.stdout,
 # update. Agricome-native commodities are scraped weekly, so >45 days
 # stale is already a real problem worth flagging. Adjust if your
 # team's actual scrape cadence differs.
-WARN_DAYS  = 45   # yellow flag — worth a look
+WARN_DAYS  = REAL_PRICE_MAX_AGE_DAYS   # yellow flag — worth a look (config, 45)
 ALERT_DAYS = 90   # red flag — treat as broken, same class of bug as Maize
 
 ALERT_OUT = os.path.join(PATHS["logs_dir"], "staleness_alert.json")

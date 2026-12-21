@@ -15,6 +15,8 @@ A web price is promoted only if ALL of these hold:
   - the model's own confidence is "high" or "medium"
   - it is a wholesale or exchange price (the platform's price basis);
     retail, farm-gate and rows saved before the level was recorded are not.
+    Beef, goat, dried fish and eggs are the other way round: their price is
+    a shop price (RETAIL_ONLY), so only a retail price is used for them.
     Pages a person found to be shop prices (web_sources_levels.csv) count
     as retail whatever level the model gave
   - it is a national price, or one state's price converted with that
@@ -47,7 +49,7 @@ import pandas as pd
 from loguru import logger
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from config.settings import PATHS, COMMODITIES, PARTNER_SOURCES, READ_DIRECTLY, SIBLING_PRICES
+from config.settings import PATHS, COMMODITIES, PARTNER_SOURCES, READ_DIRECTLY, SIBLING_PRICES, RETAIL_ONLY
 from pipeline.pg_commodities import ensure_web_estimates_schema
 from pipeline.page_dates import fetch_page_dates, confirm_source_date
 from pipeline.locations import national_equivalent
@@ -105,6 +107,15 @@ SIBLING_YARDSTICK    = SIBLING_PRICES
 OWN_REAL_MAX_DAYS    = 365    # an own Agricome/WFP/primary price newer than this keeps priority
 RECENT_REAL_DAYS     = 45     # an accepted web or sibling price must be this recent to be the yardstick
 ACCEPT_LEVELS        = {"wholesale", "exchange"}
+# Beef, goat, dried fish and eggs are priced as SHOP prices (config
+# RETAIL_ONLY: WFP's retail series), so for them a retail price is the
+# like-for-like one and a wholesale price is not (review 21 Dec 2026: every
+# national beef/goat price found was rejected as "retail").
+RETAIL_LEVELS        = {"retail"}
+
+
+def levels_for(commodity):
+    return RETAIL_LEVELS if commodity in RETAIL_ONLY else ACCEPT_LEVELS
 
 WEB_CSV_COLUMNS = ["commodity", "week_start_date", "price", "currency", "unit", "source",
                    "market_type", "region", "fx_rate", "rainfall_index", "extraction_date",
@@ -161,7 +172,7 @@ def is_corroborated(cand, peers, last_real_date=None):
             continue
         if str(p.get("confidence") or "").strip().lower() not in ACCEPT_CONFIDENCE:
             continue
-        if str(p.get("price_level") or "").strip().lower() not in ACCEPT_LEVELS:
+        if str(p.get("price_level") or "").strip().lower() not in levels_for(p.get("commodity")):
             continue
         if source_date_problem(p, p.get("query_date") or cand["query_date"], last_real_date)[0]:
             continue
@@ -182,8 +193,10 @@ def evaluate_candidate(cand, last_real_price, last_real_date, query_date, peers=
     if str(cand.get("confidence") or "").strip().lower() not in ACCEPT_CONFIDENCE:
         return False, f"confidence '{cand.get('confidence')}' below medium", None
     level = str(cand.get("price_level") or "").strip().lower()
-    if level not in ACCEPT_LEVELS:
-        return False, f"price level '{level or 'not recorded'}' - we only use wholesale or exchange prices", None
+    if level not in levels_for(cand.get("commodity")):
+        basis = ("shop (retail) prices - its price is a shop price" if cand.get("commodity") in RETAIL_ONLY
+                 else "wholesale or exchange prices")
+        return False, f"price level '{level or 'not recorded'}' - we only use {basis}", None
     if not (cand.get("source_url") or "").strip():
         return False, "no source URL", None
     problem, sd = source_date_problem(cand, query_date, last_real_date)

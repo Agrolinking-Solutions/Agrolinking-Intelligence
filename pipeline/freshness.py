@@ -8,7 +8,7 @@ commodities). One definition, so the two can't disagree.
 
 import pandas as pd
 
-from config.settings import PATHS
+from config.settings import PATHS, REAL_PRICE_MAX_AGE_DAYS
 
 DIRECT_SOURCES = {"Agricome", "Agrolinking_primary", "AFEX"}
 # Published weeks late, so judged on the longer window (FEWS NET ~7 weeks).
@@ -18,7 +18,7 @@ FRESH_DAYS     = 10   # Agricome/primary price newer than this => no gap
 # WFP commodity look like a gap and let web prices compete with real WFP
 # data (a single-source beef price 15% above WFP's put a spike in the
 # history, Oct 2026). Same window 06_validate.py uses for references.
-FRESH_DAYS_WFP = 45
+FRESH_DAYS_WFP = REAL_PRICE_MAX_AGE_DAYS
 
 
 def real_dates(master=None):

@@ -126,9 +126,9 @@ from config.settings import (FREIGHT_NGN_PER_KG_PER_100KM, FREIGHT_LABEL, REAL_S
 # Road distances between states: the same table /routes serves
 from pipeline.routes_table import road_distance
 
-# A real price older than this is not "current" for alerts and scores
-# (as 06_validate FRESH_REFERENCE_DAYS and data_status).
-REAL_PRICE_MAX_AGE_DAYS = 45
+# A real price older than REAL_PRICE_MAX_AGE_DAYS (config) is not "current"
+# for alerts and scores.
+from config.settings import REAL_PRICE_MAX_AGE_DAYS
 
 
 def direction_of(pct):
