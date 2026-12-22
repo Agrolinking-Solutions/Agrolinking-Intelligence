@@ -147,6 +147,38 @@ def source_site(url):
     return host[4:] if host.startswith("www.") else host
 
 
+def article_slug(url):
+    """The article's own name at the end of its web address ('' if too short to tell)."""
+    from urllib.parse import urlparse
+    parts = [p for p in urlparse(url or "").path.split("/") if p]
+    slug = parts[-1].lower() if parts else ""
+    slug = slug.rsplit(".", 1)[0] if slug.endswith((".html", ".htm", ".php")) else slug
+    return slug if len(slug) >= 15 and "-" in slug else ""
+
+
+def same_report(a, b):
+    """True when two web prices are one report printed on two websites: the same
+    article name in the address, or the same price as found on the same source
+    date. Daily Trust's 21 Nov 2026 Markarfi sorghum report, reprinted by
+    parrotnigeria.com, counted as two websites in cross-check issue #22."""
+    sa, sb = article_slug(a.get("source_url")), article_slug(b.get("source_url"))
+    if sa and sa == sb:
+        return True
+    pa = a.get("price_as_found", a.get("price"))
+    pb = b.get("price_as_found", b.get("price"))
+    da, db = parse_source_date(a.get("source_date")), parse_source_date(b.get("source_date"))
+    return bool(pa and pb and da and da == db and abs(pa - pb) <= 0.005 * max(pa, pb))
+
+
+def drop_reprints(cands):
+    """Keep one web price per report (the first of each reprinted group)."""
+    kept = []
+    for c in cands:
+        if not any(same_report(c, k) for k in kept):
+            kept.append(c)
+    return kept
+
+
 def source_date_problem(cand, query_date, last_real_date):
     """(reason the candidate's source date rules it out, or None; parsed source date)."""
     sd = parse_source_date(cand.get("source_date"))
@@ -169,6 +201,8 @@ def is_corroborated(cand, peers, last_real_date=None):
     site = source_site(cand.get("source_url"))
     for p in peers:
         if not p.get("price") or source_site(p.get("source_url")) in ("", site):
+            continue
+        if same_report(p, cand):    # a reprint of the same article is not a second source
             continue
         if str(p.get("confidence") or "").strip().lower() not in ACCEPT_CONFIDENCE:
             continue

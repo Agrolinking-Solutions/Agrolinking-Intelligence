@@ -1131,3 +1131,31 @@ def test_run_status_lists_failed_steps_by_name():
     text = "\n".join(ds.step_lines(json.dumps(bad)))
     assert "00e - AFEX exchange prices" in text and "07 - Zonal forecast" in text
     assert "did not run" in text and "08 - Intelligence" in text
+
+
+def test_reprinted_report_counts_once_and_older_web_price_is_not_compared():
+    """Issue #22 (22 Dec 2026): Daily Trust's 21 Nov Markarfi sorghum quote, reprinted by
+    parrotnigeria.com, counted as two websites and was compared with AFEX's 21 Dec price."""
+    pr, cc = load("14_promote_web_prices"), load("16_cross_check")
+    slug = "amidst-harvest-prices-of-rice-maize-sorghum-rise"
+    dt = {"commodity": "Sorghum", "query_date": D("2026-12-22"), "price": 455_000.0,
+          "source_url": f"https://dailytrust.com/{slug}/", "source_title": "t", "source_date": "2026-11-21",
+          "confidence": "medium", "price_level": "wholesale", "market_location": "national"}
+    parrot = {**dt, "source_url": f"https://parrotnigeria.com/2026/11/21/{slug}/"}
+    assert pr.same_report(dt, parrot)
+    assert pr.same_report(dt, {**parrot, "source_url": "https://other.ng/x-y-z-rice-prices-today"})  # same price+date
+    assert not pr.same_report(dt, {**parrot, "source_url": "https://other.ng/x", "price": 410_000.0})
+    assert not pr.is_corroborated(dt, [parrot])
+    current = lambda url: {"published": D("2026-12-12"), "modified": None, "error": None}
+    master = pd.DataFrame({"commodity": "Sorghum", "date": pd.to_datetime(["2026-12-14"]),
+                           "price_ngn_mt": [357_800.0], "data_source": "AFEX", "market_type": "wholesale"})
+    fresh = [{**c, "source_date": "2026-12-12"} for c in (dt, parrot)]
+    e = cc.build_report(master, fresh, D("2026-12-22"), page_lookup=current)["commodities"]["Sorghum"]
+    assert len(e["web_prices"]) == 1 and e["other_web_prices"] == []
+    assert any("reprints" in n for n in e["notes"])
+    # a web price a month older than our latest real price is listed, not compared
+    master["date"] = pd.to_datetime(["2026-12-21"])
+    old = lambda url: {"published": D("2026-11-21"), "modified": None, "error": None}
+    e = cc.build_report(master, [dt, parrot], D("2026-12-22"), page_lookup=old)["commodities"]["Sorghum"]
+    assert e["status"] == "no web price" and e["web_prices"] == []
+    assert len(e["other_web_prices"]) == 1 and "before our latest" in e["other_web_prices"][0]["not_compared"]

@@ -17,6 +17,9 @@ commodities where they disagree so a person checks them before customers do.
 
 Web prices only count if the model gave medium or high confidence, named a
 URL, and the source date parses and is at most MAX_SOURCE_AGE_DAYS old.
+A report reprinted on another website counts once (same article name or same
+price and date), and a web price dated more than OLDER_THAN_OURS_DAYS before
+our latest real price is listed but not compared (cross-check issue #22).
 Retail and unlabelled web prices are listed for context but not compared;
 so are pages a person found to be shop prices (web_sources_levels.csv).
 Prices a person withdrew after review (web_prices_withdrawn.csv, matched as
@@ -56,6 +59,7 @@ _promote = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_promote)
 parse_source_date, source_site = _promote.parse_source_date, _promote.source_site
 load_blocked_sites = _promote.load_blocked_sites
+drop_reprints = _promote.drop_reprints
 
 # Our price = the latest REAL price the platform holds (what it validates
 # forecasts against), including web prices already promoted by step 14.
@@ -69,6 +73,7 @@ LOOKBACK_DAYS       = 14     # web searches from the last two weeks
 MAX_SOURCE_AGE_DAYS = 45     # a web source older than this is not current
 CHECK_ABOVE         = 0.15
 DISAGREE_ABOVE      = 0.30
+OLDER_THAN_OURS_DAYS = 14    # a web price this much older than our latest real price is listed, not compared
 OUT_PATH            = os.path.join(PATHS["logs_dir"], "price_crosscheck.json")
 BASIS               = "Wholesale, NGN per tonne (Eggs: NGN per crate of 30)"
 
@@ -224,12 +229,20 @@ def build_report(master, candidates, today, coverage=None, page_lookup=None):
                     # 50kg-bag price opened alert #7 against AFEX's national
                     # maize price (Nov 2026). pipeline/locations.py
                     nat = cand if cand.get("is_afex") else _promote.as_national(cand)
-                    pool.append({**(nat or cand), "_sd": sd, "_one_state": nat is None})
+                    older = bool(mine) and (mine["date"] - sd).days > OLDER_THAN_OURS_DAYS
+                    pool.append({**(nat or cand), "_sd": sd, "_one_state": nat is None, "_older": older})
         level = lambda x: str(x.get("price_level") or "").strip().lower()
-        compared = latest_per_site([p for p in pool if level(p) in COMPARE_LEVELS and not p["_one_state"]])
-        compared_sites = {source_site(p["source_url"]) for p in compared}
-        context = latest_per_site([p for p in pool if (level(p) not in COMPARE_LEVELS or p["_one_state"])
-                                   and source_site(p["source_url"]) not in compared_sites])
+        # A web price weeks older than our own latest real price can't show ours is wrong:
+        # a 21 Nov Markarfi sorghum quote opened issue #22 against AFEX's 21 Dec price.
+        comparable = lambda p: level(p) in COMPARE_LEVELS and not p["_one_state"] and not p["_older"]
+        compared_all = latest_per_site([p for p in pool if comparable(p)])
+        compared = drop_reprints(compared_all)      # one report on two websites counts once
+        n_reprints = len(compared_all) - len(compared)
+        compared_sites = {source_site(p["source_url"]) for p in compared_all}
+        context = [p for p in drop_reprints(compared + latest_per_site(
+                       [p for p in pool if not comparable(p)
+                        and source_site(p["source_url"]) not in compared_sites]))
+                   if not any(p is q for q in compared)]
 
         def show(p):
             out = {"price": round(p["price"]), "site": source_site(p["source_url"]), "url": p["source_url"],
@@ -239,6 +252,9 @@ def build_report(master, candidates, today, coverage=None, page_lookup=None):
                 out.update(price_as_found=round(p["price_as_found"]), conversion=p["conversion"])
             if p["_one_state"]:
                 out["not_compared"] = "one state's price, no measured gap to the national price"
+            elif p.get("_older"):
+                out["not_compared"] = (f"dated more than {OLDER_THAN_OURS_DAYS} days before our latest "
+                                       "real price")
             return out
 
         entry = {"our_price": round(mine["price"]) if mine else None,
@@ -292,6 +308,13 @@ def build_report(master, candidates, today, coverage=None, page_lookup=None):
                          "measured price gap.")
         if entry["web_prices"] and len(entry["web_prices"]) == 1:
             notes.append("Only one website - treat the comparison as a hint, not proof.")
+        n_older = sum(1 for p in context if p.get("_older") and not p["_one_state"])
+        if n_older:
+            notes.append(f"{n_older} web price(s) dated more than {OLDER_THAN_OURS_DAYS} days before our "
+                         "latest real price are listed but not compared.")
+        if n_reprints:
+            notes.append(f"{n_reprints} web price(s) left out as reprints of the same report on another "
+                         "website (same article or same price and date) - counted once.")
         if n_withdrawn:
             notes.append(f"{n_withdrawn} web price(s) withdrawn after review are left out "
                          "(web_prices_withdrawn.csv).")
