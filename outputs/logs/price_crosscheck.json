@@ -1,5 +1,5 @@
 {
-  "run_date": "2026-12-21",
+  "run_date": "2026-12-22",
   "basis": "Wholesale, NGN per tonne (Eggs: NGN per crate of 30)",
   "thresholds": {
     "check_above_pct": 15.0,
@@ -8,10 +8,10 @@
     "max_source_age_days": 45
   },
   "summary": {
-    "no web price": 10,
-    "disagree": 2,
-    "agree": 3,
-    "check": 1,
+    "no web price": 8,
+    "check": 3,
+    "agree": 2,
+    "disagree": 3,
     "our price is old": 2
   },
   "commodities": {
@@ -36,12 +36,12 @@
       "our_coverage": "Agricome",
       "web_prices": [
         {
-          "price": 2047500,
+          "price": 1878868,
           "site": "commodity-board.com",
-          "url": "https://commodity-board.com/sesame-prices-capped-by-china-stocks-as-african-supply-tightens",
-          "source_date": "2026-12-04",
+          "url": "https://commodity-board.com/sesame-prices-edge-higher-as-trade-flows-shift-and-west-african-supply-tightens",
+          "source_date": "2026-12-11",
           "level": "wholesale",
-          "location": "national",
+          "location": "national (Nigeria export offers, FOB)",
           "confidence": "medium"
         }
       ],
@@ -50,18 +50,18 @@
           "price": 2300000,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/sesame",
-          "source_date": "2026-12-20",
+          "source_date": "2026-12-21",
           "level": "exchange, unchanged",
           "location": "national (AFEX exchange)",
           "confidence": "high"
         }
       ],
-      "status": "disagree",
-      "web_median": 2047500,
-      "gap_pct": 36.5,
+      "status": "check",
+      "web_median": 1878868,
+      "gap_pct": 25.3,
       "compared_with": "web prices from 1 site(s)",
       "notes": [
-        "AFEX's sesame price has not changed in 45 trading days (since 2026-10-14), although the page says it updates daily - likely a standing listing, so it is listed but not compared.",
+        "AFEX's sesame price has not changed in 46 trading days (since 2026-10-14), although the page says it updates daily - likely a standing listing, so it is listed but not compared.",
         "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status.",
         "Only one website - treat the comparison as a hint, not proof."
       ]
@@ -88,7 +88,7 @@
           "price": 21428400,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/ginger",
-          "source_date": "2026-12-20",
+          "source_date": "2026-12-21",
           "level": "exchange, different grade",
           "location": "national (AFEX exchange)",
           "confidence": "high"
@@ -98,7 +98,7 @@
       "web_median": null,
       "gap_pct": null,
       "notes": [
-        "AFEX ginger is a different grade (fresh or unsplit) from Agricome's dried split ginger, so it is listed for reference but not compared. AFEX's ginger price has not changed in 15 trading days (since 2026-11-26), although the page says it updates daily - likely a standing listing, so it is listed but not compared.",
+        "AFEX ginger is a different grade (fresh or unsplit) from Agricome's dried split ginger, so it is listed for reference but not compared. AFEX's ginger price has not changed in 16 trading days (since 2026-11-26), although the page says it updates daily - likely a standing listing, so it is listed but not compared.",
         "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status.",
         "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared."
       ]
@@ -115,7 +115,7 @@
           "price": 2404330,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/cocoa",
-          "source_date": "2026-12-20",
+          "source_date": "2026-12-21",
           "level": "exchange, suspect",
           "location": "national (AFEX exchange)",
           "confidence": "high"
@@ -125,7 +125,7 @@
       "web_median": null,
       "gap_pct": null,
       "notes": [
-        "AFEX's cocoa price (about 29% of the world price in naira) looks like a different product or grade, so it is listed but not compared. AFEX's cocoa price has not changed in 12 trading days (since 2026-12-02), although the page says it updates daily - likely a standing listing, so it is listed but not compared.",
+        "AFEX's cocoa price (about 29% of the world price in naira) looks like a different product or grade, so it is listed but not compared. AFEX's cocoa price has not changed in 13 trading days (since 2026-12-02), although the page says it updates daily - likely a standing listing, so it is listed but not compared.",
         "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status."
       ]
     },
@@ -137,10 +137,10 @@
       "our_coverage": "Agricome",
       "web_prices": [
         {
-          "price": 667140,
+          "price": 681140,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/soybean",
-          "source_date": "2026-12-20",
+          "source_date": "2026-12-21",
           "level": "exchange",
           "location": "national (AFEX exchange)",
           "confidence": "high"
@@ -155,14 +155,26 @@
           "confidence": "medium"
         }
       ],
-      "other_web_prices": [],
+      "other_web_prices": [
+        {
+          "price": 645000,
+          "site": "parrotnigeria.com",
+          "url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
+          "source_date": "2026-11-21",
+          "level": "wholesale",
+          "location": "Katsina central market, Katsina (northern Nigeria; no southern wholesale soybean quote found within 60 days)",
+          "confidence": "medium",
+          "not_compared": "one state's price, no measured gap to the national price"
+        }
+      ],
       "status": "agree",
-      "web_median": 667140,
-      "gap_pct": 11.2,
+      "web_median": 681140,
+      "gap_pct": 13.5,
       "compared_with": "AFEX exchange",
       "notes": [
         "Status uses the AFEX price; 1 other web price(s) listed for reference.",
-        "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status."
+        "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status.",
+        "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared."
       ]
     },
     "Cashew Nuts": {
@@ -176,7 +188,7 @@
           "price": 1650800,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/cashew",
-          "source_date": "2026-12-20",
+          "source_date": "2026-12-21",
           "level": "exchange",
           "location": "national (AFEX exchange)",
           "confidence": "high"
@@ -193,21 +205,12 @@
       ]
     },
     "Sorghum": {
-      "our_price": 355000,
-      "our_date": "2026-12-14",
-      "our_source": "Agricome",
+      "our_price": 357800,
+      "our_date": "2026-12-21",
+      "our_source": "AFEX",
       "our_level": "wholesale",
-      "our_coverage": "Agricome",
+      "our_coverage": "AFEX exchange",
       "web_prices": [
-        {
-          "price": 372120,
-          "site": "mansamarkets.com",
-          "url": "https://www.mansamarkets.com/commodities/sorghum",
-          "source_date": "2026-12-20",
-          "level": "exchange",
-          "location": "national (AFEX exchange)",
-          "confidence": "high"
-        },
         {
           "price": 500550,
           "site": "dailytrust.com",
@@ -218,26 +221,46 @@
           "confidence": "medium",
           "price_as_found": 455000,
           "conversion": "Kaduna price N455,000 / 0.909 (measured Kaduna gap, measured_fews_2023_2026) = N500,550 national"
+        },
+        {
+          "price": 500550,
+          "site": "parrotnigeria.com",
+          "url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
+          "source_date": "2026-11-21",
+          "level": "wholesale",
+          "location": "Markarfi market, Kaduna State",
+          "confidence": "medium",
+          "price_as_found": 455000,
+          "conversion": "Kaduna price N455,000 / 0.909 (measured Kaduna gap, measured_fews_2023_2026) = N500,550 national"
         }
       ],
       "other_web_prices": [],
-      "status": "agree",
-      "web_median": 372120,
-      "gap_pct": 4.8,
-      "compared_with": "AFEX exchange",
+      "status": "disagree",
+      "web_median": 500550,
+      "gap_pct": 39.9,
+      "compared_with": "web prices from 2 site(s)",
       "notes": [
-        "Status uses the AFEX price; 1 other web price(s) listed for reference.",
-        "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status.",
         "State prices are compared as national prices, converted with that state's measured price gap."
       ]
     },
     "Beans (white)": {
-      "our_price": 974930,
-      "our_date": "2026-11-09",
-      "our_source": "WFP_provisional",
-      "our_level": "wholesale-equivalent",
-      "our_coverage": "WFP markets in Borno, Yobe (provisional month)",
+      "our_price": 931650,
+      "our_date": "2026-11-30",
+      "our_source": "FEWS_NET",
+      "our_level": "wholesale",
+      "our_coverage": "FEWS NET market monitor",
       "web_prices": [
+        {
+          "price": 1095618,
+          "site": "parrotnigeria.com",
+          "url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
+          "source_date": "2026-11-21",
+          "level": "wholesale",
+          "location": "Katsina central market, Katsina State",
+          "confidence": "medium",
+          "price_as_found": 1100000,
+          "conversion": "Katsina price N1,100,000 / 1.004 (measured Katsina gap, measured_wfp_2019_2023) = N1,095,618 national"
+        },
         {
           "price": 1235154,
           "site": "nairametrics.com",
@@ -262,64 +285,79 @@
         }
       ],
       "status": "check",
-      "web_median": 1235154,
-      "gap_pct": 26.7,
-      "compared_with": "web prices from 1 site(s)",
+      "web_median": 1165386,
+      "gap_pct": 25.1,
+      "compared_with": "web prices from 2 site(s)",
       "notes": [
-        "State prices are compared as national prices, converted with that state's measured price gap.",
-        "Only one website - treat the comparison as a hint, not proof."
+        "State prices are compared as national prices, converted with that state's measured price gap."
       ]
     },
     "Beans (red)": {
-      "our_price": 1090638,
-      "our_date": "2026-11-09",
-      "our_source": "WFP_provisional",
-      "our_level": "wholesale-equivalent",
-      "our_coverage": "WFP markets in Borno, Yobe (provisional month)",
-      "web_prices": [],
+      "our_price": 1002471,
+      "our_date": "2026-11-30",
+      "our_source": "FEWS_NET",
+      "our_level": "wholesale",
+      "our_coverage": "FEWS NET market monitor",
+      "web_prices": [
+        {
+          "price": 1233202,
+          "site": "tribuneonlineng.com",
+          "url": "https://tribuneonlineng.com/costly-christmas-families-lament-as-food-prices-hit-the-roof-in-lagos-ogun/",
+          "source_date": "2026-12-14",
+          "level": "wholesale",
+          "location": "Mile 12 Market, Lagos",
+          "confidence": "medium",
+          "price_as_found": 1560000,
+          "conversion": "Lagos price N1,560,000 / 1.265 (measured Lagos gap, measured_wfp_2019_2023) = N1,233,202 national"
+        },
+        {
+          "price": 1250000,
+          "site": "parrotnigeria.com",
+          "url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
+          "source_date": "2026-11-21",
+          "level": "wholesale",
+          "location": "Katsina central market, Katsina State",
+          "confidence": "medium",
+          "price_as_found": 1300000,
+          "conversion": "Katsina price N1,300,000 / 1.04 (measured Katsina gap, measured_wfp_2019_2023) = N1,250,000 national"
+        }
+      ],
       "other_web_prices": [],
-      "status": "no web price",
-      "web_median": null,
-      "gap_pct": null,
-      "notes": []
+      "status": "check",
+      "web_median": 1241601,
+      "gap_pct": 23.9,
+      "compared_with": "web prices from 2 site(s)",
+      "notes": [
+        "State prices are compared as national prices, converted with that state's measured price gap."
+      ]
     },
     "Maize (white)": {
       "our_price": 513870,
-      "our_date": "2026-12-14",
+      "our_date": "2026-12-21",
       "our_source": "AFEX",
       "our_level": "wholesale",
       "our_coverage": "AFEX exchange",
       "web_prices": [
-        {
-          "price": 481283,
-          "site": "leadership.ng",
-          "url": "https://leadership.ng/grain-prices-vary-across-katsina-markets-as-new-season-beans-drop/",
-          "source_date": "2026-11-20",
-          "level": "wholesale",
-          "location": "Grain markets in Katsina State (Bakori and other local markets), Katsina",
-          "confidence": "medium",
-          "price_as_found": 450000,
-          "conversion": "Katsina price N450,000 / 0.935 (measured Katsina gap, measured_wfp_2019_2023) = N481,283 national"
-        },
         {
           "price": 1138520,
           "site": "nairametrics.com",
           "url": "https://nairametrics.com/2026/12/15/christmas-food-shopping-in-lagos-taking-an-unexpected-turn/",
           "source_date": "2026-12-15",
           "level": "wholesale",
-          "location": "Mushin, Daleko, Oyingbo, Mile 12 markets, Lagos",
-          "confidence": "medium",
+          "location": "Lagos",
+          "confidence": "high",
           "price_as_found": 1200000,
           "conversion": "Lagos price N1,200,000 / 1.054 (measured Lagos gap, measured_fews_2023_2026) = N1,138,520 national"
         }
       ],
       "other_web_prices": [],
       "status": "disagree",
-      "web_median": 809902,
-      "gap_pct": 57.6,
-      "compared_with": "web prices from 2 site(s)",
+      "web_median": 1138520,
+      "gap_pct": 121.6,
+      "compared_with": "web prices from 1 site(s)",
       "notes": [
-        "State prices are compared as national prices, converted with that state's measured price gap."
+        "State prices are compared as national prices, converted with that state's measured price gap.",
+        "Only one website - treat the comparison as a hint, not proof."
       ]
     },
     "Maize (yellow)": {
@@ -330,12 +368,23 @@
       "our_coverage": "WFP",
       "web_prices": [
         {
+          "price": 883602,
+          "site": "tribuneonlineng.com",
+          "url": "https://tribuneonlineng.com/costly-christmas-families-lament-as-food-prices-hit-the-roof-in-lagos-ogun/",
+          "source_date": "2026-12-13",
+          "level": "wholesale",
+          "location": "Mile 12 Market, Lagos",
+          "confidence": "high",
+          "price_as_found": 1040000,
+          "conversion": "Lagos price N1,040,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N883,602 national"
+        },
+        {
           "price": 1019541,
           "site": "nairametrics.com",
           "url": "https://nairametrics.com/2026/12/15/christmas-food-shopping-in-lagos-taking-an-unexpected-turn/",
           "source_date": "2026-12-15",
           "level": "wholesale",
-          "location": "Lagos (wholesale food markets, specific market not named)",
+          "location": "Lagos markets average (Mile 12, Mushin, Daleko, Oyingbo, Idi-Oro), Lagos",
           "confidence": "medium",
           "price_as_found": 1200000,
           "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national"
@@ -343,12 +392,11 @@
       ],
       "other_web_prices": [],
       "status": "our price is old",
-      "web_median": 1019541,
+      "web_median": 951572,
       "gap_pct": null,
       "notes": [
-        "Our latest real price is 1442 days old - nothing current to compare against.",
-        "State prices are compared as national prices, converted with that state's measured price gap.",
-        "Only one website - treat the comparison as a hint, not proof."
+        "Our latest real price is 1443 days old - nothing current to compare against.",
+        "State prices are compared as national prices, converted with that state's measured price gap."
       ]
     },
     "Wheat": {
@@ -359,6 +407,16 @@
       "our_coverage": "Agrolinking field data",
       "web_prices": [],
       "other_web_prices": [
+        {
+          "price": 850000,
+          "site": "parrotnigeria.com",
+          "url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
+          "source_date": "2026-11-21",
+          "level": "wholesale",
+          "location": "Dandume market, Katsina State",
+          "confidence": "medium",
+          "not_compared": "one state's price, no measured gap to the national price"
+        },
         {
           "price": 850000,
           "site": "dailytrust.com",
@@ -374,18 +432,41 @@
       "web_median": null,
       "gap_pct": null,
       "notes": [
-        "Our latest real price is 252 days old - nothing current to compare against.",
-        "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared."
+        "Our latest real price is 253 days old - nothing current to compare against.",
+        "2 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared."
       ]
     },
     "Rice (local)": {
-      "our_price": 1127070,
-      "our_date": "2026-11-09",
-      "our_source": "WFP_provisional",
-      "our_level": "wholesale-equivalent",
-      "our_coverage": "WFP markets in Borno, Yobe (provisional month)",
-      "web_prices": [],
+      "our_price": 1061359,
+      "our_date": "2026-11-30",
+      "our_source": "FEWS_NET",
+      "our_level": "wholesale",
+      "our_coverage": "FEWS NET market monitor",
+      "web_prices": [
+        {
+          "price": 1450000,
+          "site": "parrotnigeria.com",
+          "url": "https://parrotnigeria.com/2026/12/12/how-paddy-scarcity-pushes-up-rice-price/",
+          "source_date": "2026-12-12",
+          "level": "wholesale",
+          "location": "Katsina",
+          "confidence": "medium",
+          "price_as_found": 1450000,
+          "conversion": "Katsina price N1,450,000 / 1.0 (measured Katsina gap, measured_wfp_2019_2023) = N1,450,000 national"
+        }
+      ],
       "other_web_prices": [
+        {
+          "price": 1450000,
+          "site": "newscrackersng.com",
+          "url": "https://newscrackersng.com/christmas-under-pressure-as-rice-prices-rise-across-nigeria/",
+          "source_date": "2026-12-17",
+          "level": "retail",
+          "location": "Katsina, Katsina State",
+          "confidence": "medium",
+          "price_as_found": 1450000,
+          "conversion": "Katsina price N1,450,000 / 1.0 (measured Katsina gap, measured_wfp_2019_2023) = N1,450,000 national"
+        },
         {
           "price": 1500000,
           "site": "nairametrics.com",
@@ -397,32 +478,34 @@
           "not_compared": "one state's price, no measured gap to the national price"
         }
       ],
-      "status": "no web price",
-      "web_median": null,
-      "gap_pct": null,
+      "status": "disagree",
+      "web_median": 1450000,
+      "gap_pct": 36.6,
+      "compared_with": "web prices from 1 site(s)",
       "notes": [
         "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared.",
+        "State prices are compared as national prices, converted with that state's measured price gap.",
+        "Only one website - treat the comparison as a hint, not proof.",
         "1 web price(s) withdrawn after review are left out (web_prices_withdrawn.csv)."
       ]
     },
     "Rice (foreign)": {
-      "our_price": 1405328,
-      "our_date": "2026-11-09",
-      "our_source": "WFP_provisional",
-      "our_level": "wholesale-equivalent",
-      "our_coverage": "WFP markets in Borno, Yobe (provisional month)",
+      "our_price": 1412189,
+      "our_date": "2026-11-30",
+      "our_source": "FEWS_NET",
+      "our_level": "wholesale",
+      "our_coverage": "FEWS NET market monitor",
       "web_prices": [],
       "other_web_prices": [
         {
-          "price": 1165414,
-          "site": "lagosagric.com",
-          "url": "https://lagosagric.com/price-tracker/",
-          "source_date": "2026-12-01",
+          "price": 1500000,
+          "site": "leadership.ng",
+          "url": "https://leadership.ng/poor-global-weather-festive-demand-push-up-rice-prices-in-nigeria/",
+          "source_date": "2026-12-16",
           "level": "retail",
-          "location": "Lagos State, national/state tracker",
+          "location": "Ogun State",
           "confidence": "medium",
-          "price_as_found": 1240000,
-          "conversion": "Lagos price N1,240,000 / 1.064 (measured Lagos gap, measured_fews_2023_2026) = N1,165,414 national"
+          "not_compared": "one state's price, no measured gap to the national price"
         },
         {
           "price": 1591111,
@@ -431,7 +514,17 @@
           "source_date": "2026-12-01",
           "level": "retail",
           "location": "national",
-          "confidence": "medium"
+          "confidence": "high"
+        },
+        {
+          "price": 1800000,
+          "site": "newscrackersng.com",
+          "url": "https://newscrackersng.com/christmas-under-pressure-as-rice-prices-rise-across-nigeria/",
+          "source_date": "2026-12-18",
+          "level": "wholesale",
+          "location": "Eke Awka Market, Awka, Anambra State",
+          "confidence": "medium",
+          "not_compared": "one state's price, no measured gap to the national price"
         },
         {
           "price": 1800000,
@@ -458,8 +551,8 @@
       "web_median": null,
       "gap_pct": null,
       "notes": [
-        "2 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared.",
-        "3 web price(s) withdrawn after review are left out (web_prices_withdrawn.csv)."
+        "4 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared.",
+        "2 web price(s) withdrawn after review are left out (web_prices_withdrawn.csv)."
       ]
     },
     "Meat (beef)": {
@@ -529,16 +622,6 @@
       "web_prices": [],
       "other_web_prices": [
         {
-          "price": 5500,
-          "site": "lagosagric.com",
-          "url": "https://lagosagric.com/price-tracker/",
-          "source_date": "2026-12-01",
-          "level": "wholesale",
-          "location": "Mile 12 / Lagos State (official tracker reference market)",
-          "confidence": "high",
-          "not_compared": "one state's price, no measured gap to the national price"
-        },
-        {
           "price": 6100,
           "site": "nairametrics.com",
           "url": "https://nairametrics.com/2026/12/15/christmas-food-shopping-in-lagos-taking-an-unexpected-turn/",
@@ -554,7 +637,7 @@
       "gap_pct": null,
       "notes": [
         "Our price is a shop (retail) price: WFP publishes no wholesale price for this. Wholesale should normally be below it.",
-        "2 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared."
+        "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared."
       ]
     }
   }
