@@ -1,0 +1,105 @@
+2026-12-23 04:33:14.801 | INFO     | __main__:run_ingestion:1224 - ============================================================
+2026-12-23 04:33:14.801 | INFO     | __main__:run_ingestion:1225 - STEP 1 — DATA INGESTION
+2026-12-23 04:33:14.801 | INFO     | __main__:run_ingestion:1226 - ============================================================
+2026-12-23 04:33:14.801 | INFO     | __main__:load_agricome:38 - Loading Agricome raw data...
+2026-12-23 04:33:14.817 | INFO     | __main__:load_agricome:85 -   149 rows tagged as World Bank estimates (not real prices)
+2026-12-23 04:33:14.817 | SUCCESS  | __main__:load_agricome:87 - Agricome loaded: 1,968 rows | 16 commodities
+2026-12-23 04:33:14.817 | DEBUG    | __main__:load_agricome:88 -   Commodities: ['Beans (red)', 'Beans (white)', 'Cashew Nuts', 'Cocoa', 'Eggs', 'Fish (dried)', 'Ginger', 'Hibiscus', 'Maize (white)', 'Maize (yellow)', 'Meat (beef)', 'Meat (goat)', 'Rice', 'Sesame', 'Sorghum', 'Soybeans']
+2026-12-23 04:33:14.818 | DEBUG    | __main__:load_agricome:89 -   Date range:  2003-09-15 → 2026-12-18
+2026-12-23 04:33:14.818 | INFO     | __main__:load_wfp:661 - Loading WFP Nigeria data...
+2026-12-23 04:33:14.967 | INFO     | __main__:load_wfp:678 -   WFP: dropped 2341 cross-border market rows before 2017 (prices in CFA francs)
+2026-12-23 04:33:15.313 | INFO     | __main__:load_wfp:684 -   WFP: dropped 25 rows from market-months dated to the wrong year (WFP_MISDATED)
+2026-12-23 04:33:15.371 | INFO     | __main__:load_wfp:694 -   WFP: dropped 955 rows from state-months with a unit slip (WFP_UNIT_SLIPS)
+2026-12-23 04:33:15.687 | SUCCESS  | __main__:load_wfp:740 - WFP fuel data: 114 weekly rows
+2026-12-23 04:33:15.721 | INFO     | __main__:load_wfp:774 -   WFP: Rice (local) Retail 2026-11-15 provisional - PROVISIONAL: 14 of ~19 WFP markets have reported Nov 2026 so far; their average can still move a few %. Replaced when WFP completes the month
+2026-12-23 04:33:15.721 | INFO     | __main__:load_wfp:774 -   WFP: Beans (red) Retail 2026-11-15 provisional - PROVISIONAL: 14 of ~19 WFP markets have reported Nov 2026 so far; their average can still move a few %. Replaced when WFP completes the month
+2026-12-23 04:33:15.721 | INFO     | __main__:load_wfp:774 -   WFP: Beans (white) Retail 2026-11-15 provisional - PROVISIONAL: 14 of ~18 WFP markets have reported Nov 2026 so far; their average can still move a few %. Replaced when WFP completes the month
+2026-12-23 04:33:15.721 | INFO     | __main__:load_wfp:774 -   WFP: Eggs Retail 2026-11-15 provisional - PROVISIONAL: 14 of ~19 WFP markets have reported Nov 2026 so far; their average can still move a few %. Replaced when WFP completes the month
+2026-12-23 04:33:15.721 | INFO     | __main__:load_wfp:774 -   WFP: Fish (dried) Retail 2026-11-15 provisional - PROVISIONAL: 12 of ~18 WFP markets have reported Nov 2026 so far; their average can still move a few %. Replaced when WFP completes the month
+2026-12-23 04:33:15.721 | INFO     | __main__:load_wfp:774 -   WFP: Meat (beef) Retail 2026-11-15 provisional - PROVISIONAL: 14 of ~18 WFP markets have reported Nov 2026 so far; their average can still move a few %. Replaced when WFP completes the month
+2026-12-23 04:33:15.721 | INFO     | __main__:load_wfp:774 -   WFP: Meat (goat) Retail 2026-11-15 provisional - PROVISIONAL: 14 of ~18 WFP markets have reported Nov 2026 so far; their average can still move a few %. Replaced when WFP completes the month
+2026-12-23 04:33:15.721 | INFO     | __main__:load_wfp:774 -   WFP: Rice (foreign) Retail 2026-11-15 provisional - PROVISIONAL: 11 of ~16 WFP markets have reported Nov 2026 so far; their average can still move a few %. Replaced when WFP completes the month
+2026-12-23 04:33:15.721 | INFO     | __main__:load_wfp:774 -   WFP: Sorghum Retail 2026-11-15 provisional - PROVISIONAL: 14 of ~19 WFP markets have reported Nov 2026 so far; their average can still move a few %. Replaced when WFP completes the month
+2026-12-23 04:33:15.722 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Sorghum Wholesale 2014-05-15 - 1 market(s) vs ~6 usually
+2026-12-23 04:33:15.722 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Maize (white) Wholesale 2014-05-15 - 1 market(s) vs ~6 usually
+2026-12-23 04:33:15.722 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Maize (white) Wholesale 2014-06-15 - 1 market(s) vs ~6 usually
+2026-12-23 04:33:15.723 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Sorghum Wholesale 2014-06-15 - 1 market(s) vs ~6 usually
+2026-12-23 04:33:15.723 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Maize (yellow) Retail 2019-07-15 - 1 market(s) vs ~12 usually
+2026-12-23 04:33:15.723 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Beans (red) Retail 2023-12-15 - 8 market(s) vs ~27 usually
+2026-12-23 04:33:15.723 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Beans (white) Retail 2023-12-15 - 8 market(s) vs ~27 usually
+2026-12-23 04:33:15.723 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Eggs Retail 2023-12-15 - 8 market(s) vs ~27 usually
+2026-12-23 04:33:15.724 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Fish (dried) Retail 2023-12-15 - 7 market(s) vs ~26 usually
+2026-12-23 04:33:15.724 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Rice (local) Retail 2023-12-15 - 8 market(s) vs ~27 usually
+2026-12-23 04:33:15.724 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Rice (foreign) Retail 2024-07-15 - 5 market(s) vs ~18 usually
+2026-12-23 04:33:15.724 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Rice (local) Retail 2024-07-15 - 5 market(s) vs ~20 usually
+2026-12-23 04:33:15.724 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Sorghum Retail 2024-07-15 - 5 market(s) vs ~20 usually
+2026-12-23 04:33:15.725 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Meat (goat) Retail 2024-07-15 - 5 market(s) vs ~18 usually
+2026-12-23 04:33:15.725 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Beans (white) Retail 2024-07-15 - 5 market(s) vs ~20 usually
+2026-12-23 04:33:15.725 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Fish (dried) Retail 2024-07-15 - 5 market(s) vs ~20 usually
+2026-12-23 04:33:15.725 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Eggs Retail 2024-07-15 - 5 market(s) vs ~19 usually
+2026-12-23 04:33:15.725 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Beans (red) Retail 2024-07-15 - 5 market(s) vs ~19 usually
+2026-12-23 04:33:15.726 | WARNING  | __main__:load_wfp:779 -   WFP: dropping Meat (beef) Retail 2024-07-15 - 5 market(s) vs ~18 usually
+2026-12-23 04:33:15.734 | INFO     | __main__:load_wfp:807 -   WFP: Rice (local) retail-only months scaled by 0.952 to wholesale-equivalent (47 months)
+2026-12-23 04:33:15.736 | INFO     | __main__:load_wfp:807 -   WFP: Sorghum retail-only months scaled by 1.000 to wholesale-equivalent (46 months)
+2026-12-23 04:33:15.739 | INFO     | __main__:load_wfp:807 -   WFP: Rice (foreign) retail-only months scaled by 0.882 to wholesale-equivalent (46 months)
+2026-12-23 04:33:15.740 | INFO     | __main__:load_wfp:815 -   WFP: Beans (red) retail scaled by 0.902 (Cowpeas (brown) wholesale/retail) to wholesale-equivalent (115 months)
+2026-12-23 04:33:15.742 | INFO     | __main__:load_wfp:815 -   WFP: Beans (white) retail scaled by 0.927 (Cowpeas (white) wholesale/retail) to wholesale-equivalent (115 months)
+2026-12-23 04:33:15.752 | SUCCESS  | __main__:load_wfp:844 - WFP commodities loaded: 1,630 rows | 11 commodities
+2026-12-23 04:33:15.752 | DEBUG    | __main__:load_wfp:848 -   Commodities: ['Beans (red)', 'Beans (white)', 'Eggs', 'Fish (dried)', 'Maize (white)', 'Maize (yellow)', 'Meat (beef)', 'Meat (goat)', 'Rice (foreign)', 'Rice (local)', 'Sorghum']
+2026-12-23 04:33:15.752 | DEBUG    | __main__:load_wfp:849 -   Date range:  2003-08-15 → 2026-11-15
+2026-12-23 04:33:15.804 | SUCCESS  | __main__:load_web_prices:110 - Web-sourced prices loaded: 5 rows | 3 commodities
+2026-12-23 04:33:15.877 | SUCCESS  | __main__:load_afex_prices:414 - AFEX exchange prices loaded: 22 rows | ['Maize (white)', 'Sorghum']
+2026-12-23 04:33:16.071 | SUCCESS  | __main__:load_fews_prices:461 - FEWS NET wholesale prices loaded: 1,115 weekly rows | ['Maize (white)', 'Rice (foreign)']
+2026-12-23 04:33:16.095 | SUCCESS  | __main__:load_fews_direct:953 - FEWS NET API prices loaded: 225 months | ['Beans (red)', 'Beans (white)', 'Rice (foreign)', 'Rice (local)', 'Sorghum']
+2026-12-23 04:33:16.099 | INFO     | __main__:merge_sources:967 - Merging Agricome and WFP data sources...
+2026-12-23 04:33:16.113 | INFO     | __main__:place_legacy_wfp:899 -   Beans (red): older WFP extract - dropped 1 leftover month(s) with a unit slip (WFP_UNIT_SLIPS)
+2026-12-23 04:33:16.115 | INFO     | __main__:place_legacy_wfp:910 -   Beans (red): older WFP extract - dropped 1 leftover month(s) more than 2.5x off the current data within 183 days
+2026-12-23 04:33:16.115 | INFO     | __main__:place_legacy_wfp:917 -   Beans (red): older WFP extract - 106 months already in the current data dropped, 0 months kept (scaled x0.919)
+2026-12-23 04:33:16.119 | INFO     | __main__:place_legacy_wfp:899 -   Beans (white): older WFP extract - dropped 1 leftover month(s) with a unit slip (WFP_UNIT_SLIPS)
+2026-12-23 04:33:16.120 | INFO     | __main__:place_legacy_wfp:910 -   Beans (white): older WFP extract - dropped 1 leftover month(s) more than 2.5x off the current data within 183 days
+2026-12-23 04:33:16.121 | INFO     | __main__:place_legacy_wfp:917 -   Beans (white): older WFP extract - 105 months already in the current data dropped, 0 months kept (scaled x0.948)
+2026-12-23 04:33:16.125 | INFO     | __main__:place_legacy_wfp:917 -   Maize (white): older WFP extract - 200 months already in the current data dropped, 1 months kept (scaled x1.000)
+2026-12-23 04:33:16.129 | INFO     | __main__:place_legacy_wfp:917 -   Maize (yellow): older WFP extract - 103 months already in the current data dropped, 0 months kept (scaled x1.022)
+2026-12-23 04:33:16.162 | INFO     | __main__:level_match:357 -   Sorghum: 6 week(s) filled from other sources, put on Agricome's level
+2026-12-23 04:33:16.170 | INFO     | __main__:level_match:357 -   Beans (white): 1 week(s) filled from other sources, put on WFP's level
+2026-12-23 04:33:16.177 | INFO     | __main__:level_match:357 -   Beans (red): 1 week(s) filled from other sources, put on WFP's level
+2026-12-23 04:33:16.185 | INFO     | __main__:level_match:357 -   Rice (local): 1 week(s) filled from other sources, put on WFP's level
+2026-12-23 04:33:16.193 | INFO     | __main__:level_match:357 -   Rice (foreign): 1 week(s) filled from other sources, put on WFP's level
+2026-12-23 04:33:16.193 | INFO     | __main__:merge_sources:1018 -   Deduplication: removed 1,385 overlapping rows (Agricome priority)
+2026-12-23 04:33:16.195 | SUCCESS  | __main__:merge_sources:1028 - Merged dataset: 3,019 rows | 17 commodities
+2026-12-23 04:33:16.195 | INFO     | __main__:merge_sources:1034 -   Coverage per commodity:
+2026-12-23 04:33:16.196 | INFO     | __main__:merge_sources:1037 -     Beans (red)           116 rows | 2016-06-13 → 2026-11-30
+2026-12-23 04:33:16.197 | INFO     | __main__:merge_sources:1037 -     Beans (white)         116 rows | 2016-06-13 → 2026-11-30
+2026-12-23 04:33:16.198 | INFO     | __main__:merge_sources:1037 -     Cashew Nuts            63 rows | 2025-01-06 → 2026-12-14
+2026-12-23 04:33:16.198 | INFO     | __main__:merge_sources:1037 -     Cocoa                  63 rows | 2025-01-06 → 2026-12-14
+2026-12-23 04:33:16.199 | INFO     | __main__:merge_sources:1037 -     Eggs                  120 rows | 2016-07-11 → 2026-11-09
+2026-12-23 04:33:16.200 | INFO     | __main__:merge_sources:1037 -     Fish (dried)          121 rows | 2016-06-13 → 2026-11-09
+2026-12-23 04:33:16.200 | INFO     | __main__:merge_sources:1037 -     Ginger                 60 rows | 2025-01-06 → 2026-12-14
+2026-12-23 04:33:16.201 | INFO     | __main__:merge_sources:1037 -     Hibiscus               61 rows | 2025-01-06 → 2026-12-14
+2026-12-23 04:33:16.202 | INFO     | __main__:merge_sources:1037 -     Maize (white)         715 rows | 2003-08-11 → 2026-12-21
+2026-12-23 04:33:16.202 | INFO     | __main__:merge_sources:1037 -     Maize (yellow)        146 rows | 2014-05-12 → 2026-07-27
+2026-12-23 04:33:16.203 | INFO     | __main__:merge_sources:1037 -     Meat (beef)           122 rows | 2016-06-13 → 2026-11-09
+2026-12-23 04:33:16.204 | INFO     | __main__:merge_sources:1037 -     Meat (goat)           122 rows | 2016-06-13 → 2026-11-09
+2026-12-23 04:33:16.204 | INFO     | __main__:merge_sources:1037 -     Rice (foreign)        605 rows | 2012-05-14 → 2026-11-30
+2026-12-23 04:33:16.205 | INFO     | __main__:merge_sources:1037 -     Rice (local)          150 rows | 2014-05-12 → 2026-11-30
+2026-12-23 04:33:16.206 | INFO     | __main__:merge_sources:1037 -     Sesame                 55 rows | 2025-06-09 → 2026-12-14
+2026-12-23 04:33:16.207 | INFO     | __main__:merge_sources:1037 -     Sorghum               321 rows | 2003-08-11 → 2026-12-21
+2026-12-23 04:33:16.207 | INFO     | __main__:merge_sources:1037 -     Soybeans               63 rows | 2025-01-06 → 2026-12-14
+2026-12-23 04:33:16.262 | INFO     | __main__:save_outputs:1100 -   Existing master found: 15,661 rows (12,818 historical + 126 forecast + 51 validated_actual)
+2026-12-23 04:33:16.301 | INFO     | __main__:save_outputs:1161 -   [DIAG] validated_actual: 51 entered dedup, 51 survived, 0 lost
+2026-12-23 04:33:16.412 | SUCCESS  | __main__:save_outputs:1185 -   Master updated: 15,439 total rows → /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/agrolinking_master.csv
+2026-12-23 04:33:16.413 | INFO     | __main__:save_outputs:1215 -   Ingestion metadata saved → /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/outputs/logs/ingestion_meta.json
+2026-12-23 04:33:16.452 | INFO     | __main__:run_ingestion:1244 - ============================================================
+2026-12-23 04:33:16.452 | SUCCESS  | __main__:run_ingestion:1245 - INGESTION COMPLETE
+2026-12-23 04:33:16.452 | INFO     | __main__:run_ingestion:1246 - ============================================================
+2026-12-23 04:34:38.562 | WARNING  | 01_ingest:field_quotes:144 -   Field quote skipped (needs a known commodity, a wholesale price and a unit from ['100kg bag', '25kg bag', '50kg bag', 'crate', 'kg', 'tonne']): 2026-11-05 Wheat 800 kg retail
+2026-12-23 04:34:38.563 | WARNING  | 01_ingest:field_quotes:144 -   Field quote skipped (needs a known commodity, a wholesale price and a unit from ['100kg bag', '25kg bag', '50kg bag', 'crate', 'kg', 'tonne']): 2026-11-05 Wheat 70000 bag wholesale
+2026-12-23 04:34:38.574 | SUCCESS  | 01_ingest:field_quote_weeks:211 - Field quotes loaded: 2 quotes -> 1 weekly rows | 1 commodities
+2026-12-23 04:34:38.590 | INFO     | 01_ingest:load_field_prices:224 -   Field quotes on trial, kept out of the master: Beans (white), Meat (beef) (see /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/outputs/logs/field_trial.csv)
+2026-12-23 04:34:38.599 | SUCCESS  | 01_ingest:field_quote_weeks:211 - Field quotes loaded: 1 quotes -> 1 weekly rows | 1 commodities
+2026-12-23 04:34:38.611 | SUCCESS  | 01_ingest:field_quote_weeks:211 - Field quotes loaded: 4 quotes -> 3 weekly rows | 3 commodities
+2026-12-23 04:34:38.616 | INFO     | 01_ingest:field_trial_report:271 -   Field quotes on trial: 2 week(s) compared with our prices -> /tmp/pytest-of-runner/pytest-0/test_field_quotes_for_unapprov0/field_trial.csv
+2026-12-23 04:34:38.648 | WARNING  | 01_ingest:load_field_prices:234 -   Field quote HELD BACK, +87% from our price (check the unit; write 'confirmed' in its notes if it is right): 2026-11-24 Maize (yellow) Dawanau N42,000 per 50kg bag
+2026-12-23 04:34:38.652 | SUCCESS  | 01_ingest:field_quote_weeks:211 - Field quotes loaded: 3 quotes -> 2 weekly rows | 2 commodities
+2026-12-23 04:34:38.792 | INFO     | 01_ingest:place_legacy_wfp:917 -   Beans (red): older WFP extract - 20 months already in the current data dropped, 4 months kept (scaled x0.926)
+2026-12-23 04:34:39.891 | SUCCESS  | 01_ingest:load_afex_prices:414 - AFEX exchange prices loaded: 2 rows | ['Maize (white)']
