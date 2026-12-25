@@ -1,19 +1,7 @@
 {
-  "run_date": "2026-12-24",
+  "run_date": "2026-12-25",
   "accepted": 0,
   "decisions": [
-    {
-      "commodity": "Beans (red)",
-      "query_date": "2026-12-14",
-      "price": 1560000.0,
-      "source_url": "https://tribuneonlineng.com/costly-christmas-families-lament-as-food-prices-hit-the-roof-in-lagos-ogun/",
-      "source_date": "2026-12-14",
-      "confidence": "medium",
-      "price_level": "wholesale",
-      "market_location": "Mile 12 Market, Lagos",
-      "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
-    },
     {
       "commodity": "Beans (red)",
       "query_date": "2026-12-15",
@@ -23,8 +11,10 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Katsina central market, Katsina",
+      "national_price": 1250000,
+      "conversion": "Katsina price N1,300,000 / 1.04 (measured Katsina gap, measured_wfp_2019_2023) = N1,250,000 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "source is 24 days old (max 21)"
     },
     {
       "commodity": "Beans (red)",
@@ -35,8 +25,10 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Katsina central market, Katsina State",
+      "national_price": 1250000,
+      "conversion": "Katsina price N1,300,000 / 1.04 (measured Katsina gap, measured_wfp_2019_2023) = N1,250,000 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "source is 26 days old (max 21)"
     },
     {
       "commodity": "Beans (red)",
@@ -47,8 +39,10 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Mile 12 Market, Lagos",
+      "national_price": 1233202,
+      "conversion": "Lagos price N1,560,000 / 1.265 (measured Lagos gap, measured_wfp_2019_2023) = N1,233,202 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "source date unusable ('2026-12-14 (approx., article dated ~6 days before Dec 20, 2026)')"
     },
     {
       "commodity": "Beans (red)",
@@ -59,8 +53,10 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Katsina central market, Katsina State",
+      "national_price": 1250000,
+      "conversion": "Katsina price N1,300,000 / 1.04 (measured Katsina gap, measured_wfp_2019_2023) = N1,250,000 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "source is 30 days old (max 21)"
     },
     {
       "commodity": "Beans (red)",
@@ -71,8 +67,10 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Daleko, Mile 12, Mushin, Oyingbo and Ile-Epo markets, Lagos",
+      "national_price": 1225296,
+      "conversion": "Lagos price N1,550,000 / 1.265 (measured Lagos gap, measured_wfp_2019_2023) = N1,225,296 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "source date unusable ('November 2026 market survey, published December 8, 2026')"
     },
     {
       "commodity": "Beans (red)",
@@ -84,19 +82,35 @@
       "price_level": "wholesale",
       "market_location": "unspecified northern Nigeria market (article covers Bauchi/Potiskum area grain markets), national context",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "Bauchi price - there is no measured Bauchi-to-national price gap for Beans (red), so it can't stand for the national price"
     },
     {
-      "commodity": "Beans (white)",
-      "query_date": "2026-12-14",
-      "price": 1120000.0,
-      "source_url": "https://arketdata.com/markets/dawanau-int-market-yan-baka-market",
-      "source_date": "2026-08-26",
+      "commodity": "Beans (red)",
+      "query_date": "2026-12-24",
+      "price": 1740000.0,
+      "source_url": "https://tribuneonlineng.com/costly-christmas-families-lament-as-food-prices-hit-the-roof-in-lagos-ogun/",
+      "source_date": "December 2026 (article notes prices as of early December, Christmas season coverage)",
       "confidence": "medium",
       "price_level": "wholesale",
-      "market_location": "Dawanau Int. Market (Yan Baka), Kano",
+      "market_location": "Mile 12 Market, Lagos",
+      "national_price": 1375494,
+      "conversion": "Lagos price N1,740,000 / 1.265 (measured Lagos gap, measured_wfp_2019_2023) = N1,375,494 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "source date unusable ('December 2026 (article notes prices as of early December, Christmas season coverage)')"
+    },
+    {
+      "commodity": "Beans (red)",
+      "query_date": "2026-12-25",
+      "price": 1300000.0,
+      "source_url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
+      "source_date": "2026-11-21",
+      "confidence": "medium",
+      "price_level": "wholesale",
+      "market_location": "Dawanau Market, Kano",
+      "national_price": 1254826,
+      "conversion": "Kano price N1,300,000 / 1.036 (measured Kano gap, measured_wfp_2019_2023) = N1,254,826 national",
+      "accepted": false,
+      "reason": "source is 34 days old (max 21)"
     },
     {
       "commodity": "Beans (white)",
@@ -107,8 +121,10 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Danja Grain Market, Katsina State",
+      "national_price": 921315,
+      "conversion": "Katsina price N925,000 / 1.004 (measured Katsina gap, measured_wfp_2019_2023) = N921,315 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "source is 44 days old (max 21)"
     },
     {
       "commodity": "Beans (white)",
@@ -120,7 +136,7 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "price level 'retail' - we only use wholesale or exchange prices"
     },
     {
       "commodity": "Beans (white)",
@@ -131,8 +147,10 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Katsina central market, Katsina State",
+      "national_price": 1095618,
+      "conversion": "Katsina price N1,100,000 / 1.004 (measured Katsina gap, measured_wfp_2019_2023) = N1,095,618 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "source is 27 days old (max 21)"
     },
     {
       "commodity": "Beans (white)",
@@ -143,20 +161,10 @@
       "confidence": "low",
       "price_level": "wholesale",
       "market_location": "Bakori Grain Market, Katsina State",
+      "national_price": 682271,
+      "conversion": "Katsina price N685,000 / 1.004 (measured Katsina gap, measured_wfp_2019_2023) = N682,271 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
-    },
-    {
-      "commodity": "Beans (white)",
-      "query_date": "2026-12-19",
-      "price": 925000.0,
-      "source_url": "https://leadership.ng/grain-prices-vary-across-katsina-markets-as-new-season-beans-drop/",
-      "source_date": "mid-November 2026",
-      "confidence": "medium",
-      "price_level": "wholesale",
-      "market_location": "Bakori Grain Market, Katsina State",
-      "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "confidence 'low' below medium"
     },
     {
       "commodity": "Beans (white)",
@@ -167,8 +175,24 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Mile 12, Lagos",
+      "national_price": 1235154,
+      "conversion": "Lagos price N1,560,000 / 1.263 (measured Lagos gap, measured_wfp_2019_2023) = N1,235,154 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "source is 27 days old (max 21)"
+    },
+    {
+      "commodity": "Beans (white)",
+      "query_date": "2026-12-19",
+      "price": 925000.0,
+      "source_url": "https://leadership.ng/grain-prices-vary-across-katsina-markets-as-new-season-beans-drop/",
+      "source_date": "mid-November 2026",
+      "confidence": "medium",
+      "price_level": "wholesale",
+      "market_location": "Bakori Grain Market, Katsina State",
+      "national_price": 921315,
+      "conversion": "Katsina price N925,000 / 1.004 (measured Katsina gap, measured_wfp_2019_2023) = N921,315 national",
+      "accepted": false,
+      "reason": "source is 48 days old (max 21)"
     },
     {
       "commodity": "Beans (white)",
@@ -179,8 +203,10 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Katsina State grain markets (Katsina), Nigeria",
+      "national_price": 1095618,
+      "conversion": "Katsina price N1,100,000 / 1.004 (measured Katsina gap, measured_wfp_2019_2023) = N1,095,618 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "source is 29 days old (max 21)"
     },
     {
       "commodity": "Beans (white)",
@@ -191,20 +217,10 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Katsina central market, Katsina State",
+      "national_price": 1095618,
+      "conversion": "Katsina price N1,100,000 / 1.004 (measured Katsina gap, measured_wfp_2019_2023) = N1,095,618 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
-    },
-    {
-      "commodity": "Beans (white)",
-      "query_date": "2026-12-23",
-      "price": 1120000.0,
-      "source_url": "https://arketdata.com/markets/dawanau-int-market-yan-baka-market",
-      "source_date": "2026-08-26",
-      "confidence": "medium",
-      "price_level": "wholesale",
-      "market_location": "Dawanau International Market, Kano",
-      "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "source is 30 days old (max 21)"
     },
     {
       "commodity": "Beans (white)",
@@ -215,8 +231,24 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Bakori Grain Market, Katsina State",
+      "national_price": 796813,
+      "conversion": "Katsina price N800,000 / 1.004 (measured Katsina gap, measured_wfp_2019_2023) = N796,813 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "source is 52 days old (max 21)"
+    },
+    {
+      "commodity": "Beans (white)",
+      "query_date": "2026-12-23",
+      "price": 1120000.0,
+      "source_url": "https://arketdata.com/markets/dawanau-int-market-yan-baka-market",
+      "source_date": "2026-08-26",
+      "confidence": "medium",
+      "price_level": "wholesale",
+      "market_location": "Dawanau International Market, Kano",
+      "national_price": 1106719,
+      "conversion": "Kano price N1,120,000 / 1.012 (measured Kano gap, measured_wfp_2019_2023) = N1,106,719 national",
+      "accepted": false,
+      "reason": "source is 119 days old (max 21)"
     },
     {
       "commodity": "Beans (white)",
@@ -227,8 +259,24 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Bakori/Danja/Jabiri grain markets, Katsina State",
+      "national_price": 921315,
+      "conversion": "Katsina price N925,000 / 1.004 (measured Katsina gap, measured_wfp_2019_2023) = N921,315 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "source is 53 days old (max 21)"
+    },
+    {
+      "commodity": "Beans (white)",
+      "query_date": "2026-12-25",
+      "price": 1100000.0,
+      "source_url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
+      "source_date": "2026-11-21",
+      "confidence": "medium",
+      "price_level": "wholesale",
+      "market_location": "Katsina central market, Katsina State",
+      "national_price": 1095618,
+      "conversion": "Katsina price N1,100,000 / 1.004 (measured Katsina gap, measured_wfp_2019_2023) = N1,095,618 national",
+      "accepted": false,
+      "reason": "source is 34 days old (max 21)"
     },
     {
       "commodity": "Cashew Nuts",
@@ -240,19 +288,7 @@
       "price_level": "wholesale",
       "market_location": "national (FOB Lagos export benchmark)",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
-    },
-    {
-      "commodity": "Cashew Nuts",
-      "query_date": "2026-12-19",
-      "price": 2325000.0,
-      "source_url": "https://newtelegraphng.com/nigeria-vietnam-raw-cashew-nut-trade-hits-n383bn/",
-      "source_date": "reported ~December 2026 (covering Jan-Sept 2026 shipments)",
-      "confidence": "medium",
-      "price_level": "wholesale",
-      "market_location": "national",
-      "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "Lagos price - there is no measured Lagos-to-national price gap for Cashew Nuts, so it can't stand for the national price"
     },
     {
       "commodity": "Cashew Nuts",
@@ -264,7 +300,19 @@
       "price_level": "wholesale",
       "market_location": "national (Nigeria export average to Vietnam)",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source date unusable ('January\u2013September 2026 (article published ~December 9, 2026)')"
+    },
+    {
+      "commodity": "Cashew Nuts",
+      "query_date": "2026-12-19",
+      "price": 2325000.0,
+      "source_url": "https://newtelegraphng.com/nigeria-vietnam-raw-cashew-nut-trade-hits-n383bn/",
+      "source_date": "reported ~December 2026 (covering Jan-Sept 2026 shipments)",
+      "confidence": "medium",
+      "price_level": "wholesale",
+      "market_location": "national",
+      "accepted": false,
+      "reason": "source date unusable ('reported ~December 2026 (covering Jan-Sept 2026 shipments)')"
     },
     {
       "commodity": "Cashew Nuts",
@@ -276,7 +324,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "confidence 'low' below medium"
     },
     {
       "commodity": "Cashew Nuts",
@@ -288,19 +336,19 @@
       "price_level": "exchange",
       "market_location": "national (AFEX Commodities Exchange)",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 72 days old (max 21)"
     },
     {
-      "commodity": "Cocoa",
-      "query_date": "2026-12-14",
-      "price": 3327790.0,
-      "source_url": "https://github.com/Agrolinking-Solutions/Agrolinking-Intelligence/issues/15",
-      "source_date": "2026-12-03",
-      "confidence": "medium",
+      "commodity": "Cashew Nuts",
+      "query_date": "2026-12-25",
+      "price": 1719500.0,
+      "source_url": "https://africaexchange.com/reports/value-chain",
+      "source_date": "2026-10-12",
+      "confidence": "high",
       "price_level": "exchange",
-      "market_location": "national",
+      "market_location": "national (AFEX Commodity Exchange, Nigeria)",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 74 days old (max 21)"
     },
     {
       "commodity": "Cocoa",
@@ -312,7 +360,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 68 days old (max 21)"
     },
     {
       "commodity": "Cocoa",
@@ -324,7 +372,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 69 days old (max 21)"
     },
     {
       "commodity": "Cocoa",
@@ -336,7 +384,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 70 days old (max 21)"
     },
     {
       "commodity": "Cocoa",
@@ -348,7 +396,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 72 days old (max 21)"
     },
     {
       "commodity": "Cocoa",
@@ -360,7 +408,7 @@
       "price_level": "wholesale",
       "market_location": "Osun State, Nigeria",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "Osun price - there is no measured Osun-to-national price gap for Cocoa, so it can't stand for the national price"
     },
     {
       "commodity": "Cocoa",
@@ -372,7 +420,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 75 days old (max 21)"
     },
     {
       "commodity": "Cocoa",
@@ -384,19 +432,19 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "confidence 'low' below medium"
     },
     {
-      "commodity": "Eggs",
-      "query_date": "2026-12-14",
-      "price": 4000.0,
-      "source_url": "https://www.legit.ng/business-economy/industry/1739162-dealers-release-prices-eggs-poultry-feed-rates-fall/",
-      "source_date": "2026-11-02",
+      "commodity": "Cocoa",
+      "query_date": "2026-12-25",
+      "price": 11200000.0,
+      "source_url": "https://proshare.co/articles/the-national-cocoa-plan-to-sustainably-develop-the-cocoa-sector",
+      "source_date": "2026-12-21",
       "confidence": "medium",
-      "price_level": "farm-gate",
-      "market_location": "Ondo State, Nigeria",
+      "price_level": "wholesale",
+      "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "104% from last known price 5,500,000 (allowed 27%) - needs human review"
     },
     {
       "commodity": "Eggs",
@@ -408,7 +456,7 @@
       "price_level": "wholesale",
       "market_location": "Mushin, Lagos",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Lagos price - there is no measured Lagos-to-national price gap for Eggs, so it can't stand for the national price"
     },
     {
       "commodity": "Eggs",
@@ -420,19 +468,7 @@
       "price_level": "farm-gate",
       "market_location": "Ondo State",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
-    },
-    {
-      "commodity": "Eggs",
-      "query_date": "2026-12-17",
-      "price": 5400.0,
-      "source_url": "https://naijasabi.com.ng/egg-price-nigeria-today-2026/",
-      "source_date": "October 2026",
-      "confidence": "medium",
-      "price_level": "retail",
-      "market_location": "Lagos",
-      "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Ondo price - there is no measured Ondo-to-national price gap for Eggs, so it can't stand for the national price"
     },
     {
       "commodity": "Eggs",
@@ -444,19 +480,19 @@
       "price_level": "wholesale",
       "market_location": "Mushin, Daleko, Oyingbo & Mile 12 markets, Lagos",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Lagos price - there is no measured Lagos-to-national price gap for Eggs, so it can't stand for the national price"
     },
     {
       "commodity": "Eggs",
-      "query_date": "2026-12-18",
-      "price": 4000.0,
-      "source_url": "https://abokiforex.app/show-news/1739162-dealers-release-prices-eggs-poultry-feed-rates-fall",
-      "source_date": "2026-11-03",
+      "query_date": "2026-12-17",
+      "price": 5400.0,
+      "source_url": "https://naijasabi.com.ng/egg-price-nigeria-today-2026/",
+      "source_date": "October 2026",
       "confidence": "medium",
-      "price_level": "farm-gate",
-      "market_location": "Ondo State",
+      "price_level": "retail",
+      "market_location": "Lagos",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Lagos price - there is no measured Lagos-to-national price gap for Eggs, so it can't stand for the national price"
     },
     {
       "commodity": "Eggs",
@@ -468,7 +504,19 @@
       "price_level": "retail",
       "market_location": "Kaduna, Kaduna State",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Kaduna price - there is no measured Kaduna-to-national price gap for Eggs, so it can't stand for the national price"
+    },
+    {
+      "commodity": "Eggs",
+      "query_date": "2026-12-18",
+      "price": 4000.0,
+      "source_url": "https://abokiforex.app/show-news/1739162-dealers-release-prices-eggs-poultry-feed-rates-fall",
+      "source_date": "2026-11-03",
+      "confidence": "medium",
+      "price_level": "farm-gate",
+      "market_location": "Ondo State",
+      "accepted": false,
+      "reason": "Ondo price - there is no measured Ondo-to-national price gap for Eggs, so it can't stand for the national price"
     },
     {
       "commodity": "Eggs",
@@ -480,7 +528,7 @@
       "price_level": "farm-gate",
       "market_location": "Ondo State",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Ondo price - there is no measured Ondo-to-national price gap for Eggs, so it can't stand for the national price"
     },
     {
       "commodity": "Eggs",
@@ -492,7 +540,7 @@
       "price_level": "wholesale",
       "market_location": "Ile Epo, Lagos",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Lagos price - there is no measured Lagos-to-national price gap for Eggs, so it can't stand for the national price"
     },
     {
       "commodity": "Eggs",
@@ -504,7 +552,7 @@
       "price_level": "wholesale",
       "market_location": "Mile 12 / Lagos State (official tracker reference market)",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Lagos price - there is no measured Lagos-to-national price gap for Eggs, so it can't stand for the national price"
     },
     {
       "commodity": "Eggs",
@@ -516,7 +564,7 @@
       "price_level": "wholesale",
       "market_location": "Mile 12 Market, Lagos",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Lagos price - there is no measured Lagos-to-national price gap for Eggs, so it can't stand for the national price"
     },
     {
       "commodity": "Eggs",
@@ -528,7 +576,7 @@
       "price_level": "farm-gate",
       "market_location": "Ondo State, Nigeria",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Ondo price - there is no measured Ondo-to-national price gap for Eggs, so it can't stand for the national price"
     },
     {
       "commodity": "Eggs",
@@ -540,19 +588,19 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "confidence 'low' below medium"
     },
     {
-      "commodity": "Fish (dried)",
-      "query_date": "2026-12-14",
-      "price": 10000000.0,
-      "source_url": "https://www.rolglobaltrade.com/commodity-prices.php",
-      "source_date": "2026-11-12",
+      "commodity": "Eggs",
+      "query_date": "2026-12-25",
+      "price": 6100.0,
+      "source_url": "https://guardian.ng/featured/yuletide-on-a-budget-households-cut-spending-buy-less-as-january-bills-loom/",
+      "source_date": "December 2026 (published ~Dec 23, 2026)",
       "confidence": "medium",
       "price_level": "retail",
-      "market_location": "Ogbogonogo Market, Delta",
+      "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "source date unusable ('December 2026 (published ~Dec 23, 2026)')"
     },
     {
       "commodity": "Fish (dried)",
@@ -564,7 +612,7 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "source is 228 days old (max 21)"
     },
     {
       "commodity": "Fish (dried)",
@@ -576,7 +624,7 @@
       "price_level": "retail",
       "market_location": "Ogbogonogo Market, Delta",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Delta price - there is no measured Delta-to-national price gap for Fish (dried), so it can't stand for the national price"
     },
     {
       "commodity": "Fish (dried)",
@@ -588,7 +636,7 @@
       "price_level": "retail",
       "market_location": "Ogbogonogo Market, Delta",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Delta price - there is no measured Delta-to-national price gap for Fish (dried), so it can't stand for the national price"
     },
     {
       "commodity": "Fish (dried)",
@@ -600,7 +648,7 @@
       "price_level": "retail",
       "market_location": "national (median across 5 Nigerian markets)",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "confidence 'low' below medium"
     },
     {
       "commodity": "Fish (dried)",
@@ -612,7 +660,7 @@
       "price_level": "retail",
       "market_location": "Ogbogonogo Market, Delta",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Delta price - there is no measured Delta-to-national price gap for Fish (dried), so it can't stand for the national price"
     },
     {
       "commodity": "Fish (dried)",
@@ -624,7 +672,7 @@
       "price_level": "retail",
       "market_location": "Ogbogonogo Market, Delta",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Delta price - there is no measured Delta-to-national price gap for Fish (dried), so it can't stand for the national price"
     },
     {
       "commodity": "Fish (dried)",
@@ -636,19 +684,7 @@
       "price_level": "retail",
       "market_location": "Ogbogonogo Market, Delta",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
-    },
-    {
-      "commodity": "Fish (dried)",
-      "query_date": "2026-12-21",
-      "price": 10000000.0,
-      "source_url": "https://www.rolglobaltrade.com/commodity-prices.php",
-      "source_date": "2026-11-12",
-      "confidence": "medium",
-      "price_level": "retail",
-      "market_location": "Ogbogonogo Market, Delta",
-      "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Delta price - there is no measured Delta-to-national price gap for Fish (dried), so it can't stand for the national price"
     },
     {
       "commodity": "Fish (dried)",
@@ -660,7 +696,19 @@
       "price_level": "retail",
       "market_location": "national (median of 5 Nigerian markets; cheapest at Mile 12 Market, Lagos)",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Lagos price - there is no measured Lagos-to-national price gap for Fish (dried), so it can't stand for the national price"
+    },
+    {
+      "commodity": "Fish (dried)",
+      "query_date": "2026-12-21",
+      "price": 10000000.0,
+      "source_url": "https://www.rolglobaltrade.com/commodity-prices.php",
+      "source_date": "2026-11-12",
+      "confidence": "medium",
+      "price_level": "retail",
+      "market_location": "Ogbogonogo Market, Delta",
+      "accepted": false,
+      "reason": "Delta price - there is no measured Delta-to-national price gap for Fish (dried), so it can't stand for the national price"
     },
     {
       "commodity": "Fish (dried)",
@@ -672,7 +720,7 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "source is 235 days old (max 21)"
     },
     {
       "commodity": "Fish (dried)",
@@ -684,7 +732,7 @@
       "price_level": "retail",
       "market_location": "Ogbogonogo Market, Delta",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Delta price - there is no measured Delta-to-national price gap for Fish (dried), so it can't stand for the national price"
     },
     {
       "commodity": "Fish (dried)",
@@ -696,31 +744,19 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "source is 237 days old (max 21)"
     },
     {
-      "commodity": "Ginger",
-      "query_date": "2026-12-14",
-      "price": 5200000.0,
-      "source_url": "https://businessday.ng/agriculture/article/ginger-blight-outbreak-returns-amid-nigerias-bid-to-rebuild-713m-industry/",
-      "source_date": "2026-09-08 (approx., article dated ~97 days before Dec 14 2026)",
+      "commodity": "Fish (dried)",
+      "query_date": "2026-12-25",
+      "price": 10000000.0,
+      "source_url": "https://www.rolglobaltrade.com/commodity-prices.php",
+      "source_date": "12 Nov 2026",
       "confidence": "medium",
-      "price_level": "wholesale",
-      "market_location": "national (Kaduna-centric ginger belt, Nigeria)",
+      "price_level": "retail",
+      "market_location": "Ogbogonogo Market, Delta",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
-    },
-    {
-      "commodity": "Ginger",
-      "query_date": "2026-12-14",
-      "price": 5200000.0,
-      "source_url": "https://businessday.ng/agriculture/article/ginger-blight-outbreak-returns-amid-nigerias-bid-to-rebuild-713m-industry/",
-      "source_date": "2026-09-08",
-      "confidence": "medium",
-      "price_level": "wholesale",
-      "market_location": "national (Kaduna ginger belt)",
-      "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "Delta price - there is no measured Delta-to-national price gap for Fish (dried), so it can't stand for the national price"
     },
     {
       "commodity": "Ginger",
@@ -732,7 +768,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 98 days old (max 21)"
     },
     {
       "commodity": "Ginger",
@@ -744,7 +780,7 @@
       "price_level": "exchange",
       "market_location": "national (Nigeria Commodity Exchange - NGX)",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source date unusable ('2026-02-26 (price data as of Feb 9-13, 2026)')"
     },
     {
       "commodity": "Ginger",
@@ -756,7 +792,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 100 days old (max 21)"
     },
     {
       "commodity": "Ginger",
@@ -768,7 +804,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 101 days old (max 21)"
     },
     {
       "commodity": "Ginger",
@@ -780,7 +816,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source date unusable ('2026-09 (approx., article dated ~101 days before Dec 19, 2026)')"
     },
     {
       "commodity": "Ginger",
@@ -792,7 +828,7 @@
       "price_level": "wholesale",
       "market_location": "Kaduna State (Nigeria's main ginger belt), national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "Kaduna price - there is no measured Kaduna-to-national price gap for Ginger, so it can't stand for the national price"
     },
     {
       "commodity": "Ginger",
@@ -804,7 +840,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 104 days old (max 21)"
     },
     {
       "commodity": "Ginger",
@@ -816,7 +852,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source date unusable ('2026-09 (approx., article ~104 days before Dec 22, 2026)')"
     },
     {
       "commodity": "Ginger",
@@ -828,19 +864,19 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source date unusable ('2026-09-08 (article references current price at time of publication, ~105 days before Dec 23 2026)')"
     },
     {
-      "commodity": "Hibiscus",
-      "query_date": "2026-12-14",
-      "price": 2400000.0,
-      "source_url": "https://equinorthcapital.co/weekly-commodities-report-sept-7-sep-11-2026/",
-      "source_date": "2026-09-11",
-      "confidence": "medium",
-      "price_level": "wholesale",
-      "market_location": "national",
+      "commodity": "Ginger",
+      "query_date": "2026-12-25",
+      "price": 3482710.0,
+      "source_url": "https://proshare.co/articles/equities-market-extends-losses-as-investors-lose-n541bn-despite-positive-breadth-naira-weakens-to-n1410us1-at-bdc",
+      "source_date": "2026-11-06",
+      "confidence": "high",
+      "price_level": "exchange",
+      "market_location": "national (AFEX Commodity Exchange)",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 49 days old (max 21)"
     },
     {
       "commodity": "Hibiscus",
@@ -852,7 +888,7 @@
       "price_level": "exchange",
       "market_location": "Kano",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "Kano price - there is no measured Kano-to-national price gap for Hibiscus, so it can't stand for the national price"
     },
     {
       "commodity": "Hibiscus",
@@ -864,7 +900,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "confidence 'low' below medium"
     },
     {
       "commodity": "Hibiscus",
@@ -876,7 +912,7 @@
       "price_level": "wholesale",
       "market_location": "national (sourced from North East Nigeria, sold via bulk export packaging)",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "confidence 'low' below medium"
     },
     {
       "commodity": "Hibiscus",
@@ -888,7 +924,7 @@
       "price_level": "exchange",
       "market_location": "Kano",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "Kano price - there is no measured Kano-to-national price gap for Hibiscus, so it can't stand for the national price"
     },
     {
       "commodity": "Hibiscus",
@@ -900,7 +936,7 @@
       "price_level": "exchange",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 89 days old (max 21)"
     },
     {
       "commodity": "Hibiscus",
@@ -912,19 +948,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
-    },
-    {
-      "commodity": "Hibiscus",
-      "query_date": "2026-12-22",
-      "price": 3132800.0,
-      "source_url": "https://www.expertmarketresearch.com/price-forecast/jamaica-flower-hibiscus-price-trends",
-      "source_date": "Q3 2026 (quarter ending September 2026)",
-      "confidence": "medium",
-      "price_level": "wholesale",
-      "market_location": "national",
-      "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "confidence 'low' below medium"
     },
     {
       "commodity": "Hibiscus",
@@ -936,7 +960,19 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 110 days old (max 21)"
+    },
+    {
+      "commodity": "Hibiscus",
+      "query_date": "2026-12-22",
+      "price": 3132800.0,
+      "source_url": "https://www.expertmarketresearch.com/price-forecast/jamaica-flower-hibiscus-price-trends",
+      "source_date": "Q3 2026 (quarter ending September 2026)",
+      "confidence": "medium",
+      "price_level": "wholesale",
+      "market_location": "national",
+      "accepted": false,
+      "reason": "source is 110 days old (max 21)"
     },
     {
       "commodity": "Hibiscus",
@@ -948,7 +984,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "confidence 'low' below medium"
     },
     {
       "commodity": "Hibiscus",
@@ -960,19 +996,19 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 23 days old (max 21)"
     },
     {
-      "commodity": "Maize (white)",
-      "query_date": "2026-12-14",
-      "price": 430000.0,
-      "source_url": "https://leadership.ng/grain-prices-vary-across-katsina-markets-as-new-season-beans-drop/",
-      "source_date": "2026-11-17",
-      "confidence": "medium",
+      "commodity": "Hibiscus",
+      "query_date": "2026-12-25",
+      "price": 2680800.0,
+      "source_url": "https://www.expertmarketresearch.com/price-forecast/jamaica-flower-hibiscus-price-trends",
+      "source_date": "Quarter ending September 2026 (Q3 2026)",
+      "confidence": "low",
       "price_level": "wholesale",
-      "market_location": "Danja Grain Market, Danja LGA, Katsina State",
+      "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-21) - no gap to fill"
+      "reason": "confidence 'low' below medium"
     },
     {
       "commodity": "Maize (white)",
@@ -1107,6 +1143,30 @@
       "reason": "Agricome/WFP price is fresh (2026-12-21) - no gap to fill"
     },
     {
+      "commodity": "Maize (white)",
+      "query_date": "2026-12-24",
+      "price": 1040000.0,
+      "source_url": "https://tribuneonlineng.com/costly-christmas-families-lament-as-food-prices-hit-the-roof-in-lagos-ogun/",
+      "source_date": "2026-12-13",
+      "confidence": "medium",
+      "price_level": "wholesale",
+      "market_location": "Mile 12 Market, Lagos",
+      "accepted": false,
+      "reason": "Agricome/WFP price is fresh (2026-12-21) - no gap to fill"
+    },
+    {
+      "commodity": "Maize (white)",
+      "query_date": "2026-12-25",
+      "price": 430000.0,
+      "source_url": "https://leadership.ng/grain-prices-vary-across-katsina-markets-as-new-season-beans-drop/",
+      "source_date": "2026-11-16/17 (market reports), published ~2026-11-20",
+      "confidence": "medium",
+      "price_level": "wholesale",
+      "market_location": "Danja Grain Market, Danja LGA, Katsina State",
+      "accepted": false,
+      "reason": "Agricome/WFP price is fresh (2026-12-21) - no gap to fill"
+    },
+    {
       "commodity": "Maize (yellow)",
       "query_date": "2026-12-15",
       "price": 1100000.0,
@@ -1116,7 +1176,7 @@
       "price_level": "retail",
       "market_location": "Mushin, Daleko, Oyingbo, Mile 12 Market, Lagos",
       "level_note": "Nairametrics' monthly Lagos food-price survey is treated as a shop (retail) price: it covers consumer items, does not say wholesale, and its 50kg maize bag (N40,000 in Sep, N55,000 in Oct 2026) ran 2 to 2.6 times the FEWS NET and AFEX wholesale prices (alerts #7 and #9)",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
       "national_price": 934579,
       "conversion": "Lagos price N1,100,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N934,579 national",
       "accepted": false,
@@ -1131,7 +1191,7 @@
       "confidence": "low",
       "price_level": "retail",
       "market_location": "national (median across 8 Nigerian markets)",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
       "accepted": false,
       "reason": "confidence 'low' below medium"
     },
@@ -1144,11 +1204,11 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Mile 12 Market, Lagos",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
       "national_price": 883602,
       "conversion": "Lagos price N1,040,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N883,602 national",
       "accepted": false,
-      "reason": "68% from last known price 525,689 (allowed 40%) - needs human review"
+      "reason": "67% from last known price 528,482 (allowed 40%) - needs human review"
     },
     {
       "commodity": "Maize (yellow)",
@@ -1159,7 +1219,7 @@
       "confidence": "medium",
       "price_level": "retail",
       "market_location": "Lagos markets (Mushin, Daleko, Oyingbo, Idi-Oro, Mile 12)",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
       "national_price": 1019541,
       "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
       "accepted": false,
@@ -1174,11 +1234,11 @@
       "confidence": "high",
       "price_level": "wholesale",
       "market_location": "Lagos markets (Mushin, Daleko, Mile 12, Oyingbo), Nigeria",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
       "national_price": 1019541,
       "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
       "accepted": false,
-      "reason": "94% from last known price 525,689 (allowed 40%) - needs human review"
+      "reason": "93% from last known price 528,482 (allowed 40%) - needs human review"
     },
     {
       "commodity": "Maize (yellow)",
@@ -1189,7 +1249,7 @@
       "confidence": "medium",
       "price_level": "retail",
       "market_location": "Lagos (Lagos markets survey)",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
       "national_price": 1019541,
       "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
       "accepted": false,
@@ -1204,7 +1264,7 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Lagos markets (Mushin, Daleko, Oyingbo, Mile 12), Lagos State",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
       "national_price": 1019541,
       "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
       "accepted": false,
@@ -1219,7 +1279,7 @@
       "confidence": "medium",
       "price_level": "retail",
       "market_location": "Mushin, Daleko, Mile 12, Oyingbo markets, Lagos",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
       "national_price": 1019541,
       "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
       "accepted": false,
@@ -1234,26 +1294,11 @@
       "confidence": "medium",
       "price_level": "retail",
       "market_location": "Lagos (average across Mushin, Daleko, Mile 12 and Oyingbo markets)",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
       "national_price": 1019541,
       "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
       "accepted": false,
       "reason": "price level 'retail' - we only use wholesale or exchange prices"
-    },
-    {
-      "commodity": "Maize (yellow)",
-      "query_date": "2026-12-19",
-      "price": 1200000.0,
-      "source_url": "https://nairametrics.com/2026/12/15/christmas-food-shopping-in-lagos-taking-an-unexpected-turn/",
-      "source_date": "2026-12-15",
-      "confidence": "medium",
-      "price_level": "wholesale",
-      "market_location": "Lagos (wholesale food markets, specific market not named)",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
-      "national_price": 1019541,
-      "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
-      "accepted": false,
-      "reason": "94% from last known price 525,689 (allowed 40%) - needs human review"
     },
     {
       "commodity": "Maize (yellow)",
@@ -1264,11 +1309,26 @@
       "confidence": "high",
       "price_level": "wholesale",
       "market_location": "Mile 12 Market, Lagos",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
       "national_price": 883602,
       "conversion": "Lagos price N1,040,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N883,602 national",
       "accepted": false,
-      "reason": "68% from last known price 525,689 (allowed 40%) - needs human review"
+      "reason": "67% from last known price 528,482 (allowed 40%) - needs human review"
+    },
+    {
+      "commodity": "Maize (yellow)",
+      "query_date": "2026-12-19",
+      "price": 1200000.0,
+      "source_url": "https://nairametrics.com/2026/12/15/christmas-food-shopping-in-lagos-taking-an-unexpected-turn/",
+      "source_date": "2026-12-15",
+      "confidence": "medium",
+      "price_level": "wholesale",
+      "market_location": "Lagos (wholesale food markets, specific market not named)",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
+      "national_price": 1019541,
+      "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
+      "accepted": false,
+      "reason": "93% from last known price 528,482 (allowed 40%) - needs human review"
     },
     {
       "commodity": "Maize (yellow)",
@@ -1279,7 +1339,7 @@
       "confidence": "medium",
       "price_level": "retail",
       "market_location": "Lagos markets (Mushin, Daleko, Oyingbo, Idi-Oro, Mile 12), Lagos State",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
       "national_price": 1019541,
       "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
       "accepted": false,
@@ -1294,26 +1354,11 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Mile 12 Market, Lagos",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
       "national_price": 883602,
       "conversion": "Lagos price N1,040,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N883,602 national",
       "accepted": false,
       "reason": "source date unusable ('December 2026 (article published ~14 Dec 2026)')"
-    },
-    {
-      "commodity": "Maize (yellow)",
-      "query_date": "2026-12-21",
-      "price": 1200000.0,
-      "source_url": "https://nairametrics.com/2026/12/15/christmas-food-shopping-in-lagos-taking-an-unexpected-turn/",
-      "source_date": "2026-12-15",
-      "confidence": "medium",
-      "price_level": "retail",
-      "market_location": "Lagos markets (average of Mushin, Daleko, Mile 12 and Oyingbo markets)",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
-      "national_price": 1019541,
-      "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
-      "accepted": false,
-      "reason": "price level 'retail' - we only use wholesale or exchange prices"
     },
     {
       "commodity": "Maize (yellow)",
@@ -1324,11 +1369,26 @@
       "confidence": "high",
       "price_level": "wholesale",
       "market_location": "Mile 12, Ile Epo, Mushin, Ilasamaja markets, Lagos",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
       "national_price": 909091,
       "conversion": "Lagos price N1,070,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N909,091 national",
       "accepted": false,
       "reason": "source date unusable ('December 2026 (BH December 2026 market survey)')"
+    },
+    {
+      "commodity": "Maize (yellow)",
+      "query_date": "2026-12-21",
+      "price": 1200000.0,
+      "source_url": "https://nairametrics.com/2026/12/15/christmas-food-shopping-in-lagos-taking-an-unexpected-turn/",
+      "source_date": "2026-12-15",
+      "confidence": "medium",
+      "price_level": "retail",
+      "market_location": "Lagos markets (average of Mushin, Daleko, Mile 12 and Oyingbo markets)",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
+      "national_price": 1019541,
+      "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
+      "accepted": false,
+      "reason": "price level 'retail' - we only use wholesale or exchange prices"
     },
     {
       "commodity": "Maize (yellow)",
@@ -1339,11 +1399,11 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Lagos markets average (Mile 12, Mushin, Daleko, Oyingbo, Idi-Oro), Lagos",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
       "national_price": 1019541,
       "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
       "accepted": false,
-      "reason": "94% from last known price 525,689 (allowed 40%) - needs human review"
+      "reason": "93% from last known price 528,482 (allowed 40%) - needs human review"
     },
     {
       "commodity": "Maize (yellow)",
@@ -1354,37 +1414,7 @@
       "confidence": "medium",
       "price_level": "retail",
       "market_location": "Lagos (Mushin, Daleko, Oyingbo, Idi-Oro, Mile 12 markets)",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
-      "national_price": 1019541,
-      "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
-      "accepted": false,
-      "reason": "price level 'retail' - we only use wholesale or exchange prices"
-    },
-    {
-      "commodity": "Maize (yellow)",
-      "query_date": "2026-12-23",
-      "price": 1200000.0,
-      "source_url": "https://nairametrics.com/2026/12/15/christmas-food-shopping-in-lagos-taking-an-unexpected-turn/",
-      "source_date": "2026-12-15",
-      "confidence": "medium",
-      "price_level": "wholesale",
-      "market_location": "Mile 12/Daleko/Oyingbo/Mushin/Idi-Oro markets, Lagos (Nairametrics Food Price Watch average)",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
-      "national_price": 1019541,
-      "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
-      "accepted": false,
-      "reason": "94% from last known price 525,689 (allowed 40%) - needs human review"
-    },
-    {
-      "commodity": "Maize (yellow)",
-      "query_date": "2026-12-23",
-      "price": 1200000.0,
-      "source_url": "https://nairametrics.com/2026/12/15/christmas-food-shopping-in-lagos-taking-an-unexpected-turn/",
-      "source_date": "2026-12-15",
-      "confidence": "medium",
-      "price_level": "retail",
-      "market_location": "Lagos, Nigeria (market survey)",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
       "national_price": 1019541,
       "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
       "accepted": false,
@@ -1399,11 +1429,41 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Mushin, Daleko, Mile 12 and Oyingbo markets, Lagos",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
       "national_price": 1019541,
       "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
       "accepted": false,
-      "reason": "94% from last known price 525,689 (allowed 40%) - needs human review"
+      "reason": "93% from last known price 528,482 (allowed 40%) - needs human review"
+    },
+    {
+      "commodity": "Maize (yellow)",
+      "query_date": "2026-12-23",
+      "price": 1200000.0,
+      "source_url": "https://nairametrics.com/2026/12/15/christmas-food-shopping-in-lagos-taking-an-unexpected-turn/",
+      "source_date": "2026-12-15",
+      "confidence": "medium",
+      "price_level": "wholesale",
+      "market_location": "Mile 12/Daleko/Oyingbo/Mushin/Idi-Oro markets, Lagos (Nairametrics Food Price Watch average)",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
+      "national_price": 1019541,
+      "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
+      "accepted": false,
+      "reason": "93% from last known price 528,482 (allowed 40%) - needs human review"
+    },
+    {
+      "commodity": "Maize (yellow)",
+      "query_date": "2026-12-23",
+      "price": 1200000.0,
+      "source_url": "https://nairametrics.com/2026/12/15/christmas-food-shopping-in-lagos-taking-an-unexpected-turn/",
+      "source_date": "2026-12-15",
+      "confidence": "medium",
+      "price_level": "retail",
+      "market_location": "Lagos, Nigeria (market survey)",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
+      "national_price": 1019541,
+      "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
+      "accepted": false,
+      "reason": "price level 'retail' - we only use wholesale or exchange prices"
     },
     {
       "commodity": "Maize (yellow)",
@@ -1414,23 +1474,56 @@
       "confidence": "high",
       "price_level": "wholesale",
       "market_location": "Mushin, Daleko, Oyingbo, Mile 12 markets, Lagos",
-      "yardstick": "Maize (white) real price 513,870 (2026-12-21) x 1.023 = 525,689",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
       "national_price": 1019541,
       "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
       "accepted": false,
       "reason": "source date unusable ('December 2026 (survey reporting November-to-December change)')"
     },
     {
-      "commodity": "Meat (beef)",
-      "query_date": "2026-12-14",
-      "price": 9500000.0,
-      "source_url": "https://freedomonline.com.ng/286677-2/",
-      "source_date": "2026-10-22",
+      "commodity": "Maize (yellow)",
+      "query_date": "2026-12-24",
+      "price": 1040000.0,
+      "source_url": "https://tribuneonlineng.com/costly-christmas-families-lament-as-food-prices-hit-the-roof-in-lagos-ogun/",
+      "source_date": "mid-December 2026 (article approx. 11 days old as of Dec 24, 2026)",
+      "confidence": "medium",
+      "price_level": "wholesale",
+      "market_location": "Mile 12, Lagos",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
+      "national_price": 883602,
+      "conversion": "Lagos price N1,040,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N883,602 national",
+      "accepted": false,
+      "reason": "source date unusable ('mid-December 2026 (article approx. 11 days old as of Dec 24, 2026)')"
+    },
+    {
+      "commodity": "Maize (yellow)",
+      "query_date": "2026-12-24",
+      "price": 523440.0,
+      "source_url": "https://proshare.co/articles/ngx-asi-extends-rally-mid-week-up-0-10-as-investors-gain-n219bn-naira-appreciates-to-n1-500-us-at-bdc",
+      "source_date": "December 23, 2026",
+      "confidence": "medium",
+      "price_level": "exchange",
+      "market_location": "national (AFEX Commodities Exchange)",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
+      "page_published": null,
+      "page_modified": null,
+      "accepted": false,
+      "reason": "could not open the page to confirm its date (HTTP 403) - needs human review"
+    },
+    {
+      "commodity": "Maize (yellow)",
+      "query_date": "2026-12-25",
+      "price": 1200000.0,
+      "source_url": "https://nairametrics.com/2026/12/15/christmas-food-shopping-in-lagos-taking-an-unexpected-turn/",
+      "source_date": "December 15, 2026",
       "confidence": "medium",
       "price_level": "retail",
-      "market_location": "Lagos",
+      "market_location": "Lagos markets (Mushin, Daleko, Oyingbo, Idi-Oro, Mile 12), Lagos",
+      "yardstick": "Maize (white) real price 516,600 (2026-12-21) x 1.023 = 528,482",
+      "national_price": 1019541,
+      "conversion": "Lagos price N1,200,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N1,019,541 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "price level 'retail' - we only use wholesale or exchange prices"
     },
     {
       "commodity": "Meat (beef)",
@@ -1442,7 +1535,7 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "source is 440 days old (max 21)"
     },
     {
       "commodity": "Meat (beef)",
@@ -1454,7 +1547,7 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "withdrawn after review (2026-10-13) - see web_prices_withdrawn.csv"
     },
     {
       "commodity": "Meat (beef)",
@@ -1466,7 +1559,7 @@
       "price_level": "retail",
       "market_location": "Lagos",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Lagos price - there is no measured Lagos-to-national price gap for Meat (beef), so it can't stand for the national price"
     },
     {
       "commodity": "Meat (beef)",
@@ -1478,7 +1571,7 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "confidence 'low' below medium"
     },
     {
       "commodity": "Meat (beef)",
@@ -1490,7 +1583,7 @@
       "price_level": "retail",
       "market_location": "Lagos",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Lagos price - there is no measured Lagos-to-national price gap for Meat (beef), so it can't stand for the national price"
     },
     {
       "commodity": "Meat (beef)",
@@ -1502,7 +1595,7 @@
       "price_level": "retail",
       "market_location": "Lagos",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Lagos price - there is no measured Lagos-to-national price gap for Meat (beef), so it can't stand for the national price"
     },
     {
       "commodity": "Meat (beef)",
@@ -1514,19 +1607,7 @@
       "price_level": "retail",
       "market_location": "Lagos",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
-    },
-    {
-      "commodity": "Meat (beef)",
-      "query_date": "2026-12-21",
-      "price": 7000000.0,
-      "source_url": "https://dailytrust.com/cost-of-living-nigerians-seek-alternatives-as-beef-goes-out-of-reach/",
-      "source_date": "2026-10-05 (reported ~77 days before Dec 21, 2026)",
-      "confidence": "low",
-      "price_level": "retail",
-      "market_location": "Abattoir Market, Kano",
-      "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Lagos price - there is no measured Lagos-to-national price gap for Meat (beef), so it can't stand for the national price"
     },
     {
       "commodity": "Meat (beef)",
@@ -1538,7 +1619,19 @@
       "price_level": "retail",
       "market_location": "Lagos (city-wide, per Lagos State Butchers Association)",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Lagos price - there is no measured Lagos-to-national price gap for Meat (beef), so it can't stand for the national price"
+    },
+    {
+      "commodity": "Meat (beef)",
+      "query_date": "2026-12-21",
+      "price": 7000000.0,
+      "source_url": "https://dailytrust.com/cost-of-living-nigerians-seek-alternatives-as-beef-goes-out-of-reach/",
+      "source_date": "2026-10-05 (reported ~77 days before Dec 21, 2026)",
+      "confidence": "low",
+      "price_level": "retail",
+      "market_location": "Abattoir Market, Kano",
+      "accepted": false,
+      "reason": "Kano price - there is no measured Kano-to-national price gap for Meat (beef), so it can't stand for the national price"
     },
     {
       "commodity": "Meat (beef)",
@@ -1550,7 +1643,7 @@
       "price_level": "retail",
       "market_location": "Lagos",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Lagos price - there is no measured Lagos-to-national price gap for Meat (beef), so it can't stand for the national price"
     },
     {
       "commodity": "Meat (beef)",
@@ -1562,7 +1655,19 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "source is 236 days old (max 21)"
+    },
+    {
+      "commodity": "Meat (beef)",
+      "query_date": "2026-12-25",
+      "price": 9500000.0,
+      "source_url": "https://www.vanguardngr.com/2026/12/election-related-activities-corporate-bulk-buying-drive-up-prices/",
+      "source_date": "2026-12-21",
+      "confidence": "medium",
+      "price_level": "retail",
+      "market_location": "national (Nigeria, general market report)",
+      "accepted": false,
+      "reason": "63% from last known price 5,839,286 (allowed 38%) - needs human review"
     },
     {
       "commodity": "Meat (goat)",
@@ -1574,7 +1679,7 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "source is 228 days old (max 21)"
     },
     {
       "commodity": "Meat (goat)",
@@ -1586,7 +1691,7 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "source is 229 days old (max 21)"
     },
     {
       "commodity": "Meat (goat)",
@@ -1598,7 +1703,7 @@
       "price_level": "retail",
       "market_location": "national (Nigerian markets, unspecified mix of locations)",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "confidence 'low' below medium"
     },
     {
       "commodity": "Meat (goat)",
@@ -1610,7 +1715,7 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "source is 231 days old (max 21)"
     },
     {
       "commodity": "Meat (goat)",
@@ -1622,7 +1727,7 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "source is 232 days old (max 21)"
     },
     {
       "commodity": "Meat (goat)",
@@ -1634,7 +1739,7 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "source is 233 days old (max 21)"
     },
     {
       "commodity": "Meat (goat)",
@@ -1646,7 +1751,7 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "source is 234 days old (max 21)"
     },
     {
       "commodity": "Meat (goat)",
@@ -1658,7 +1763,7 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "confidence 'low' below medium"
     },
     {
       "commodity": "Meat (goat)",
@@ -1670,19 +1775,19 @@
       "price_level": "retail",
       "market_location": "Borno",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-09) - no gap to fill"
+      "reason": "Borno price - there is no measured Borno-to-national price gap for Meat (goat), so it can't stand for the national price"
     },
     {
-      "commodity": "Rice (foreign)",
-      "query_date": "2026-12-14",
-      "price": 1067500.0,
-      "source_url": "https://www.legit.ng/business-economy/economy/1739140-rice-dealers-announce-prices-50kg-bag/",
-      "source_date": "2026-11-02",
-      "confidence": "medium",
-      "price_level": "wholesale",
-      "market_location": "Lagos, Nigeria (rice dealers' price list)",
+      "commodity": "Meat (goat)",
+      "query_date": "2026-12-25",
+      "price": 9000000.0,
+      "source_url": "https://greatnigeria.net/trackers/agriculture",
+      "source_date": "2026-07-15",
+      "confidence": "low",
+      "price_level": "retail",
+      "market_location": "Borno",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "Borno price - there is no measured Borno-to-national price gap for Meat (goat), so it can't stand for the national price"
     },
     {
       "commodity": "Rice (foreign)",
@@ -1693,8 +1798,24 @@
       "confidence": "medium",
       "price_level": "retail",
       "market_location": "Lagos State, national/state tracker",
+      "national_price": 1165414,
+      "conversion": "Lagos price N1,240,000 / 1.064 (measured Lagos gap, measured_fews_2023_2026) = N1,165,414 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "price level 'retail' - we only use wholesale or exchange prices"
+    },
+    {
+      "commodity": "Rice (foreign)",
+      "query_date": "2026-12-16",
+      "price": 1440000.0,
+      "source_url": "https://businessday.ng/news/article/surging-staple-prices-signal-sharp-rise-in-food-inflation/",
+      "source_date": "October 2026 (survey reported November 2026)",
+      "confidence": "high",
+      "price_level": "wholesale",
+      "market_location": "Mile 12 and Ketu markets, Lagos",
+      "national_price": 1353383,
+      "conversion": "Lagos price N1,440,000 / 1.064 (measured Lagos gap, measured_fews_2023_2026) = N1,353,383 national",
+      "accepted": false,
+      "reason": "source date unusable ('October 2026 (survey reported November 2026)')"
     },
     {
       "commodity": "Rice (foreign)",
@@ -1706,19 +1827,7 @@
       "price_level": "retail",
       "market_location": "Abuja (FCT) and other national markets",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
-    },
-    {
-      "commodity": "Rice (foreign)",
-      "query_date": "2026-12-16",
-      "price": 1440000.0,
-      "source_url": "https://businessday.ng/news/article/surging-staple-prices-signal-sharp-rise-in-food-inflation/",
-      "source_date": "October 2026 (survey reported November 2026)",
-      "confidence": "high",
-      "price_level": "wholesale",
-      "market_location": "Mile 12 and Ketu markets, Lagos",
-      "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "FCT price - there is no measured FCT-to-national price gap for Rice (foreign), so it can't stand for the national price"
     },
     {
       "commodity": "Rice (foreign)",
@@ -1730,7 +1839,7 @@
       "price_level": "wholesale",
       "market_location": "Ogun State (market survey), Nigeria",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "Ogun price - there is no measured Ogun-to-national price gap for Rice (foreign), so it can't stand for the national price"
     },
     {
       "commodity": "Rice (foreign)",
@@ -1742,7 +1851,7 @@
       "price_level": "retail",
       "market_location": "Ogun State",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "Ogun price - there is no measured Ogun-to-national price gap for Rice (foreign), so it can't stand for the national price"
     },
     {
       "commodity": "Rice (foreign)",
@@ -1754,7 +1863,7 @@
       "price_level": "wholesale",
       "market_location": "Eke Awka Market, Awka, Anambra State",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "Anambra price - there is no measured Anambra-to-national price gap for Rice (foreign), so it can't stand for the national price"
     },
     {
       "commodity": "Rice (foreign)",
@@ -1766,7 +1875,7 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "price level 'retail' - we only use wholesale or exchange prices"
     },
     {
       "commodity": "Rice (foreign)",
@@ -1778,7 +1887,7 @@
       "price_level": "wholesale",
       "market_location": "Eke Awka Market, Awka, Anambra State",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "Anambra price - there is no measured Anambra-to-national price gap for Rice (foreign), so it can't stand for the national price"
     },
     {
       "commodity": "Rice (foreign)",
@@ -1790,7 +1899,7 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "price level 'retail' - we only use wholesale or exchange prices"
     },
     {
       "commodity": "Rice (foreign)",
@@ -1802,7 +1911,7 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "price level 'retail' - we only use wholesale or exchange prices"
     },
     {
       "commodity": "Rice (foreign)",
@@ -1814,7 +1923,7 @@
       "price_level": "wholesale",
       "market_location": "Eke Awka Market, Awka, Anambra State",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "Anambra price - there is no measured Anambra-to-national price gap for Rice (foreign), so it can't stand for the national price"
     },
     {
       "commodity": "Rice (foreign)",
@@ -1825,20 +1934,36 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Lagos State (Lagos State Ministry of Agriculture food price tracker, state-level average)",
+      "national_price": 1409774,
+      "conversion": "Lagos price N1,500,000 / 1.064 (measured Lagos gap, measured_fews_2023_2026) = N1,409,774 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "source is 23 days old (max 21)"
     },
     {
-      "commodity": "Rice (local)",
-      "query_date": "2026-12-14",
-      "price": 1450000.0,
-      "source_url": "https://parrotnigeria.com/2026/12/12/how-paddy-scarcity-pushes-up-rice-price/",
-      "source_date": "2026-12-12",
+      "commodity": "Rice (foreign)",
+      "query_date": "2026-12-24",
+      "price": 1591111.2,
+      "source_url": "https://www.legit.ng/business-economy/industry/1747677-rice-prices-nigeria-rise-december-imported-long-grain-hits-n79555-50kg-bag/",
+      "source_date": "December 2026",
       "confidence": "medium",
       "price_level": "wholesale",
-      "market_location": "Katsina, Katsina State",
+      "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "source is 23 days old (max 21)"
+    },
+    {
+      "commodity": "Rice (foreign)",
+      "query_date": "2026-12-25",
+      "price": 2100000.0,
+      "source_url": "https://guardian.ng/news/yuletide-travel-chaos-pricey-foods-event-tickets-cloud-detty-december/",
+      "source_date": "2026-12-25",
+      "confidence": "high",
+      "price_level": "wholesale",
+      "market_location": "Mile 12 Market, Lagos",
+      "national_price": 1973684,
+      "conversion": "Lagos price N2,100,000 / 1.064 (measured Lagos gap, measured_fews_2023_2026) = N1,973,684 national",
+      "accepted": false,
+      "reason": "40% from last known price 1,412,189 (allowed 32%) - needs human review"
     },
     {
       "commodity": "Rice (local)",
@@ -1849,8 +1974,10 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Katsina, Katsina State",
+      "national_price": 1450000,
+      "conversion": "Katsina price N1,450,000 / 1.0 (measured Katsina gap, measured_wfp_2019_2023) = N1,450,000 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "37% from last known price 1,061,359 (allowed 29%) - needs human review"
     },
     {
       "commodity": "Rice (local)",
@@ -1862,7 +1989,7 @@
       "price_level": "wholesale",
       "market_location": "Mushin, Daleko, Oyingbo and Mile 12 Market, Lagos",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "Lagos price - there is no measured Lagos-to-national price gap for Rice (local), so it can't stand for the national price"
     },
     {
       "commodity": "Rice (local)",
@@ -1874,7 +2001,7 @@
       "price_level": "retail",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "price level 'retail' - we only use wholesale or exchange prices"
     },
     {
       "commodity": "Rice (local)",
@@ -1885,8 +2012,10 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Katsina, Katsina State",
+      "national_price": 1450000,
+      "conversion": "Katsina price N1,450,000 / 1.0 (measured Katsina gap, measured_wfp_2019_2023) = N1,450,000 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "37% from last known price 1,061,359 (allowed 29%) - needs human review"
     },
     {
       "commodity": "Rice (local)",
@@ -1898,7 +2027,7 @@
       "price_level": "retail",
       "market_location": "Eke Awka Market, Awka, Anambra State",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "Anambra price - there is no measured Anambra-to-national price gap for Rice (local), so it can't stand for the national price"
     },
     {
       "commodity": "Rice (local)",
@@ -1910,7 +2039,7 @@
       "price_level": "retail",
       "market_location": "Eke Awka Market, Awka, Anambra State",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "Anambra price - there is no measured Anambra-to-national price gap for Rice (local), so it can't stand for the national price"
     },
     {
       "commodity": "Rice (local)",
@@ -1921,8 +2050,10 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Katsina, Katsina State",
+      "national_price": 1450000,
+      "conversion": "Katsina price N1,450,000 / 1.0 (measured Katsina gap, measured_wfp_2019_2023) = N1,450,000 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "37% from last known price 1,061,359 (allowed 29%) - needs human review"
     },
     {
       "commodity": "Rice (local)",
@@ -1933,8 +2064,10 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Dawanau Market, Kano",
+      "national_price": 1044505,
+      "conversion": "Kano price N1,150,000 / 1.101 (measured Kano gap, measured_wfp_2019_2023) = N1,044,505 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "source is 29 days old (max 21)"
     },
     {
       "commodity": "Rice (local)",
@@ -1946,7 +2079,7 @@
       "price_level": "retail",
       "market_location": "Katsina, Katsina State",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "withdrawn after review (2026-12-22) - see web_prices_withdrawn.csv"
     },
     {
       "commodity": "Rice (local)",
@@ -1957,8 +2090,10 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Katsina",
+      "national_price": 1450000,
+      "conversion": "Katsina price N1,450,000 / 1.0 (measured Katsina gap, measured_wfp_2019_2023) = N1,450,000 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "37% from last known price 1,061,359 (allowed 29%) - needs human review"
     },
     {
       "commodity": "Rice (local)",
@@ -1969,8 +2104,24 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Katsina, Katsina State",
+      "national_price": 1450000,
+      "conversion": "Katsina price N1,450,000 / 1.0 (measured Katsina gap, measured_wfp_2019_2023) = N1,450,000 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "37% from last known price 1,061,359 (allowed 29%) - needs human review"
+    },
+    {
+      "commodity": "Rice (local)",
+      "query_date": "2026-12-24",
+      "price": 1630000.0,
+      "source_url": "https://dailytimesng.com/rice-prices-rise-in-kano-as-festive-demand-builds/",
+      "source_date": "2026-12-22",
+      "confidence": "medium",
+      "price_level": "retail",
+      "market_location": "Kano metropolis, Kano State",
+      "national_price": 1480472,
+      "conversion": "Kano price N1,630,000 / 1.101 (measured Kano gap, measured_wfp_2019_2023) = N1,480,472 national",
+      "accepted": false,
+      "reason": "price level 'retail' - we only use wholesale or exchange prices"
     },
     {
       "commodity": "Rice (local)",
@@ -1982,19 +2133,21 @@
       "price_level": "wholesale",
       "market_location": "Eke Awka Market, Anambra State",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-11-30) - no gap to fill"
+      "reason": "Anambra price - there is no measured Anambra-to-national price gap for Rice (local), so it can't stand for the national price"
     },
     {
-      "commodity": "Sesame",
-      "query_date": "2026-12-14",
-      "price": 1240000.0,
-      "source_url": "https://agricomeafrica.com/product/sesame-seeds/",
-      "source_date": "undated (page shows current 'Live Data' pricing, checked December 2026)",
-      "confidence": "low",
+      "commodity": "Rice (local)",
+      "query_date": "2026-12-25",
+      "price": 1450000.0,
+      "source_url": "https://parrotnigeria.com/2026/12/12/how-paddy-scarcity-pushes-up-rice-price/",
+      "source_date": "2026-12-12",
+      "confidence": "medium",
       "price_level": "wholesale",
-      "market_location": "national",
+      "market_location": "Katsina",
+      "national_price": 1450000,
+      "conversion": "Katsina price N1,450,000 / 1.0 (measured Katsina gap, measured_wfp_2019_2023) = N1,450,000 national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "37% from last known price 1,061,359 (allowed 29%) - needs human review"
     },
     {
       "commodity": "Sesame",
@@ -2006,7 +2159,7 @@
       "price_level": "wholesale",
       "market_location": "national (Nigeria, FOB export reference)",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "not newer than latest known price (2026-12-14)"
     },
     {
       "commodity": "Sesame",
@@ -2018,19 +2171,7 @@
       "price_level": "wholesale",
       "market_location": "Kano (export hub), Nigeria",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
-    },
-    {
-      "commodity": "Sesame",
-      "query_date": "2026-12-18",
-      "price": 1836000.0,
-      "source_url": "https://commodity-board.com/tight-india-heavy-china-stocks-sesame-market-splits-ahead-of-2027",
-      "source_date": "2026-11-27",
-      "confidence": "medium",
-      "price_level": "wholesale",
-      "market_location": "national (export hub pricing, Kano)",
-      "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "Kano price - there is no measured Kano-to-national price gap for Sesame, so it can't stand for the national price"
     },
     {
       "commodity": "Sesame",
@@ -2042,7 +2183,19 @@
       "price_level": "wholesale",
       "market_location": "national (export market, FOB Lagos/Apapa, Nigeria origin)",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "Lagos price - there is no measured Lagos-to-national price gap for Sesame, so it can't stand for the national price"
+    },
+    {
+      "commodity": "Sesame",
+      "query_date": "2026-12-18",
+      "price": 1836000.0,
+      "source_url": "https://commodity-board.com/tight-india-heavy-china-stocks-sesame-market-splits-ahead-of-2027",
+      "source_date": "2026-11-27",
+      "confidence": "medium",
+      "price_level": "wholesale",
+      "market_location": "national (export hub pricing, Kano)",
+      "accepted": false,
+      "reason": "Kano price - there is no measured Kano-to-national price gap for Sesame, so it can't stand for the national price"
     },
     {
       "commodity": "Sesame",
@@ -2054,7 +2207,7 @@
       "price_level": "wholesale",
       "market_location": "Nasarawa/Kaduna/Kano",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 413 days old (max 21)"
     },
     {
       "commodity": "Sesame",
@@ -2066,7 +2219,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "not newer than latest known price (2026-12-14)"
     },
     {
       "commodity": "Sesame",
@@ -2078,7 +2231,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 24 days old (max 21)"
     },
     {
       "commodity": "Sesame",
@@ -2090,7 +2243,7 @@
       "price_level": "wholesale",
       "market_location": "national (Nigeria export offers, FOB)",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "not newer than latest known price (2026-12-14)"
     },
     {
       "commodity": "Sesame",
@@ -2102,7 +2255,7 @@
       "price_level": "wholesale",
       "market_location": "Dawanau, Kano",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "Kano price - there is no measured Kano-to-national price gap for Sesame, so it can't stand for the national price"
     },
     {
       "commodity": "Sesame",
@@ -2114,19 +2267,19 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "confidence 'low' below medium"
     },
     {
-      "commodity": "Sorghum",
-      "query_date": "2026-12-14",
-      "price": 455000.0,
-      "source_url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
-      "source_date": "2026-11-21",
+      "commodity": "Sesame",
+      "query_date": "2026-12-25",
+      "price": 2300000.0,
+      "source_url": "https://proshare.co/articles/nigerias-commodity-markets-in-2026-reflect-global-volatility-exchange-reforms-and-persistent-liquidity-gaps",
+      "source_date": "2026-12-21",
       "confidence": "medium",
-      "price_level": "wholesale",
-      "market_location": "Markarfi market, Kaduna State",
+      "price_level": "exchange",
+      "market_location": "national (AFEX Commodity Exchange)",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-21) - no gap to fill"
+      "reason": "53% from last known price 1,500,000 (allowed 27%) - needs human review"
     },
     {
       "commodity": "Sorghum",
@@ -2179,24 +2332,24 @@
     {
       "commodity": "Sorghum",
       "query_date": "2026-12-18",
-      "price": 455000.0,
-      "source_url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
-      "source_date": "21 November 2026",
-      "confidence": "medium",
-      "price_level": "wholesale",
-      "market_location": "Markarfi market, Kaduna State",
-      "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-21) - no gap to fill"
-    },
-    {
-      "commodity": "Sorghum",
-      "query_date": "2026-12-18",
       "price": 190000.0,
       "source_url": "https://dailytrust.com/prices-of-foodstuff-crash-in-taraba-rural-areas/",
       "source_date": "late October 2026 (article dated ~52 days before Dec 18, 2026)",
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Dawanau grains market, Kano",
+      "accepted": false,
+      "reason": "Agricome/WFP price is fresh (2026-12-21) - no gap to fill"
+    },
+    {
+      "commodity": "Sorghum",
+      "query_date": "2026-12-18",
+      "price": 455000.0,
+      "source_url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
+      "source_date": "21 November 2026",
+      "confidence": "medium",
+      "price_level": "wholesale",
+      "market_location": "Markarfi market, Kaduna State",
       "accepted": false,
       "reason": "Agricome/WFP price is fresh (2026-12-21) - no gap to fill"
     },
@@ -2285,16 +2438,16 @@
       "reason": "Agricome/WFP price is fresh (2026-12-21) - no gap to fill"
     },
     {
-      "commodity": "Soybeans",
-      "query_date": "2026-12-14",
-      "price": 800000.0,
-      "source_url": "https://www.rolglobaltrade.com/commodity-prices.php",
-      "source_date": "2026-11-12",
+      "commodity": "Sorghum",
+      "query_date": "2026-12-25",
+      "price": 455000.0,
+      "source_url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
+      "source_date": "2026-11-21",
       "confidence": "medium",
       "price_level": "wholesale",
-      "market_location": "national",
+      "market_location": "Markarfi market, Katsina State",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "Agricome/WFP price is fresh (2026-12-21) - no gap to fill"
     },
     {
       "commodity": "Soybeans",
@@ -2306,7 +2459,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 33 days old (max 21)"
     },
     {
       "commodity": "Soybeans",
@@ -2318,7 +2471,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "confidence 'low' below medium"
     },
     {
       "commodity": "Soybeans",
@@ -2330,7 +2483,7 @@
       "price_level": "exchange",
       "market_location": "Ibadan (ex Ibadan); also N600,000/MT ex Kano",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 38 days old (max 21)"
     },
     {
       "commodity": "Soybeans",
@@ -2342,7 +2495,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 36 days old (max 21)"
     },
     {
       "commodity": "Soybeans",
@@ -2354,7 +2507,19 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 36 days old (max 21)"
+    },
+    {
+      "commodity": "Soybeans",
+      "query_date": "2026-12-19",
+      "price": 800000.0,
+      "source_url": "https://www.rolglobaltrade.com/commodity-prices.php",
+      "source_date": "2026-11-12",
+      "confidence": "medium",
+      "price_level": "wholesale",
+      "market_location": "national",
+      "accepted": false,
+      "reason": "source is 37 days old (max 21)"
     },
     {
       "commodity": "Soybeans",
@@ -2366,19 +2531,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
-    },
-    {
-      "commodity": "Soybeans",
-      "query_date": "2026-12-19",
-      "price": 800000.0,
-      "source_url": "https://www.rolglobaltrade.com/commodity-prices.php",
-      "source_date": "2026-11-12",
-      "confidence": "medium",
-      "price_level": "wholesale",
-      "market_location": "national",
-      "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 37 days old (max 21)"
     },
     {
       "commodity": "Soybeans",
@@ -2390,7 +2543,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 38 days old (max 21)"
     },
     {
       "commodity": "Soybeans",
@@ -2402,7 +2555,7 @@
       "price_level": "exchange",
       "market_location": "Ibadan (AFEX order book; a parallel N600,000/MT quote was given ex Kano same day)",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 42 days old (max 21)"
     },
     {
       "commodity": "Soybeans",
@@ -2414,7 +2567,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 40 days old (max 21)"
     },
     {
       "commodity": "Soybeans",
@@ -2426,7 +2579,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 41 days old (max 21)"
     },
     {
       "commodity": "Soybeans",
@@ -2438,7 +2591,7 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 41 days old (max 21)"
     },
     {
       "commodity": "Soybeans",
@@ -2450,31 +2603,19 @@
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "Agricome/WFP price is fresh (2026-12-14) - no gap to fill"
+      "reason": "source is 42 days old (max 21)"
     },
     {
-      "commodity": "Wheat",
-      "query_date": "2026-12-14",
-      "price": 660000.0,
-      "source_url": "https://businessday.ng/agriculture/article/wheat-dream-stalls-as-finance-ministry-withholds-million-dollar-afdb-funds/",
-      "source_date": "2026-06-18",
+      "commodity": "Soybeans",
+      "query_date": "2026-12-25",
+      "price": 800000.0,
+      "source_url": "https://www.rolglobaltrade.com/commodity-prices.php",
+      "source_date": "2026-11-12",
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "national",
       "accepted": false,
-      "reason": "source is 179 days old (max 21)"
-    },
-    {
-      "commodity": "Wheat",
-      "query_date": "2026-12-14",
-      "price": 850000.0,
-      "source_url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
-      "source_date": "2026-11-21",
-      "confidence": "medium",
-      "price_level": "wholesale",
-      "market_location": "Katsina central market, Katsina State",
-      "accepted": false,
-      "reason": "Katsina price - there is no measured Katsina-to-national price gap for Wheat, so it can't stand for the national price"
+      "reason": "source is 43 days old (max 21)"
     },
     {
       "commodity": "Wheat",
@@ -2508,9 +2649,9 @@
       "source_date": "2026-11-21",
       "confidence": "medium",
       "price_level": "wholesale",
-      "market_location": "Dawanau International Market, Kano",
+      "market_location": "Dandume and Katsina central market, Katsina State",
       "accepted": false,
-      "reason": "Kano price - there is no measured Kano-to-national price gap for Wheat, so it can't stand for the national price"
+      "reason": "Katsina price - there is no measured Katsina-to-national price gap for Wheat, so it can't stand for the national price"
     },
     {
       "commodity": "Wheat",
@@ -2532,9 +2673,9 @@
       "source_date": "2026-11-21",
       "confidence": "medium",
       "price_level": "wholesale",
-      "market_location": "Dandume and Katsina central market, Katsina State",
+      "market_location": "Dawanau International Market, Kano",
       "accepted": false,
-      "reason": "Katsina price - there is no measured Katsina-to-national price gap for Wheat, so it can't stand for the national price"
+      "reason": "Kano price - there is no measured Kano-to-national price gap for Wheat, so it can't stand for the national price"
     },
     {
       "commodity": "Wheat",
@@ -2616,9 +2757,9 @@
       "source_date": "2026-11-21",
       "confidence": "medium",
       "price_level": "wholesale",
-      "market_location": "Dandume market, Katsina State",
+      "market_location": "Dawanau Market, Dawakin Tofa LGA, Kano State",
       "accepted": false,
-      "reason": "Katsina price - there is no measured Katsina-to-national price gap for Wheat, so it can't stand for the national price"
+      "reason": "Kano price - there is no measured Kano-to-national price gap for Wheat, so it can't stand for the national price"
     },
     {
       "commodity": "Wheat",
@@ -2628,9 +2769,9 @@
       "source_date": "2026-11-21",
       "confidence": "medium",
       "price_level": "wholesale",
-      "market_location": "Dawanau Market, Dawakin Tofa LGA, Kano State",
+      "market_location": "Dandume market, Katsina State",
       "accepted": false,
-      "reason": "Kano price - there is no measured Kano-to-national price gap for Wheat, so it can't stand for the national price"
+      "reason": "Katsina price - there is no measured Katsina-to-national price gap for Wheat, so it can't stand for the national price"
     },
     {
       "commodity": "Wheat",
@@ -2647,24 +2788,24 @@
     {
       "commodity": "Wheat",
       "query_date": "2026-12-23",
-      "price": 900000.0,
-      "source_url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
-      "source_date": "2026-11-21",
-      "confidence": "medium",
-      "price_level": "wholesale",
-      "market_location": "Dawanau International Market, Dawakin Tofa LGA, Kano State",
-      "accepted": false,
-      "reason": "Kano price - there is no measured Kano-to-national price gap for Wheat, so it can't stand for the national price"
-    },
-    {
-      "commodity": "Wheat",
-      "query_date": "2026-12-23",
       "price": 850000.0,
       "source_url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
       "source_date": "2026-11-21",
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Dawanau International Grains Market, Kano",
+      "accepted": false,
+      "reason": "Kano price - there is no measured Kano-to-national price gap for Wheat, so it can't stand for the national price"
+    },
+    {
+      "commodity": "Wheat",
+      "query_date": "2026-12-23",
+      "price": 900000.0,
+      "source_url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
+      "source_date": "2026-11-21",
+      "confidence": "medium",
+      "price_level": "wholesale",
+      "market_location": "Dawanau International Market, Dawakin Tofa LGA, Kano State",
       "accepted": false,
       "reason": "Kano price - there is no measured Kano-to-national price gap for Wheat, so it can't stand for the national price"
     },
@@ -2677,6 +2818,30 @@
       "confidence": "medium",
       "price_level": "wholesale",
       "market_location": "Dawanau Market, Dawakin Tofa LGA, Kano State",
+      "accepted": false,
+      "reason": "Kano price - there is no measured Kano-to-national price gap for Wheat, so it can't stand for the national price"
+    },
+    {
+      "commodity": "Wheat",
+      "query_date": "2026-12-24",
+      "price": 660000.0,
+      "source_url": "https://businessday.ng/agriculture/article/wheat-dream-stalls-as-finance-ministry-withholds-million-dollar-afdb-funds/",
+      "source_date": "2026-06-18 (article dated ~189 days before Dec 24, 2026 search date)",
+      "confidence": "medium",
+      "price_level": "wholesale",
+      "market_location": "national",
+      "accepted": false,
+      "reason": "source date unusable ('2026-06-18 (article dated ~189 days before Dec 24, 2026 search date)')"
+    },
+    {
+      "commodity": "Wheat",
+      "query_date": "2026-12-25",
+      "price": 850000.0,
+      "source_url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
+      "source_date": "2026-11-21",
+      "confidence": "medium",
+      "price_level": "wholesale",
+      "market_location": "Dawanau Grains Market, Kano",
       "accepted": false,
       "reason": "Kano price - there is no measured Kano-to-national price gap for Wheat, so it can't stand for the national price"
     }
