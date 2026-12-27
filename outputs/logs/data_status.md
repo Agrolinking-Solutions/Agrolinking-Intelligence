@@ -1,4 +1,4 @@
-## Real-data status - 26 December 2026
+## Real-data status - 27 December 2026
 
 **Run steps:** all 35 ran without an error.
 
@@ -6,20 +6,20 @@
 
 | Still waiting for real data | Last real price | Days ago |
 |---|---|---|
-| Maize (yellow) | 2023-01-09 | 1447 |
-| Wheat | 2026-04-13 | 257 |
-| Meat (beef) | 2026-11-09 | 47 |
-| Meat (goat) | 2026-11-09 | 47 |
-| Fish (dried) | 2026-11-09 | 47 |
-| Eggs | 2026-11-09 | 47 |
+| Maize (yellow) | 2023-01-09 | 1448 |
+| Wheat | 2026-04-13 | 258 |
+| Meat (beef) | 2026-11-09 | 48 |
+| Meat (goat) | 2026-11-09 | 48 |
+| Fish (dried) | 2026-11-09 | 48 |
+| Eggs | 2026-11-09 | 48 |
 
 **Web prices added today: 0**
-- Eggs: 15 found, none used - 12x one state's price, no measured gap to national, 2x no exact date on the source, 1x low confidence (forum, undated list or shop)
-- Fish (dried): 15 found, none used - 11x one state's price, no measured gap to national, 3x source too old, 1x low confidence (forum, undated list or shop)
-- Maize (yellow): 24 found, none used - 9x not a wholesale price (or level not recorded), 8x too far from our yardstick, 5x no exact date on the source, 1x page couldn't be opened to check its date, 1x source too old
-- Meat (beef): 14 found, none used - 8x one state's price, no measured gap to national, 2x source too old, 2x too far from our yardstick, 1x withdrawn earlier after review, 1x low confidence (forum, undated list or shop)
+- Eggs: 16 found, none used - 12x one state's price, no measured gap to national, 2x low confidence (forum, undated list or shop), 2x no exact date on the source
+- Fish (dried): 17 found, none used - 12x one state's price, no measured gap to national, 4x source too old, 1x low confidence (forum, undated list or shop)
+- Maize (yellow): 25 found, none used - 9x too far from our yardstick, 8x not a wholesale price (or level not recorded), 5x no exact date on the source, 2x page couldn't be opened to check its date, 1x source too old
+- Meat (beef): 16 found, none used - 10x one state's price, no measured gap to national, 3x too far from our yardstick, 2x source too old, 1x low confidence (forum, undated list or shop)
 - Meat (goat): 10 found, none used - 5x source too old, 3x one state's price, no measured gap to national, 2x low confidence (forum, undated list or shop)
-- Wheat: 20 found, none used - 17x one state's price, no measured gap to national, 1x source too old, 1x no exact date on the source, 1x low confidence (forum, undated list or shop)
+- Wheat: 21 found, none used - 18x one state's price, no measured gap to national, 1x source too old, 1x no exact date on the source, 1x low confidence (forum, undated list or shop)
 
 **Our prices vs independent web prices:** 3 agree, 2 check, 3 disagree, 4 no web price, 6 our price is old
 - DISAGREE: Maize (white) - ours N523,440 (AFEX), web N1,138,520 from 1 site(s), +118%
