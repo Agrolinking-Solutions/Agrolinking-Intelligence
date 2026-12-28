@@ -1,5 +1,5 @@
 {
-  "run_date": "2026-12-27",
+  "run_date": "2026-12-28",
   "basis": "Wholesale, NGN per tonne (Eggs: NGN per crate of 30)",
   "thresholds": {
     "check_above_pct": 15.0,
@@ -8,11 +8,11 @@
     "max_source_age_days": 45
   },
   "summary": {
-    "no web price": 4,
-    "disagree": 3,
+    "no web price": 3,
+    "disagree": 5,
     "agree": 3,
     "check": 2,
-    "our price is old": 6
+    "our price is old": 5
   },
   "commodities": {
     "Hibiscus": {
@@ -128,11 +128,11 @@
       ]
     },
     "Soybeans": {
-      "our_price": 600000,
-      "our_date": "2026-12-14",
-      "our_source": "Agricome",
+      "our_price": 685990,
+      "our_date": "2026-12-21",
+      "our_source": "Web_search",
       "our_level": "wholesale",
-      "our_coverage": "Agricome",
+      "our_coverage": "a web price accepted earlier",
       "web_prices": [
         {
           "price": 678040,
@@ -142,28 +142,26 @@
           "level": "exchange",
           "location": "national (AFEX exchange)",
           "confidence": "high"
-        }
-      ],
-      "other_web_prices": [
+        },
         {
-          "price": 800000,
-          "site": "rolglobaltrade.com",
-          "url": "https://www.rolglobaltrade.com/commodity-prices.php",
-          "source_date": "2026-11-12",
-          "level": "wholesale",
+          "price": 685990,
+          "site": "proshare.co",
+          "url": "https://proshare.co/articles/ngx-asi-extends-rally-mid-week-up-0-10-as-investors-gain-n219bn-naira-appreciates-to-n1-500-us-at-bdc",
+          "source_date": "2026-12-23",
+          "level": "exchange",
           "location": "national",
-          "confidence": "medium",
-          "not_compared": "dated more than 14 days before our latest real price"
+          "confidence": "high"
         }
       ],
+      "other_web_prices": [],
       "status": "agree",
       "web_median": 678040,
-      "gap_pct": 13.0,
+      "gap_pct": -1.2,
       "compared_with": "AFEX exchange",
       "notes": [
-        "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status.",
-        "Only one website - treat the comparison as a hint, not proof.",
-        "1 web price(s) dated more than 14 days before our latest real price are listed but not compared."
+        "Our latest price itself came from the web, so this compares web sources with each other.",
+        "Status uses the AFEX price; 1 other web price(s) listed for reference.",
+        "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status."
       ]
     },
     "Cashew Nuts": {
@@ -181,6 +179,15 @@
           "level": "exchange",
           "location": "national (AFEX exchange)",
           "confidence": "high"
+        },
+        {
+          "price": 1650800,
+          "site": "proshare.co",
+          "url": "https://proshare.co/articles/ngx-asi-extends-losses-down-0-25-and-wiping-n544bn-from-investors-wealth-nsi-falls-0-12-naira-depreciates-to-n1520us1-at-bdc",
+          "source_date": "2026-12-14",
+          "level": "exchange",
+          "location": "national (AFEX Commodity Exchange)",
+          "confidence": "high"
         }
       ],
       "other_web_prices": [],
@@ -189,8 +196,8 @@
       "gap_pct": -8.3,
       "compared_with": "AFEX exchange",
       "notes": [
-        "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status.",
-        "Only one website - treat the comparison as a hint, not proof."
+        "Status uses the AFEX price; 1 other web price(s) listed for reference.",
+        "The AFEX price is the middle of its last 5 trading days, so one day's swing doesn't decide the status."
       ]
     },
     "Sorghum": {
@@ -199,7 +206,17 @@
       "our_source": "AFEX",
       "our_level": "wholesale",
       "our_coverage": "AFEX exchange",
-      "web_prices": [],
+      "web_prices": [
+        {
+          "price": 370490,
+          "site": "proshare.co",
+          "url": "https://proshare.co/articles/large-caps-lift-ngx-asi-0.21-as-investors-gain-n471bn-naira-firms-to-n1520us-at-bdc",
+          "source_date": "2026-12-21",
+          "level": "exchange",
+          "location": "national (AFEX Commodity Exchange)",
+          "confidence": "high"
+        }
+      ],
       "other_web_prices": [
         {
           "price": 486111,
@@ -214,10 +231,12 @@
           "not_compared": "dated more than 14 days before our latest real price"
         }
       ],
-      "status": "no web price",
-      "web_median": null,
-      "gap_pct": null,
+      "status": "agree",
+      "web_median": 370490,
+      "gap_pct": -0.5,
+      "compared_with": "web prices from 1 site(s)",
       "notes": [
+        "Only one website - treat the comparison as a hint, not proof.",
         "1 web price(s) dated more than 14 days before our latest real price are listed but not compared."
       ]
     },
@@ -249,13 +268,34 @@
           "confidence": "medium",
           "price_as_found": 1560000,
           "conversion": "Lagos price N1,560,000 / 1.263 (measured Lagos gap, measured_wfp_2019_2023) = N1,235,154 national"
+        },
+        {
+          "price": 1235154,
+          "site": "tribuneonlineng.com",
+          "url": "https://tribuneonlineng.com/costly-christmas-families-lament-as-food-prices-hit-the-roof-in-lagos-ogun/",
+          "source_date": "2026-12-14",
+          "level": "wholesale",
+          "location": "Mile 12 Market, Lagos",
+          "confidence": "medium",
+          "price_as_found": 1560000,
+          "conversion": "Lagos price N1,560,000 / 1.263 (measured Lagos gap, measured_wfp_2019_2023) = N1,235,154 national"
         }
       ],
-      "other_web_prices": [],
-      "status": "check",
-      "web_median": 1165386,
-      "gap_pct": 25.1,
-      "compared_with": "web prices from 2 site(s)",
+      "other_web_prices": [
+        {
+          "price": 1850000,
+          "site": "leadership.ng",
+          "url": "https://leadership.ng/christmas-2026-7-things-nigerians-may-struggle-to-afford-this-december/",
+          "source_date": "2026-12-08",
+          "level": "retail",
+          "location": "national",
+          "confidence": "medium"
+        }
+      ],
+      "status": "disagree",
+      "web_median": 1235154,
+      "gap_pct": 32.6,
+      "compared_with": "web prices from 3 site(s)",
       "notes": [
         "State prices are compared as national prices, converted with that state's measured price gap."
       ]
@@ -267,6 +307,17 @@
       "our_level": "wholesale",
       "our_coverage": "FEWS NET market monitor",
       "web_prices": [
+        {
+          "price": 1233202,
+          "site": "tribuneonlineng.com",
+          "url": "https://tribuneonlineng.com/costly-christmas-families-lament-as-food-prices-hit-the-roof-in-lagos-ogun/",
+          "source_date": "2026-12-14",
+          "level": "wholesale",
+          "location": "Mile 12 Market, Lagos",
+          "confidence": "medium",
+          "price_as_found": 1560000,
+          "conversion": "Lagos price N1,560,000 / 1.265 (measured Lagos gap, measured_wfp_2019_2023) = N1,233,202 national"
+        },
         {
           "price": 1254826,
           "site": "parrotnigeria.com",
@@ -281,12 +332,11 @@
       ],
       "other_web_prices": [],
       "status": "check",
-      "web_median": 1254826,
-      "gap_pct": 25.2,
-      "compared_with": "web prices from 1 site(s)",
+      "web_median": 1244014,
+      "gap_pct": 24.1,
+      "compared_with": "web prices from 2 site(s)",
       "notes": [
-        "State prices are compared as national prices, converted with that state's measured price gap.",
-        "Only one website - treat the comparison as a hint, not proof."
+        "State prices are compared as national prices, converted with that state's measured price gap."
       ]
     },
     "Maize (white)": {
@@ -296,6 +346,26 @@
       "our_level": "wholesale",
       "our_coverage": "AFEX exchange",
       "web_prices": [
+        {
+          "price": 523440,
+          "site": "proshare.co",
+          "url": "https://proshare.co/articles/ngx-asi-extends-rally-mid-week-up-0-10-as-investors-gain-n219bn-naira-appreciates-to-n1-500-us-at-bdc",
+          "source_date": "2026-12-23",
+          "level": "exchange",
+          "location": "national (AFEX Commodity Exchange, Nigeria)",
+          "confidence": "high"
+        },
+        {
+          "price": 986717,
+          "site": "tribuneonlineng.com",
+          "url": "https://tribuneonlineng.com/costly-christmas-families-lament-as-food-prices-hit-the-roof-in-lagos-ogun/",
+          "source_date": "2026-12-13",
+          "level": "wholesale",
+          "location": "Mile 12 Market, Lagos",
+          "confidence": "medium",
+          "price_as_found": 1040000,
+          "conversion": "Lagos price N1,040,000 / 1.054 (measured Lagos gap, measured_fews_2023_2026) = N986,717 national"
+        },
         {
           "price": 1138520,
           "site": "nairametrics.com",
@@ -308,23 +378,56 @@
           "conversion": "Lagos price N1,200,000 / 1.054 (measured Lagos gap, measured_fews_2023_2026) = N1,138,520 national"
         }
       ],
-      "other_web_prices": [],
+      "other_web_prices": [
+        {
+          "price": 481283,
+          "site": "leadership.ng",
+          "url": "https://leadership.ng/grain-prices-vary-across-katsina-markets-as-new-season-beans-drop/",
+          "source_date": "2026-11-20",
+          "level": "wholesale",
+          "location": "Katsina State grain markets, Nigeria",
+          "confidence": "medium",
+          "price_as_found": 450000,
+          "conversion": "Katsina price N450,000 / 0.935 (measured Katsina gap, measured_wfp_2019_2023) = N481,283 national",
+          "not_compared": "dated more than 14 days before our latest real price"
+        }
+      ],
       "status": "disagree",
-      "web_median": 1138520,
-      "gap_pct": 117.5,
-      "compared_with": "web prices from 1 site(s)",
+      "web_median": 986717,
+      "gap_pct": 88.5,
+      "compared_with": "web prices from 3 site(s)",
       "notes": [
         "State prices are compared as national prices, converted with that state's measured price gap.",
-        "Only one website - treat the comparison as a hint, not proof."
+        "1 web price(s) dated more than 14 days before our latest real price are listed but not compared."
       ]
     },
     "Maize (yellow)": {
-      "our_price": 220420,
-      "our_date": "2023-01-09",
-      "our_source": "WFP",
+      "our_price": 523440,
+      "our_date": "2026-12-21",
+      "our_source": "Web_search",
       "our_level": "wholesale",
-      "our_coverage": "WFP",
+      "our_coverage": "a web price accepted earlier",
       "web_prices": [
+        {
+          "price": 523440,
+          "site": "proshare.co",
+          "url": "https://proshare.co/articles/ngx-asi-extends-rally-mid-week-up-0-10-as-investors-gain-n219bn-naira-appreciates-to-n1-500-us-at-bdc",
+          "source_date": "2026-12-24",
+          "level": "exchange",
+          "location": "national (AFEX Commodities Exchange)",
+          "confidence": "medium"
+        },
+        {
+          "price": 883602,
+          "site": "tribuneonlineng.com",
+          "url": "https://tribuneonlineng.com/costly-christmas-families-lament-as-food-prices-hit-the-roof-in-lagos-ogun/",
+          "source_date": "2026-12-13",
+          "level": "wholesale",
+          "location": "Mile 12 Market, Lagos",
+          "confidence": "medium",
+          "price_as_found": 1040000,
+          "conversion": "Lagos price N1,040,000 / 1.177 (measured Lagos gap, measured_wfp_2019_2023) = N883,602 national"
+        },
         {
           "price": 1019541,
           "site": "nairametrics.com",
@@ -338,13 +441,13 @@
         }
       ],
       "other_web_prices": [],
-      "status": "our price is old",
-      "web_median": 1019541,
-      "gap_pct": null,
+      "status": "disagree",
+      "web_median": 883602,
+      "gap_pct": 68.8,
+      "compared_with": "web prices from 3 site(s)",
       "notes": [
-        "Our latest real price is 1448 days old - nothing current to compare against.",
-        "State prices are compared as national prices, converted with that state's measured price gap.",
-        "Only one website - treat the comparison as a hint, not proof."
+        "Our latest price itself came from the web, so this compares web sources with each other.",
+        "State prices are compared as national prices, converted with that state's measured price gap."
       ]
     },
     "Wheat": {
@@ -370,7 +473,7 @@
       "web_median": null,
       "gap_pct": null,
       "notes": [
-        "Our latest real price is 258 days old - nothing current to compare against.",
+        "Our latest real price is 259 days old - nothing current to compare against.",
         "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared."
       ]
     },
@@ -406,12 +509,32 @@
       ],
       "other_web_prices": [
         {
+          "price": 1100000,
+          "site": "proshare.co",
+          "url": "https://proshare.co/articles/stock-market-closes-mid-week-bullish-extending-gains-as-ngx-asi-rises-0-21-naira-depreciates-to-n1525us1-at-bdc",
+          "source_date": "2026-12-16",
+          "level": "exchange",
+          "location": "Lagos Commodities and Futures Exchange (LCFE), Lagos",
+          "confidence": "high",
+          "not_compared": "one state's price, no measured gap to the national price"
+        },
+        {
           "price": 1200000,
           "site": "newscrackersng.com",
           "url": "https://newscrackersng.com/christmas-under-pressure-as-rice-prices-rise-across-nigeria/",
           "source_date": "2026-12-17",
           "level": "wholesale",
           "location": "Eke Awka Market, Anambra State",
+          "confidence": "medium",
+          "not_compared": "one state's price, no measured gap to the national price"
+        },
+        {
+          "price": 1320000,
+          "site": "leadership.ng",
+          "url": "https://leadership.ng/goods-worth-millions-remain-unsold-as-nigerians-cut-spending/",
+          "source_date": "2026-12-27",
+          "level": "retail",
+          "location": "Relief Market, Owerri, Imo State",
           "confidence": "medium",
           "not_compared": "one state's price, no measured gap to the national price"
         },
@@ -431,7 +554,7 @@
       "gap_pct": 38.1,
       "compared_with": "web prices from 2 site(s)",
       "notes": [
-        "2 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared.",
+        "4 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared.",
         "State prices are compared as national prices, converted with that state's measured price gap.",
         "1 web price(s) withdrawn after review are left out (web_prices_withdrawn.csv)."
       ]
@@ -451,9 +574,30 @@
           "level": "wholesale",
           "location": "national",
           "confidence": "medium"
+        },
+        {
+          "price": 1973684,
+          "site": "guardian.ng",
+          "url": "https://guardian.ng/news/yuletide-travel-chaos-pricey-foods-event-tickets-cloud-detty-december/",
+          "source_date": "2026-12-25",
+          "level": "wholesale",
+          "location": "Mile 12 Market, Lagos",
+          "confidence": "high",
+          "price_as_found": 2100000,
+          "conversion": "Lagos price N2,100,000 / 1.064 (measured Lagos gap, measured_fews_2023_2026) = N1,973,684 national"
         }
       ],
       "other_web_prices": [
+        {
+          "price": 1500000,
+          "site": "leadership.ng",
+          "url": "https://leadership.ng/poor-global-weather-festive-demand-push-up-rice-prices-in-nigeria/",
+          "source_date": "2026-12-16",
+          "level": "retail",
+          "location": "Ogun State",
+          "confidence": "medium",
+          "not_compared": "one state's price, no measured gap to the national price"
+        },
         {
           "price": 1597744,
           "site": "businessday.ng",
@@ -476,6 +620,16 @@
           "not_compared": "one state's price, no measured gap to the national price"
         },
         {
+          "price": 1800000,
+          "site": "allafrica.com",
+          "url": "https://allafrica.com/stories/202612160081.html",
+          "source_date": "2026-12-16",
+          "level": "wholesale",
+          "location": "Eke Awka Market, Awka, Anambra State",
+          "confidence": "medium",
+          "not_compared": "one state's price, no measured gap to the national price"
+        },
+        {
           "price": 2200000,
           "site": "pulse.ng",
           "url": "https://www.pulse.ng/story/nigeria-rice-price-surge-110000-christmas-2026120808515261640",
@@ -486,14 +640,14 @@
           "not_compared": "one state's price, no measured gap to the national price"
         }
       ],
-      "status": "agree",
-      "web_median": 1591111,
-      "gap_pct": 12.7,
-      "compared_with": "web prices from 1 site(s)",
+      "status": "check",
+      "web_median": 1782398,
+      "gap_pct": 26.2,
+      "compared_with": "web prices from 2 site(s)",
       "notes": [
-        "2 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared.",
-        "Only one website - treat the comparison as a hint, not proof.",
-        "2 web price(s) withdrawn after review are left out (web_prices_withdrawn.csv)."
+        "4 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared.",
+        "State prices are compared as national prices, converted with that state's measured price gap.",
+        "1 web price(s) withdrawn after review are left out (web_prices_withdrawn.csv)."
       ]
     },
     "Meat (beef)": {
@@ -509,7 +663,7 @@
       "gap_pct": null,
       "notes": [
         "Our price is a shop (retail) price: WFP publishes no wholesale price for this. Wholesale should normally be below it.",
-        "Our latest real price is 48 days old - nothing current to compare against.",
+        "Our latest real price is 49 days old - nothing current to compare against.",
         "1 web price(s) withdrawn after review are left out (web_prices_withdrawn.csv)."
       ]
     },
@@ -526,7 +680,7 @@
       "gap_pct": null,
       "notes": [
         "Our price is a shop (retail) price: WFP publishes no wholesale price for this. Wholesale should normally be below it.",
-        "Our latest real price is 48 days old - nothing current to compare against."
+        "Our latest real price is 49 days old - nothing current to compare against."
       ]
     },
     "Fish (dried)": {
@@ -536,25 +690,13 @@
       "our_level": "retail",
       "our_coverage": "WFP markets in Borno, Yobe (provisional month)",
       "web_prices": [],
-      "other_web_prices": [
-        {
-          "price": 10000000,
-          "site": "rolglobaltrade.com",
-          "url": "https://www.rolglobaltrade.com/commodity-prices.php",
-          "source_date": "2026-11-12",
-          "level": "retail",
-          "location": "Ogbogonogo Market, Delta",
-          "confidence": "medium",
-          "not_compared": "one state's price, no measured gap to the national price"
-        }
-      ],
+      "other_web_prices": [],
       "status": "our price is old",
       "web_median": null,
       "gap_pct": null,
       "notes": [
         "Our price is a shop (retail) price: WFP publishes no wholesale price for this. Wholesale should normally be below it.",
-        "Our latest real price is 48 days old - nothing current to compare against.",
-        "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared."
+        "Our latest real price is 49 days old - nothing current to compare against."
       ]
     },
     "Eggs": {
@@ -581,7 +723,7 @@
       "gap_pct": null,
       "notes": [
         "Our price is a shop (retail) price: WFP publishes no wholesale price for this. Wholesale should normally be below it.",
-        "Our latest real price is 48 days old - nothing current to compare against.",
+        "Our latest real price is 49 days old - nothing current to compare against.",
         "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared."
       ]
     }
