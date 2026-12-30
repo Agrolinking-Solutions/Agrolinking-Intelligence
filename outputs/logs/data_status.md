@@ -1,4 +1,4 @@
-## Real-data status - 29 December 2026
+## Real-data status - 30 December 2026
 
 **Run steps:** all 35 ran without an error.
 
@@ -6,19 +6,18 @@
 
 | Still waiting for real data | Last real price | Days ago |
 |---|---|---|
-| Wheat | 2026-04-13 | 260 |
-| Meat (beef) | 2026-11-09 | 50 |
-| Meat (goat) | 2026-11-09 | 50 |
-| Fish (dried) | 2026-11-09 | 50 |
-| Eggs | 2026-11-09 | 50 |
+| Wheat | 2026-04-13 | 261 |
+| Meat (beef) | 2026-11-09 | 51 |
+| Meat (goat) | 2026-11-09 | 51 |
+| Fish (dried) | 2026-11-09 | 51 |
+| Eggs | 2026-11-09 | 51 |
 
-**Web prices added today: 1**
-- Rice (local): N1,200,000/t (wholesale, national) - https://newscrackersng.com/christmas-under-pressure-as-rice-prices-rise-across-nigeria/
-- Eggs: 18 found, none used - 10x one state's price, no measured gap to national, 4x low confidence (forum, undated list or shop), 2x no exact date on the source, 2x not a wholesale price (or level not recorded)
-- Fish (dried): 19 found, none used - 13x one state's price, no measured gap to national, 5x source too old, 1x no exact date on the source
-- Meat (beef): 19 found, none used - 10x one state's price, no measured gap to national, 3x source too old, 3x too far from our yardstick, 2x low confidence (forum, undated list or shop), 1x not a wholesale price (or level not recorded)
-- Meat (goat): 10 found, none used - 6x source too old, 3x one state's price, no measured gap to national, 1x low confidence (forum, undated list or shop)
-- Wheat: 20 found, none used - 17x one state's price, no measured gap to national, 1x source too old, 1x no exact date on the source, 1x low confidence (forum, undated list or shop)
+**Web prices added today: 0**
+- Eggs: 20 found, none used - 11x one state's price, no measured gap to national, 5x low confidence (forum, undated list or shop), 2x no exact date on the source, 2x not a wholesale price (or level not recorded)
+- Fish (dried): 21 found, none used - 14x one state's price, no measured gap to national, 6x source too old, 1x no exact date on the source
+- Meat (beef): 20 found, none used - 10x one state's price, no measured gap to national, 4x source too old, 3x too far from our yardstick, 2x low confidence (forum, undated list or shop), 1x not a wholesale price (or level not recorded)
+- Meat (goat): 11 found, none used - 7x source too old, 3x one state's price, no measured gap to national, 1x low confidence (forum, undated list or shop)
+- Wheat: 20 found, none used - 16x one state's price, no measured gap to national, 2x source too old, 1x no exact date on the source, 1x low confidence (forum, undated list or shop)
 
 **Our prices vs independent web prices:** 3 agree, 3 check, 4 disagree, 3 no web price, 5 our price is old
 - DISAGREE: Maize (yellow) - ours N523,440 (Web_search), web N883,602 from 3 site(s), +69%
