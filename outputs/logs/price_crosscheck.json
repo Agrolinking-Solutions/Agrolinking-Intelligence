@@ -1,5 +1,5 @@
 {
-  "run_date": "2026-12-31",
+  "run_date": "2027-01-01",
   "basis": "Wholesale, NGN per tonne (Eggs: NGN per crate of 30)",
   "thresholds": {
     "check_above_pct": 15.0,
@@ -9,9 +9,9 @@
   },
   "summary": {
     "no web price": 3,
-    "disagree": 4,
+    "disagree": 5,
     "agree": 3,
-    "check": 3,
+    "check": 2,
     "our price is old": 5
   },
   "commodities": {
@@ -135,10 +135,10 @@
       "our_coverage": "a web price accepted earlier",
       "web_prices": [
         {
-          "price": 676230,
+          "price": 672680,
           "site": "mansamarkets.com",
           "url": "https://www.mansamarkets.com/commodities/soybean",
-          "source_date": "2026-12-30",
+          "source_date": "2026-12-31",
           "level": "exchange",
           "location": "national (AFEX exchange)",
           "confidence": "high"
@@ -155,8 +155,8 @@
       ],
       "other_web_prices": [],
       "status": "agree",
-      "web_median": 676230,
-      "gap_pct": -1.4,
+      "web_median": 672680,
+      "gap_pct": -1.9,
       "compared_with": "AFEX exchange",
       "notes": [
         "Our latest price itself came from the web, so this compares web sources with each other.",
@@ -440,13 +440,13 @@
       "web_prices": [],
       "other_web_prices": [
         {
-          "price": 850000,
+          "price": 900000,
           "site": "parrotnigeria.com",
           "url": "https://parrotnigeria.com/2026/11/21/amidst-harvest-prices-of-rice-maize-sorghum-rise/",
           "source_date": "2026-11-21",
           "level": "wholesale",
-          "location": "Dawanau, Kano (Dawakin Tofa LGA)",
-          "confidence": "high",
+          "location": "Dawanau, Kano",
+          "confidence": "medium",
           "not_compared": "one state's price, no measured gap to the national price"
         }
       ],
@@ -454,7 +454,7 @@
       "web_median": null,
       "gap_pct": null,
       "notes": [
-        "Our latest real price is 262 days old - nothing current to compare against.",
+        "Our latest real price is 263 days old - nothing current to compare against.",
         "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared."
       ]
     },
@@ -579,19 +579,20 @@
           "confidence": "high",
           "price_as_found": 2100000,
           "conversion": "Lagos price N2,100,000 / 1.064 (measured Lagos gap, measured_fews_2023_2026) = N1,973,684 national"
-        }
-      ],
-      "other_web_prices": [
+        },
         {
-          "price": 1500000,
+          "price": 2097235,
           "site": "leadership.ng",
           "url": "https://leadership.ng/poor-global-weather-festive-demand-push-up-rice-prices-in-nigeria/",
           "source_date": "2026-12-16",
-          "level": "retail",
-          "location": "Ogun State",
+          "level": "wholesale",
+          "location": "Kaduna State (general market survey, Northern Nigeria)",
           "confidence": "medium",
-          "not_compared": "one state's price, no measured gap to the national price"
-        },
+          "price_as_found": 2200000,
+          "conversion": "Kaduna price N2,200,000 / 1.049 (measured Kaduna gap, measured_fews_2023_2026) = N2,097,235 national"
+        }
+      ],
+      "other_web_prices": [
         {
           "price": 1597744,
           "site": "businessday.ng",
@@ -624,12 +625,12 @@
           "not_compared": "one state's price, no measured gap to the national price"
         }
       ],
-      "status": "check",
-      "web_median": 1734545,
-      "gap_pct": 22.8,
-      "compared_with": "web prices from 2 site(s)",
+      "status": "disagree",
+      "web_median": 1973684,
+      "gap_pct": 39.8,
+      "compared_with": "web prices from 3 site(s)",
       "notes": [
-        "3 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared.",
+        "2 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared.",
         "State prices are compared as national prices, converted with that state's measured price gap."
       ]
     },
@@ -646,7 +647,7 @@
       "gap_pct": null,
       "notes": [
         "Our price is a shop (retail) price: WFP publishes no wholesale price for this. Wholesale should normally be below it.",
-        "Our latest real price is 52 days old - nothing current to compare against."
+        "Our latest real price is 53 days old - nothing current to compare against."
       ]
     },
     "Meat (goat)": {
@@ -662,7 +663,7 @@
       "gap_pct": null,
       "notes": [
         "Our price is a shop (retail) price: WFP publishes no wholesale price for this. Wholesale should normally be below it.",
-        "Our latest real price is 52 days old - nothing current to compare against."
+        "Our latest real price is 53 days old - nothing current to compare against."
       ]
     },
     "Fish (dried)": {
@@ -678,7 +679,7 @@
       "gap_pct": null,
       "notes": [
         "Our price is a shop (retail) price: WFP publishes no wholesale price for this. Wholesale should normally be below it.",
-        "Our latest real price is 52 days old - nothing current to compare against."
+        "Our latest real price is 53 days old - nothing current to compare against."
       ]
     },
     "Eggs": {
@@ -688,25 +689,13 @@
       "our_level": "retail",
       "our_coverage": "WFP markets in Borno, Yobe (provisional month)",
       "web_prices": [],
-      "other_web_prices": [
-        {
-          "price": 6100,
-          "site": "nairametrics.com",
-          "url": "https://nairametrics.com/2026/12/15/christmas-food-shopping-in-lagos-taking-an-unexpected-turn/",
-          "source_date": "2026-12-15",
-          "level": "wholesale",
-          "location": "Mushin, Daleko, Oyingbo & Mile 12 markets, Lagos",
-          "confidence": "medium",
-          "not_compared": "one state's price, no measured gap to the national price"
-        }
-      ],
+      "other_web_prices": [],
       "status": "our price is old",
       "web_median": null,
       "gap_pct": null,
       "notes": [
         "Our price is a shop (retail) price: WFP publishes no wholesale price for this. Wholesale should normally be below it.",
-        "Our latest real price is 52 days old - nothing current to compare against.",
-        "1 web price(s) from one state's markets, with no measured gap to the national price, are listed but not compared."
+        "Our latest real price is 53 days old - nothing current to compare against."
       ]
     }
   }

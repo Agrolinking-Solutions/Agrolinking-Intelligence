@@ -1,0 +1,105 @@
+2027-01-01 04:25:21.991 | INFO     | __main__:run_feature_engineering:473 - ============================================================
+2027-01-01 04:25:21.991 | INFO     | __main__:run_feature_engineering:474 - STEP 3 — FEATURE ENGINEERING
+2027-01-01 04:25:21.991 | INFO     | __main__:run_feature_engineering:475 - ============================================================
+2027-01-01 04:25:21.991 | INFO     | __main__:run_feature_engineering:478 - Loading datasets...
+2027-01-01 04:25:22.033 | INFO     | __main__:load_external_data:89 -   External data loaded:
+2027-01-01 04:25:22.033 | INFO     | __main__:load_external_data:90 -     FX:        1,304 rows (2002-01-07 → 2026-12-28)
+2027-01-01 04:25:22.034 | INFO     | __main__:load_external_data:91 -     Fuel:      650 rows (2014-07-21 → 2026-12-28)
+2027-01-01 04:25:22.034 | INFO     | __main__:load_external_data:92 -     Inflation: 574 rows
+2027-01-01 04:25:22.034 | INFO     | __main__:load_external_data:93 -     Seasons:   1,408 rows
+2027-01-01 04:25:22.034 | INFO     | __main__:run_feature_engineering:482 - 
+Building feature matrices for 18 commodities...
+2027-01-01 04:25:22.034 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Hibiscus
+2027-01-01 04:25:22.066 | DEBUG    | __main__:validate_features:382 -   [Hibiscus] All feature checks passed
+2027-01-01 04:25:22.099 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_hibiscus.csv
+2027-01-01 04:25:22.101 | INFO     | __main__:print_feature_summary:454 -   Hibiscus             |  885 rows |  79 features | null: 3.9% | price: ₦   2,000,000/MT | last: 2026-12-14
+2027-01-01 04:25:22.101 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Sesame
+2027-01-01 04:25:22.131 | DEBUG    | __main__:validate_features:382 -   [Sesame] All feature checks passed
+2027-01-01 04:25:22.164 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_sesame.csv
+2027-01-01 04:25:22.165 | INFO     | __main__:print_feature_summary:454 -   Sesame               |  863 rows |  79 features | null: 3.9% | price: ₦   1,500,000/MT | last: 2026-12-14
+2027-01-01 04:25:22.165 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Ginger
+2027-01-01 04:25:22.197 | DEBUG    | __main__:validate_features:382 -   [Ginger] All feature checks passed
+2027-01-01 04:25:22.248 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_ginger.csv
+2027-01-01 04:25:22.249 | INFO     | __main__:print_feature_summary:454 -   Ginger               | 1407 rows |  79 features | null: 6.1% | price: ₦   6,400,000/MT | last: 2026-12-14
+2027-01-01 04:25:22.250 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Cocoa
+2027-01-01 04:25:22.282 | DEBUG    | __main__:validate_features:382 -   [Cocoa] All feature checks passed
+2027-01-01 04:25:22.339 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_cocoa.csv
+2027-01-01 04:25:22.340 | INFO     | __main__:print_feature_summary:454 -   Cocoa                | 1407 rows |  79 features | null: 5.8% | price: ₦   5,500,000/MT | last: 2026-12-14
+2027-01-01 04:25:22.341 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Soybeans
+2027-01-01 04:25:22.373 | DEBUG    | __main__:validate_features:382 -   [Soybeans] All feature checks passed
+2027-01-01 04:25:22.429 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_soybeans.csv
+2027-01-01 04:25:22.430 | INFO     | __main__:print_feature_summary:454 -   Soybeans             | 1408 rows |  79 features | null: 6.0% | price: ₦     685,990/MT | last: 2026-12-21
+2027-01-01 04:25:22.430 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Cashew Nuts
+2027-01-01 04:25:22.461 | DEBUG    | __main__:validate_features:382 -   [Cashew Nuts] All feature checks passed
+2027-01-01 04:25:22.493 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_cashew_nuts.csv
+2027-01-01 04:25:22.494 | INFO     | __main__:print_feature_summary:454 -   Cashew Nuts          |  885 rows |  79 features | null: 3.8% | price: ₦   1,800,000/MT | last: 2026-12-14
+2027-01-01 04:25:22.494 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Sorghum
+2027-01-01 04:25:22.525 | DEBUG    | __main__:validate_features:382 -   [Sorghum] All feature checks passed
+2027-01-01 04:25:22.569 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_sorghum.csv
+2027-01-01 04:25:22.570 | INFO     | __main__:print_feature_summary:454 -   Sorghum              | 1221 rows |  79 features | null: 4.9% | price: ₦     367,963/MT | last: 2026-12-28
+2027-01-01 04:25:22.570 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Beans (white)
+2027-01-01 04:25:22.600 | DEBUG    | __main__:validate_features:382 -   [Beans (white)] All feature checks passed
+2027-01-01 04:25:22.622 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_beans_white.csv
+2027-01-01 04:25:22.623 | INFO     | __main__:print_feature_summary:454 -   Beans (white)        |  547 rows |  79 features | null: 5.2% | price: ₦     931,650/MT | last: 2026-11-30
+2027-01-01 04:25:22.623 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Beans (red)
+2027-01-01 04:25:22.653 | DEBUG    | __main__:validate_features:382 -   [Beans (red)] All feature checks passed
+2027-01-01 04:25:22.675 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_beans_red.csv
+2027-01-01 04:25:22.676 | INFO     | __main__:print_feature_summary:454 -   Beans (red)          |  547 rows |  79 features | null: 5.2% | price: ₦   1,002,471/MT | last: 2026-11-30
+2027-01-01 04:25:22.676 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Maize (white)
+2027-01-01 04:25:22.707 | DEBUG    | __main__:validate_features:382 -   [Maize (white)] All feature checks passed
+2027-01-01 04:25:22.749 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_maize_white.csv
+2027-01-01 04:25:22.750 | INFO     | __main__:print_feature_summary:454 -   Maize (white)        | 1221 rows |  79 features | null: 5.0% | price: ₦     527,790/MT | last: 2026-12-28
+2027-01-01 04:25:22.750 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Maize (yellow)
+2027-01-01 04:25:22.781 | DEBUG    | __main__:validate_features:382 -   [Maize (yellow)] All feature checks passed
+2027-01-01 04:25:22.807 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_maize_yellow.csv
+2027-01-01 04:25:22.808 | INFO     | __main__:print_feature_summary:454 -   Maize (yellow)       |  659 rows |  79 features | null: 5.1% | price: ₦     523,440/MT | last: 2026-12-21
+2027-01-01 04:25:22.808 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Wheat
+2027-01-01 04:25:22.838 | DEBUG    | __main__:validate_features:382 -   [Wheat] All feature checks passed
+2027-01-01 04:25:22.865 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_wheat.csv
+2027-01-01 04:25:22.866 | INFO     | __main__:print_feature_summary:454 -   Wheat                |  850 rows |  79 features | null: 3.9% | price: ₦     706,833/MT | last: 2026-04-13
+2027-01-01 04:25:22.866 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Rice (local)
+2027-01-01 04:25:22.896 | DEBUG    | __main__:validate_features:382 -   [Rice (local)] All feature checks passed
+2027-01-01 04:25:22.922 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_rice_local.csv
+2027-01-01 04:25:22.923 | INFO     | __main__:print_feature_summary:454 -   Rice (local)         |  658 rows |  79 features | null: 5.1% | price: ₦   1,200,000/MT | last: 2026-12-14
+2027-01-01 04:25:22.923 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Rice (foreign)
+2027-01-01 04:25:22.954 | DEBUG    | __main__:validate_features:382 -   [Rice (foreign)] All feature checks passed
+2027-01-01 04:25:22.982 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_rice_foreign.csv
+2027-01-01 04:25:22.984 | INFO     | __main__:print_feature_summary:454 -   Rice (foreign)       |  760 rows |  79 features | null: 5.1% | price: ₦   1,412,189/MT | last: 2026-11-30
+2027-01-01 04:25:22.984 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Meat (beef)
+2027-01-01 04:25:23.014 | DEBUG    | __main__:validate_features:382 -   [Meat (beef)] All feature checks passed
+2027-01-01 04:25:23.035 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_meat_beef.csv
+2027-01-01 04:25:23.036 | INFO     | __main__:print_feature_summary:454 -   Meat (beef)          |  544 rows |  79 features | null: 5.2% | price: ₦   5,839,286/MT | last: 2026-11-09
+2027-01-01 04:25:23.036 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Meat (goat)
+2027-01-01 04:25:23.079 | DEBUG    | __main__:validate_features:382 -   [Meat (goat)] All feature checks passed
+2027-01-01 04:25:23.100 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_meat_goat.csv
+2027-01-01 04:25:23.101 | INFO     | __main__:print_feature_summary:454 -   Meat (goat)          |  544 rows |  79 features | null: 5.2% | price: ₦   6,021,429/MT | last: 2026-11-09
+2027-01-01 04:25:23.101 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Fish (dried)
+2027-01-01 04:25:23.131 | DEBUG    | __main__:validate_features:382 -   [Fish (dried)] All feature checks passed
+2027-01-01 04:25:23.153 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_fish_dried.csv
+2027-01-01 04:25:23.154 | INFO     | __main__:print_feature_summary:454 -   Fish (dried)         |  544 rows |  79 features | null: 5.2% | price: ₦   2,325,000/MT | last: 2026-11-09
+2027-01-01 04:25:23.154 | DEBUG    | __main__:run_feature_engineering:486 -   Processing: Eggs
+2027-01-01 04:25:23.184 | DEBUG    | __main__:validate_features:382 -   [Eggs] All feature checks passed
+2027-01-01 04:25:23.205 | DEBUG    | __main__:save_features:443 -     Saved: /home/runner/work/Agrolinking-Intelligence/Agrolinking-Intelligence/data/processed/features/features_eggs.csv
+2027-01-01 04:25:23.206 | INFO     | __main__:print_feature_summary:454 -   Eggs                 |  540 rows |  79 features | null: 5.2% | price: ₦       6,396/MT | last: 2026-11-09
+2027-01-01 04:25:23.206 | INFO     | __main__:run_feature_engineering:498 - 
+Feature columns (example — Sorghum):
+2027-01-01 04:25:23.206 | INFO     | __main__:run_feature_engineering:501 -   Total: 84 columns
+2027-01-01 04:25:23.206 | INFO     | __main__:run_feature_engineering:507 -   Model features: 71
+2027-01-01 04:25:23.206 | DEBUG    | __main__:run_feature_engineering:509 -     ['price_ngn_mt', 'fx_rate', 'rainfall_index', 'data_quality_score', 'price_raw_ngn_mt']
+2027-01-01 04:25:23.206 | DEBUG    | __main__:run_feature_engineering:509 -     ['fx_rate_usd_ngn', 'fuel_diesel_ngn_litre', 'fuel_petrol_ngn_litre', 'headline_inflation_yoy', 'food_inflation_yoy']
+2027-01-01 04:25:23.206 | DEBUG    | __main__:run_feature_engineering:509 -     ['season_dry', 'season_rainy', 'season_planting', 'season_planting_early', 'season_planting_late']
+2027-01-01 04:25:23.206 | DEBUG    | __main__:run_feature_engineering:509 -     ['season_harvesting', 'season_harvest_early', 'season_harvest_lean', 'cashew_harvest', 'cocoa_main_crop']
+2027-01-01 04:25:23.206 | DEBUG    | __main__:run_feature_engineering:509 -     ['cocoa_mid_crop', 'sesame_harvest', 'ginger_harvest', 'hibiscus_harvest', 'sorghum_harvest']
+2027-01-01 04:25:23.206 | DEBUG    | __main__:run_feature_engineering:509 -     ['maize_harvest', 'soybean_harvest', 'is_ramadan', 'is_lean_season', 'is_festive_period']
+2027-01-01 04:25:23.206 | DEBUG    | __main__:run_feature_engineering:509 -     ['month_sin', 'month_cos', 'week_sin', 'week_cos', 'wheat_harvest']
+2027-01-01 04:25:23.207 | DEBUG    | __main__:run_feature_engineering:509 -     ['price_usd_mt', 'price_lag_1w', 'price_lag_2w', 'price_lag_4w', 'price_lag_8w']
+2027-01-01 04:25:23.207 | DEBUG    | __main__:run_feature_engineering:509 -     ['price_lag_12w', 'price_lag_26w', 'price_lag_52w', 'rolling_mean_4w', 'rolling_std_4w']
+2027-01-01 04:25:23.207 | DEBUG    | __main__:run_feature_engineering:509 -     ['rolling_mean_8w', 'rolling_std_8w', 'rolling_mean_12w', 'rolling_std_12w', 'rolling_mean_26w']
+2027-01-01 04:25:23.207 | DEBUG    | __main__:run_feature_engineering:509 -     ['rolling_std_26w', 'rolling_max_4w', 'rolling_min_4w', 'rolling_max_12w', 'rolling_min_12w']
+2027-01-01 04:25:23.207 | DEBUG    | __main__:run_feature_engineering:509 -     ['pct_change_1w', 'pct_change_4w', 'pct_change_12w', 'pct_change_52w', 'momentum_4w_vs_26w']
+2027-01-01 04:25:23.207 | DEBUG    | __main__:run_feature_engineering:509 -     ['acceleration_1w', 'price_zscore_52w', 'log_price', 'fuel_cost_index', 'shock_active']
+2027-01-01 04:25:23.207 | DEBUG    | __main__:run_feature_engineering:509 -     ['shock_severity', 'commodity_season_score', 'price_real_ngn_mt', 'weeks_since_start', 'year']
+2027-01-01 04:25:23.207 | DEBUG    | __main__:run_feature_engineering:509 -     ['quarter']
+2027-01-01 04:25:23.207 | INFO     | __main__:run_feature_engineering:511 - ============================================================
+2027-01-01 04:25:23.207 | SUCCESS  | __main__:run_feature_engineering:512 - FEATURE ENGINEERING COMPLETE — 18 commodities
+2027-01-01 04:25:23.207 | INFO     | __main__:run_feature_engineering:513 - ============================================================
